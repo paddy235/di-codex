@@ -1,0 +1,8 @@
+/target
+/dist
+*.log
+di-error.log
+o.txt
+e.txt
+stdout.txt
+stderr.txt

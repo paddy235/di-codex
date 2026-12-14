@@ -1,0 +1,8 @@
+# 本项目专用：Windows GNU 目标静态链接，不依赖外部 DLL 运行库。
+[target.x86_64-pc-windows-gnu]
+linker = "rust-lld"
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[net]
+retry = 5
+git-fetch-with-cli = true
