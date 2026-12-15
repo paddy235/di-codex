@@ -1,6 +1,7 @@
 //! 主界面：顶栏 / 左分类导航 / 中卡片网格 / 右详情 / 底部状态栏。
 
 mod fonts;
+mod icons;
 mod theme;
 mod widgets;
 
@@ -17,6 +18,7 @@ pub struct CodexApp {
     entries: Vec<Entry>,
     selected: usize,
     status: String,
+    icons: icons::IconCache,
 }
 
 impl CodexApp {
@@ -38,10 +40,12 @@ impl CodexApp {
             });
         }
         let active_category = categories[0].code.clone();
-        let entries = codex.entries(&active_category, "", "").unwrap_or_default();
+        let mut entries = codex.entries(&active_category, "", "").unwrap_or_default();
+        let mut icons = icons::IconCache::new();
+        bind_icons(&mut entries, &mut icons, &cc.egui_ctx);
         let status = format!(
-            "条目 {} · 属性 {}",
-            codex.total_entries, codex.total_stats
+            "条目 {} · 属性 {} · 图标 {}",
+            codex.total_entries, codex.total_stats, icons.names.len()
         );
 
         Self {
@@ -52,12 +56,15 @@ impl CodexApp {
             entries,
             selected: 0,
             status,
+            icons,
         }
     }
 
-    fn reload(&mut self) {
+    fn reload(&mut self, ctx: &egui::Context) {
         match self.codex.entries(&self.active_category, &self.search, "") {
             Ok(v) => {
+                let mut v = v;
+                bind_icons(&mut v, &mut self.icons, ctx);
                 self.entries = v;
                 self.selected = 0;
             }
@@ -98,7 +105,7 @@ impl CodexApp {
                             .margin(Vec2::new(6.0, 5.0)),
                     );
                     if resp.changed() {
-                        self.reload();
+                        self.reload(ui.ctx());
                     }
 
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -189,7 +196,7 @@ impl CodexApp {
                 if let Some(code) = clicked {
                     self.active_category = code;
                     self.search.clear();
-                    self.reload();
+                    self.reload(ui.ctx());
                 }
             });
     }
@@ -387,5 +394,36 @@ impl eframe::App for CodexApp {
         self.nav(ctx);
         self.detail(ctx);
         self.main_area(ctx);
+    }
+}
+
+/// 给条目绑定真实图标纹理（职业 + 部位匹配；无匹配则用同职业/任意一张）。
+fn bind_icons(entries: &mut [Entry], cache: &mut icons::IconCache, ctx: &egui::Context) {
+    if cache.is_empty() {
+        return;
+    }
+    // 预先算出每条的候选文件名，避免反复借用 names 与 cache 冲突。
+    let picks: Vec<(usize, Option<String>)> = entries
+        .iter()
+        .enumerate()
+        .map(|(i, e)| {
+            let hint = e
+                .subtitle
+                .split(" · ")
+                .nth(1)
+                .unwrap_or("")
+                .to_string();
+            let cls = e.class_code();
+            let f = icons::pick_icon(&cache.names, cls, &hint).map(|s| s.to_string());
+            (i, f)
+        })
+        .collect();
+
+    for (i, f) in picks {
+        if let Some(file) = f {
+            let tex = cache.get(ctx, &file).cloned();
+            entries[i].icon_file = file;
+            entries[i].icon_tex = tex;
+        }
     }
 }

@@ -355,17 +355,24 @@ fn draw_icon(p: &egui::Painter, rect: Rect, e: &Entry) {
     mesh.add_triangle(0, 1, 2);
     mesh.add_triangle(1, 3, 2);
     p.add(egui::epaint::Shape::mesh(mesh));
+
+    // 真实游戏图标优先；没有时退回稀有度渐变 + 字形。
+    if let Some(tex) = &e.icon_tex {
+        let uv = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
+        p.image(tex.id(), rect.shrink(1.0), uv, Color32::WHITE);
+    } else {
+        p.text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            &e.glyph,
+            FontId::proportional(18.0),
+            Color32::from_rgba_unmultiplied(0, 0, 0, 158),
+        );
+    }
     p.rect_stroke(
         rect,
         Rounding::same(5.0),
         Stroke::new(1.0, Color32::from_rgba_unmultiplied(255, 255, 255, 26)));
-    p.text(
-        rect.center(),
-        egui::Align2::CENTER_CENTER,
-        &e.glyph,
-        FontId::proportional(18.0),
-        Color32::from_rgba_unmultiplied(0, 0, 0, 158),
-    );
     if e.stars > 0 {
         p.text(
             egui::pos2(rect.center().x, rect.bottom() + 3.0),

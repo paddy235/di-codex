@@ -412,6 +412,7 @@ dependencies = [
  "eframe",
  "egui",
  "egui-wgpu",
+ "image",
  "rusqlite",
  "serde",
  "serde_json",

@@ -24,7 +24,7 @@ pub struct Stat {
 }
 
 /// 图鉴条目。
-#[derive(Clone, Debug, Default)]
+#[derive(Clone)]
 pub struct Entry {
     pub id: i64,
     pub category: String,
@@ -41,6 +41,48 @@ pub struct Entry {
     pub set_name: String,
     pub set_pieces: i32,
     pub set_active: i32,
+    /// 职业限定（barb/wiz/monk/dh/necro/crus/all）。
+    pub class_code: String,
+    /// 真实游戏图标（客户端资源提取），由 UI 层在加载后绑定。
+    pub icon_tex: Option<eframe::egui::TextureHandle>,
+    /// 图标文件名（磁盘上的 PNG），便于回溯。
+    pub icon_file: String,
+}
+
+impl Default for Entry {
+    fn default() -> Self {
+        Self {
+            id: 0,
+            category: String::new(),
+            name: String::new(),
+            subtitle: String::new(),
+            glyph: String::new(),
+            rarity: String::new(),
+            stars: 0,
+            stats: Vec::new(),
+            bonuses: Vec::new(),
+            desc: String::new(),
+            source: String::new(),
+            tags: Vec::new(),
+            set_name: String::new(),
+            set_pieces: 0,
+            set_active: 0,
+            class_code: String::new(),
+            icon_tex: None,
+            icon_file: String::new(),
+        }
+    }
+}
+
+impl Entry {
+    /// 职业代码（供图标匹配）。
+    pub fn class_code(&self) -> &str {
+        if self.class_code.is_empty() {
+            "all"
+        } else {
+            &self.class_code
+        }
+    }
 }
 
 /// 分类计数。
@@ -102,7 +144,7 @@ impl Codex {
         let like = format!("%{}%", search.trim());
         let mut sql = String::from(
             "SELECT id, category, name, subtitle, glyph, rarity, stars, description,
-                    source, tags, set_name, set_pieces
+                    source, tags, set_name, set_pieces, class_code
              FROM entry WHERE category = ?1",
         );
         if !search.trim().is_empty() {
@@ -133,6 +175,7 @@ impl Codex {
                     .collect(),
                 set_name: r.get(10)?,
                 set_pieces: r.get(11)?,
+                class_code: r.get::<_, Option<String>>(12)?.unwrap_or_default(),
                 ..Default::default()
             })
         };
