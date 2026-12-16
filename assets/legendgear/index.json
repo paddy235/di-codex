@@ -1,0 +1,4841 @@
+{
+ "count": 801,
+ "icons_exported": 794,
+ "total_equip_slots": 8,
+ "slots": {
+  "head": "头盔",
+  "shoulder": "肩膀",
+  "legs": "裤子",
+  "chest": "甲",
+  "mainhand": "主手",
+  "offhand": "副手"
+ },
+ "slot_counts": {
+  "head": 1,
+  "shoulder": 1,
+  "legs": 1,
+  "chest": 1,
+  "mainhand": 2,
+  "offhand": 2
+ },
+ "classes": {
+  "necromancer": "死灵法师",
+  "barbarian": "野蛮人",
+  "monk": "武僧",
+  "crusader": "圣教军",
+  "demonhunter": "猎魔人",
+  "sorceress": "法师",
+  "druid": "德鲁伊",
+  "bloodknight": "血骑士",
+  "tempest": "雾刃",
+  "warlock": "术士"
+ },
+ "entries": [
+  {
+   "icon": "barbarian_chest_s02_001.png",
+   "class": "barbarian",
+   "slot": "chest",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "barbarian_chest_s03_001.png",
+   "class": "barbarian",
+   "slot": "chest",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "barbarian_chest_s03_002.png",
+   "class": "barbarian",
+   "slot": "chest",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "barbarian_chest_s04_001.png",
+   "class": "barbarian",
+   "slot": "chest",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "barbarian_chest_s04_002.png",
+   "class": "barbarian",
+   "slot": "chest",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "barbarian_chest_s04_003.png",
+   "class": "barbarian",
+   "slot": "chest",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "barbarian_chest_s04_004.png",
+   "class": "barbarian",
+   "slot": "chest",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "barbarian_chest_s05_002.png",
+   "class": "barbarian",
+   "slot": "chest",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "barbarian_head_s02_001.png",
+   "class": "barbarian",
+   "slot": "head",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "barbarian_head_s03_001.png",
+   "class": "barbarian",
+   "slot": "head",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "barbarian_head_s03_002.png",
+   "class": "barbarian",
+   "slot": "head",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "barbarian_head_s04_001.png",
+   "class": "barbarian",
+   "slot": "head",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "barbarian_head_s04_002.png",
+   "class": "barbarian",
+   "slot": "head",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "barbarian_head_s04_003.png",
+   "class": "barbarian",
+   "slot": "head",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "barbarian_head_s04_004.png",
+   "class": "barbarian",
+   "slot": "head",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "barbarian_head_s05_002.png",
+   "class": "barbarian",
+   "slot": "head",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "barbarian_legs_s02_001.png",
+   "class": "barbarian",
+   "slot": "legs",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "barbarian_legs_s03_001.png",
+   "class": "barbarian",
+   "slot": "legs",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "barbarian_legs_s03_002.png",
+   "class": "barbarian",
+   "slot": "legs",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "barbarian_legs_s04_001.png",
+   "class": "barbarian",
+   "slot": "legs",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "barbarian_legs_s04_002.png",
+   "class": "barbarian",
+   "slot": "legs",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "barbarian_legs_s04_003.png",
+   "class": "barbarian",
+   "slot": "legs",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "barbarian_legs_s04_004.png",
+   "class": "barbarian",
+   "slot": "legs",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "barbarian_legs_s05_002.png",
+   "class": "barbarian",
+   "slot": "legs",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "barbarian_shoulder_s02_001.png",
+   "class": "barbarian",
+   "slot": "shoulder",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "barbarian_shoulder_s03_001.png",
+   "class": "barbarian",
+   "slot": "shoulder",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "barbarian_shoulder_s03_002.png",
+   "class": "barbarian",
+   "slot": "shoulder",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "barbarian_shoulder_s04_001.png",
+   "class": "barbarian",
+   "slot": "shoulder",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "barbarian_shoulder_s04_002.png",
+   "class": "barbarian",
+   "slot": "shoulder",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "barbarian_shoulder_s04_003.png",
+   "class": "barbarian",
+   "slot": "shoulder",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "barbarian_shoulder_s04_004.png",
+   "class": "barbarian",
+   "slot": "shoulder",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "barbarian_shoulder_s05_002.png",
+   "class": "barbarian",
+   "slot": "shoulder",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "crusader_chest_s02_001.png",
+   "class": "crusader",
+   "slot": "chest",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "crusader_chest_s03_001.png",
+   "class": "crusader",
+   "slot": "chest",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "crusader_chest_s03_002.png",
+   "class": "crusader",
+   "slot": "chest",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "crusader_chest_s04_001.png",
+   "class": "crusader",
+   "slot": "chest",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "crusader_chest_s04_002.png",
+   "class": "crusader",
+   "slot": "chest",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "crusader_chest_s04_003.png",
+   "class": "crusader",
+   "slot": "chest",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "crusader_chest_s04_004.png",
+   "class": "crusader",
+   "slot": "chest",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "crusader_chest_s05_002.png",
+   "class": "crusader",
+   "slot": "chest",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "crusader_head_s02_001.png",
+   "class": "crusader",
+   "slot": "head",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "crusader_head_s03_001.png",
+   "class": "crusader",
+   "slot": "head",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "crusader_head_s03_002.png",
+   "class": "crusader",
+   "slot": "head",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "crusader_head_s04_001.png",
+   "class": "crusader",
+   "slot": "head",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "crusader_head_s04_002.png",
+   "class": "crusader",
+   "slot": "head",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "crusader_head_s04_003.png",
+   "class": "crusader",
+   "slot": "head",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "crusader_head_s04_004.png",
+   "class": "crusader",
+   "slot": "head",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "crusader_head_s05_002.png",
+   "class": "crusader",
+   "slot": "head",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "crusader_legs_s02_001.png",
+   "class": "crusader",
+   "slot": "legs",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "crusader_legs_s03_001.png",
+   "class": "crusader",
+   "slot": "legs",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "crusader_legs_s03_002.png",
+   "class": "crusader",
+   "slot": "legs",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "crusader_legs_s04_001.png",
+   "class": "crusader",
+   "slot": "legs",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "crusader_legs_s04_002.png",
+   "class": "crusader",
+   "slot": "legs",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "crusader_legs_s04_003.png",
+   "class": "crusader",
+   "slot": "legs",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "crusader_legs_s04_004.png",
+   "class": "crusader",
+   "slot": "legs",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "crusader_legs_s05_002.png",
+   "class": "crusader",
+   "slot": "legs",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "crusader_shoulder_s02_001.png",
+   "class": "crusader",
+   "slot": "shoulder",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "crusader_shoulder_s03_001.png",
+   "class": "crusader",
+   "slot": "shoulder",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "crusader_shoulder_s03_002.png",
+   "class": "crusader",
+   "slot": "shoulder",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "crusader_shoulder_s04_001.png",
+   "class": "crusader",
+   "slot": "shoulder",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "crusader_shoulder_s04_002.png",
+   "class": "crusader",
+   "slot": "shoulder",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "crusader_shoulder_s04_003.png",
+   "class": "crusader",
+   "slot": "shoulder",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "crusader_shoulder_s04_004.png",
+   "class": "crusader",
+   "slot": "shoulder",
+   "variant": "s04_004"
+  },
+  {
+   "icon": null,
+   "class": "crusader",
+   "slot": "shoulder",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "demonhunter_chest_s02_001.png",
+   "class": "demonhunter",
+   "slot": "chest",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "demonhunter_chest_s03_001.png",
+   "class": "demonhunter",
+   "slot": "chest",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "demonhunter_chest_s03_002.png",
+   "class": "demonhunter",
+   "slot": "chest",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "demonhunter_chest_s04_001.png",
+   "class": "demonhunter",
+   "slot": "chest",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "demonhunter_chest_s04_002.png",
+   "class": "demonhunter",
+   "slot": "chest",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "demonhunter_chest_s04_003.png",
+   "class": "demonhunter",
+   "slot": "chest",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "demonhunter_chest_s04_004.png",
+   "class": "demonhunter",
+   "slot": "chest",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "demonhunter_chest_s05_002.png",
+   "class": "demonhunter",
+   "slot": "chest",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "demonhunter_head_s02_001.png",
+   "class": "demonhunter",
+   "slot": "head",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "demonhunter_head_s03_001.png",
+   "class": "demonhunter",
+   "slot": "head",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "demonhunter_head_s03_002.png",
+   "class": "demonhunter",
+   "slot": "head",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "demonhunter_head_s04_001.png",
+   "class": "demonhunter",
+   "slot": "head",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "demonhunter_head_s04_002.png",
+   "class": "demonhunter",
+   "slot": "head",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "demonhunter_head_s04_003.png",
+   "class": "demonhunter",
+   "slot": "head",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "demonhunter_head_s04_004.png",
+   "class": "demonhunter",
+   "slot": "head",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "demonhunter_head_s05_002.png",
+   "class": "demonhunter",
+   "slot": "head",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "demonhunter_legs_s02_001.png",
+   "class": "demonhunter",
+   "slot": "legs",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "demonhunter_legs_s03_001.png",
+   "class": "demonhunter",
+   "slot": "legs",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "demonhunter_legs_s03_002.png",
+   "class": "demonhunter",
+   "slot": "legs",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "demonhunter_legs_s04_001.png",
+   "class": "demonhunter",
+   "slot": "legs",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "demonhunter_legs_s04_002.png",
+   "class": "demonhunter",
+   "slot": "legs",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "demonhunter_legs_s04_003.png",
+   "class": "demonhunter",
+   "slot": "legs",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "demonhunter_legs_s04_004.png",
+   "class": "demonhunter",
+   "slot": "legs",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "demonhunter_legs_s05_002.png",
+   "class": "demonhunter",
+   "slot": "legs",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "demonhunter_shoulder_s02_001.png",
+   "class": "demonhunter",
+   "slot": "shoulder",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "demonhunter_shoulder_s03_001.png",
+   "class": "demonhunter",
+   "slot": "shoulder",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "demonhunter_shoulder_s03_002.png",
+   "class": "demonhunter",
+   "slot": "shoulder",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "demonhunter_shoulder_s04_001.png",
+   "class": "demonhunter",
+   "slot": "shoulder",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "demonhunter_shoulder_s04_002.png",
+   "class": "demonhunter",
+   "slot": "shoulder",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "demonhunter_shoulder_s04_003.png",
+   "class": "demonhunter",
+   "slot": "shoulder",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "demonhunter_shoulder_s04_004.png",
+   "class": "demonhunter",
+   "slot": "shoulder",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "demonhunter_shoulder_s05_002.png",
+   "class": "demonhunter",
+   "slot": "shoulder",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "monk_chest_s02_001.png",
+   "class": "monk",
+   "slot": "chest",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "monk_chest_s03_001.png",
+   "class": "monk",
+   "slot": "chest",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "monk_chest_s03_002.png",
+   "class": "monk",
+   "slot": "chest",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "monk_chest_s04_001.png",
+   "class": "monk",
+   "slot": "chest",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "monk_chest_s04_002.png",
+   "class": "monk",
+   "slot": "chest",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "monk_chest_s04_003.png",
+   "class": "monk",
+   "slot": "chest",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "monk_chest_s04_004.png",
+   "class": "monk",
+   "slot": "chest",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "monk_chest_s05_002.png",
+   "class": "monk",
+   "slot": "chest",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "monk_head_s02_001.png",
+   "class": "monk",
+   "slot": "head",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "monk_head_s03_001.png",
+   "class": "monk",
+   "slot": "head",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "monk_head_s03_002.png",
+   "class": "monk",
+   "slot": "head",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "monk_head_s04_001.png",
+   "class": "monk",
+   "slot": "head",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "monk_head_s04_002.png",
+   "class": "monk",
+   "slot": "head",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "monk_head_s04_003.png",
+   "class": "monk",
+   "slot": "head",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "monk_head_s04_004.png",
+   "class": "monk",
+   "slot": "head",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "monk_head_s05_002.png",
+   "class": "monk",
+   "slot": "head",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "monk_legs_s02_001.png",
+   "class": "monk",
+   "slot": "legs",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "monk_legs_s03_001.png",
+   "class": "monk",
+   "slot": "legs",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "monk_legs_s03_002.png",
+   "class": "monk",
+   "slot": "legs",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "monk_legs_s04_001.png",
+   "class": "monk",
+   "slot": "legs",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "monk_legs_s04_002.png",
+   "class": "monk",
+   "slot": "legs",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "monk_legs_s04_003.png",
+   "class": "monk",
+   "slot": "legs",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "monk_legs_s04_004.png",
+   "class": "monk",
+   "slot": "legs",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "monk_legs_s05_002.png",
+   "class": "monk",
+   "slot": "legs",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "monk_shoulder_s02_001.png",
+   "class": "monk",
+   "slot": "shoulder",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "monk_shoulder_s03_001.png",
+   "class": "monk",
+   "slot": "shoulder",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "monk_shoulder_s03_002.png",
+   "class": "monk",
+   "slot": "shoulder",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "monk_shoulder_s04_001.png",
+   "class": "monk",
+   "slot": "shoulder",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "monk_shoulder_s04_002.png",
+   "class": "monk",
+   "slot": "shoulder",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "monk_shoulder_s04_003.png",
+   "class": "monk",
+   "slot": "shoulder",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "monk_shoulder_s04_004.png",
+   "class": "monk",
+   "slot": "shoulder",
+   "variant": "s04_004"
+  },
+  {
+   "icon": null,
+   "class": "monk",
+   "slot": "shoulder",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "necromancer_chest_s02_001.png",
+   "class": "necromancer",
+   "slot": "chest",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "necromancer_chest_s03_001.png",
+   "class": "necromancer",
+   "slot": "chest",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "necromancer_chest_s03_002.png",
+   "class": "necromancer",
+   "slot": "chest",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "necromancer_chest_s04_001.png",
+   "class": "necromancer",
+   "slot": "chest",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "necromancer_chest_s04_002.png",
+   "class": "necromancer",
+   "slot": "chest",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "necromancer_chest_s04_003.png",
+   "class": "necromancer",
+   "slot": "chest",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "necromancer_chest_s04_004.png",
+   "class": "necromancer",
+   "slot": "chest",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "necromancer_chest_s05_002.png",
+   "class": "necromancer",
+   "slot": "chest",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "necromancer_head_s02_001.png",
+   "class": "necromancer",
+   "slot": "head",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "necromancer_head_s03_001.png",
+   "class": "necromancer",
+   "slot": "head",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "necromancer_head_s03_002.png",
+   "class": "necromancer",
+   "slot": "head",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "necromancer_head_s04_001.png",
+   "class": "necromancer",
+   "slot": "head",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "necromancer_head_s04_002.png",
+   "class": "necromancer",
+   "slot": "head",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "necromancer_head_s04_003.png",
+   "class": "necromancer",
+   "slot": "head",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "necromancer_head_s04_004.png",
+   "class": "necromancer",
+   "slot": "head",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "necromancer_head_s05_002.png",
+   "class": "necromancer",
+   "slot": "head",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "necromancer_legs_s02_001.png",
+   "class": "necromancer",
+   "slot": "legs",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "necromancer_legs_s03_001.png",
+   "class": "necromancer",
+   "slot": "legs",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "necromancer_legs_s03_002.png",
+   "class": "necromancer",
+   "slot": "legs",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "necromancer_legs_s04_001.png",
+   "class": "necromancer",
+   "slot": "legs",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "necromancer_legs_s04_002.png",
+   "class": "necromancer",
+   "slot": "legs",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "necromancer_legs_s04_003.png",
+   "class": "necromancer",
+   "slot": "legs",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "necromancer_legs_s04_004.png",
+   "class": "necromancer",
+   "slot": "legs",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "necromancer_legs_s05_002.png",
+   "class": "necromancer",
+   "slot": "legs",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "necromancer_shoulder_s02_001.png",
+   "class": "necromancer",
+   "slot": "shoulder",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "necromancer_shoulder_s03_001.png",
+   "class": "necromancer",
+   "slot": "shoulder",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "necromancer_shoulder_s03_002.png",
+   "class": "necromancer",
+   "slot": "shoulder",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "necromancer_shoulder_s04_001.png",
+   "class": "necromancer",
+   "slot": "shoulder",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "necromancer_shoulder_s04_002.png",
+   "class": "necromancer",
+   "slot": "shoulder",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "necromancer_shoulder_s04_003.png",
+   "class": "necromancer",
+   "slot": "shoulder",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "necromancer_shoulder_s04_004.png",
+   "class": "necromancer",
+   "slot": "shoulder",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "necromancer_shoulder_s05_002.png",
+   "class": "necromancer",
+   "slot": "shoulder",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "sorceress_chest_s02_001.png",
+   "class": "sorceress",
+   "slot": "chest",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "sorceress_chest_s03_001.png",
+   "class": "sorceress",
+   "slot": "chest",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "sorceress_chest_s03_002.png",
+   "class": "sorceress",
+   "slot": "chest",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "sorceress_chest_s04_001.png",
+   "class": "sorceress",
+   "slot": "chest",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "sorceress_chest_s04_002.png",
+   "class": "sorceress",
+   "slot": "chest",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "sorceress_chest_s04_003.png",
+   "class": "sorceress",
+   "slot": "chest",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "sorceress_chest_s04_004.png",
+   "class": "sorceress",
+   "slot": "chest",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "sorceress_chest_s05_002.png",
+   "class": "sorceress",
+   "slot": "chest",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "sorceress_head_s02_001.png",
+   "class": "sorceress",
+   "slot": "head",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "sorceress_head_s03_001.png",
+   "class": "sorceress",
+   "slot": "head",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "sorceress_head_s03_002.png",
+   "class": "sorceress",
+   "slot": "head",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "sorceress_head_s04_001.png",
+   "class": "sorceress",
+   "slot": "head",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "sorceress_head_s04_002.png",
+   "class": "sorceress",
+   "slot": "head",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "sorceress_head_s04_003.png",
+   "class": "sorceress",
+   "slot": "head",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "sorceress_head_s04_004.png",
+   "class": "sorceress",
+   "slot": "head",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "sorceress_head_s05_002.png",
+   "class": "sorceress",
+   "slot": "head",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "sorceress_legs_s02_001.png",
+   "class": "sorceress",
+   "slot": "legs",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "sorceress_legs_s03_001.png",
+   "class": "sorceress",
+   "slot": "legs",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "sorceress_legs_s03_002.png",
+   "class": "sorceress",
+   "slot": "legs",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "sorceress_legs_s04_001.png",
+   "class": "sorceress",
+   "slot": "legs",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "sorceress_legs_s04_002.png",
+   "class": "sorceress",
+   "slot": "legs",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "sorceress_legs_s04_003.png",
+   "class": "sorceress",
+   "slot": "legs",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "sorceress_legs_s04_004.png",
+   "class": "sorceress",
+   "slot": "legs",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "sorceress_legs_s05_002.png",
+   "class": "sorceress",
+   "slot": "legs",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "sorceress_shoulder_s02_001.png",
+   "class": "sorceress",
+   "slot": "shoulder",
+   "variant": "s02_001"
+  },
+  {
+   "icon": "sorceress_shoulder_s03_001.png",
+   "class": "sorceress",
+   "slot": "shoulder",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "sorceress_shoulder_s03_002.png",
+   "class": "sorceress",
+   "slot": "shoulder",
+   "variant": "s03_002"
+  },
+  {
+   "icon": "sorceress_shoulder_s04_001.png",
+   "class": "sorceress",
+   "slot": "shoulder",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "sorceress_shoulder_s04_002.png",
+   "class": "sorceress",
+   "slot": "shoulder",
+   "variant": "s04_002"
+  },
+  {
+   "icon": "sorceress_shoulder_s04_003.png",
+   "class": "sorceress",
+   "slot": "shoulder",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "sorceress_shoulder_s04_004.png",
+   "class": "sorceress",
+   "slot": "shoulder",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "sorceress_shoulder_s05_002.png",
+   "class": "sorceress",
+   "slot": "shoulder",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "tempest_chest_s03_001.png",
+   "class": "tempest",
+   "slot": "chest",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "tempest_chest_s04_001.png",
+   "class": "tempest",
+   "slot": "chest",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "tempest_chest_s04_003.png",
+   "class": "tempest",
+   "slot": "chest",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "tempest_chest_s04_004.png",
+   "class": "tempest",
+   "slot": "chest",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "tempest_chest_s05_002.png",
+   "class": "tempest",
+   "slot": "chest",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "tempest_head_s03_001.png",
+   "class": "tempest",
+   "slot": "head",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "tempest_head_s04_001.png",
+   "class": "tempest",
+   "slot": "head",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "tempest_head_s04_003.png",
+   "class": "tempest",
+   "slot": "head",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "tempest_head_s04_004.png",
+   "class": "tempest",
+   "slot": "head",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "tempest_head_s05_002.png",
+   "class": "tempest",
+   "slot": "head",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "tempest_legs_s03_001.png",
+   "class": "tempest",
+   "slot": "legs",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "tempest_legs_s04_001.png",
+   "class": "tempest",
+   "slot": "legs",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "tempest_legs_s04_003.png",
+   "class": "tempest",
+   "slot": "legs",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "tempest_legs_s04_004.png",
+   "class": "tempest",
+   "slot": "legs",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "tempest_legs_s05_002.png",
+   "class": "tempest",
+   "slot": "legs",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "tempest_shoulder_s03_001.png",
+   "class": "tempest",
+   "slot": "shoulder",
+   "variant": "s03_001"
+  },
+  {
+   "icon": "tempest_shoulder_s04_001.png",
+   "class": "tempest",
+   "slot": "shoulder",
+   "variant": "s04_001"
+  },
+  {
+   "icon": "tempest_shoulder_s04_003.png",
+   "class": "tempest",
+   "slot": "shoulder",
+   "variant": "s04_003"
+  },
+  {
+   "icon": "tempest_shoulder_s04_004.png",
+   "class": "tempest",
+   "slot": "shoulder",
+   "variant": "s04_004"
+  },
+  {
+   "icon": "tempest_shoulder_s05_002.png",
+   "class": "tempest",
+   "slot": "shoulder",
+   "variant": "s05_002"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_01_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_01_002"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_01_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_01_003"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_01_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_01_004"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_01_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_01_005"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_01_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_01_006"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_01_011.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_01_011"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_02_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_02_001"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_02_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_02_002"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_02_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_02_003"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_02_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_02_004"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_02_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_02_005"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_02_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_02_006"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_02_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_02_007"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_02_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_02_008"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_02_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_02_009"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_02_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_02_010"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_02_011.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_02_011"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_03_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_03_001"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_03_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_03_002"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_03_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_03_003"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_03_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_03_004"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_03_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_03_005"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_03_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_03_007"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_03_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_03_008"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_03_011.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_03_011"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_04_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_04_001"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_04_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_04_002"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_04_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_04_003"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_04_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_04_004"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_04_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_04_005"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_04_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_04_006"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_04_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_04_007"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_04_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_04_008"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_04_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_04_009"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_04_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_04_010"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_04_011.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_04_011"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_04_012.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_04_012"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_05_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_05_001"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_05_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_05_002"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_05_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_05_003"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_05_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_05_004"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_05_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_05_005"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_05_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_05_006"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_05_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_05_007"
+  },
+  {
+   "icon": "shared_mainhand_danshouchui_05_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshouchui_05_008"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_01_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_01_001"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_01_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_01_002"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_01_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_01_003"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_01_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_01_005"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_01_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_01_006"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_01_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_01_007"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_01_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_01_008"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_01_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_01_009"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_02_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_02_003"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_02_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_02_004"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_02_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_02_005"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_02_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_02_006"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_02_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_02_007"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_02_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_02_008"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_02_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_02_009"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_03_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_03_001"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_03_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_03_002"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_03_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_03_003"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_03_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_03_004"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_03_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_03_005"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_03_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_03_006"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_03_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_03_007"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_03_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_03_008"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_03_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_03_009"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_04_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_04_002"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_04_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_04_003"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_04_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_04_004"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_04_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_04_005"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_04_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_04_006"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_04_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_04_007"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_04_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_04_008"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_05_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_05_002"
+  },
+  {
+   "icon": "shared_mainhand_danshoujian_05_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoujian_05_006"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_01_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_01_001"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_01_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_01_002"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_01_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_01_003"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_01_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_01_004"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_01_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_01_005"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_01_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_01_006"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_01_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_01_007"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_01_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_01_008"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_01_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_01_009"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_02_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_02_001"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_02_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_02_003"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_02_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_02_006"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_02_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_02_007"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_02_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_02_008"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_03_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_03_001"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_03_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_03_002"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_03_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_03_004"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_03_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_03_005"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_03_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_03_006"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_03_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_03_007"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_04_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_04_001"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_04_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_04_002"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_04_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_04_004"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_04_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_04_005"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_04_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_04_006"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_04_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_04_007"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_04_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_04_008"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_04_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_04_009"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_04_011.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_04_011"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_04_012.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_04_012"
+  },
+  {
+   "icon": "shared_mainhand_danshoumao_04_013.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshoumao_04_013"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_01_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_01_002"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_01_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_01_003"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_01_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_01_004"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_01_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_01_005"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_01_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_01_006"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_01_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_01_007"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_01_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_01_008"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_01_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_01_009"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_01_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_01_010"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_01_011.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_01_011"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_01_012.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_01_012"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_02_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_02_001"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_02_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_02_002"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_02_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_02_003"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_02_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_02_004"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_02_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_02_005"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_02_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_02_006"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_02_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_02_007"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_02_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_02_008"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_02_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_02_009"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_02_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_02_010"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_02_011.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_02_011"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_02_012.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_02_012"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_03_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_03_001"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_03_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_03_002"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_03_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_03_004"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_03_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_03_005"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_03_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_03_006"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_03_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_03_007"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_03_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_03_008"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_03_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_03_009"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_03_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_03_010"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_03_011.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_03_011"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_03_014.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_03_014"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_03_015.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_03_015"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_04_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_04_001"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_04_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_04_002"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_04_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_04_003"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_04_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_04_004"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_04_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_04_005"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_04_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_04_006"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_04_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_04_007"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_04_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_04_008"
+  },
+  {
+   "icon": null,
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_04_009"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_04_011.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_04_011"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_04_012.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_04_012"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_04_013.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_04_013"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_04_014.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_04_014"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_04_015.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_04_015"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_05_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_05_001"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_05_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_05_002"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_05_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_05_003"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_05_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_05_004"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_05_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_05_005"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_05_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_05_006"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_05_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_05_009"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_05_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_05_010"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_05_011.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_05_011"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_05_012.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_05_012"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_05_013.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_05_013"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_05_014.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_05_014"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_05_015.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_05_015"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_06_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_06_001"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_06_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_06_002"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_06_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_06_003"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_06_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_06_004"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_06_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_06_005"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_06_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_06_006"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_06_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_06_008"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_06_011.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_06_011"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_06_012.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_06_012"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_06_013.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_06_013"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_06_014.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_06_014"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_07_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_07_001"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_07_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_07_002"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_07_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_07_003"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_07_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_07_004"
+  },
+  {
+   "icon": "shared_mainhand_danshounu_07_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "danshounu_07_005"
+  },
+  {
+   "icon": "shared_mainhand_faren_01_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_01_002"
+  },
+  {
+   "icon": "shared_mainhand_faren_01_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_01_003"
+  },
+  {
+   "icon": "shared_mainhand_faren_01_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_01_004"
+  },
+  {
+   "icon": "shared_mainhand_faren_01_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_01_005"
+  },
+  {
+   "icon": "shared_mainhand_faren_01_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_01_007"
+  },
+  {
+   "icon": "shared_mainhand_faren_01_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_01_008"
+  },
+  {
+   "icon": "shared_mainhand_faren_01_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_01_009"
+  },
+  {
+   "icon": "shared_mainhand_faren_01_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_01_010"
+  },
+  {
+   "icon": "shared_mainhand_faren_02_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_02_001"
+  },
+  {
+   "icon": "shared_mainhand_faren_02_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_02_002"
+  },
+  {
+   "icon": "shared_mainhand_faren_02_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_02_003"
+  },
+  {
+   "icon": "shared_mainhand_faren_02_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_02_004"
+  },
+  {
+   "icon": "shared_mainhand_faren_02_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_02_006"
+  },
+  {
+   "icon": "shared_mainhand_faren_02_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_02_007"
+  },
+  {
+   "icon": "shared_mainhand_faren_02_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_02_008"
+  },
+  {
+   "icon": "shared_mainhand_faren_02_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_02_009"
+  },
+  {
+   "icon": "shared_mainhand_faren_02_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_02_010"
+  },
+  {
+   "icon": "shared_mainhand_faren_03_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_03_001"
+  },
+  {
+   "icon": "shared_mainhand_faren_03_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_03_002"
+  },
+  {
+   "icon": "shared_mainhand_faren_03_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_03_003"
+  },
+  {
+   "icon": "shared_mainhand_faren_03_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_03_005"
+  },
+  {
+   "icon": "shared_mainhand_faren_03_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_03_006"
+  },
+  {
+   "icon": "shared_mainhand_faren_03_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_03_007"
+  },
+  {
+   "icon": "shared_mainhand_faren_03_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_03_008"
+  },
+  {
+   "icon": "shared_mainhand_faren_03_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_03_009"
+  },
+  {
+   "icon": "shared_mainhand_faren_04_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "faren_04_001"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_01_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_01_002"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_01_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_01_003"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_01_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_01_004"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_01_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_01_005"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_01_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_01_006"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_01_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_01_007"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_01_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_01_008"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_01_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_01_009"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_02_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_02_001"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_02_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_02_003"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_02_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_02_004"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_02_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_02_005"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_02_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_02_006"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_02_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_02_007"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_02_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_02_009"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_03_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_03_001"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_03_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_03_002"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_03_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_03_003"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_03_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_03_004"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_03_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_03_005"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_03_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_03_006"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_03_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_03_007"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_03_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_03_008"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_03_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_03_009"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_04_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_04_001"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_04_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_04_002"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_04_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_04_003"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_04_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_04_004"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_04_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_04_005"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_04_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_04_006"
+  },
+  {
+   "icon": "shared_mainhand_fazhang_04_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "fazhang_04_007"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_01_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_01_002"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_01_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_01_003"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_01_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_01_004"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_01_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_01_005"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_01_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_01_006"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_01_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_01_007"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_01_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_01_008"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_01_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_01_009"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_02_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_02_001"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_02_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_02_003"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_02_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_02_004"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_02_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_02_005"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_02_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_02_006"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_02_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_02_007"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_02_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_02_008"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_02_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_02_009"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_03_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_03_001"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_03_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_03_003"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_03_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_03_004"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_03_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_03_005"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_03_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_03_007"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_03_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_03_008"
+  },
+  {
+   "icon": "shared_mainhand_lianchui_03_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianchui_03_009"
+  },
+  {
+   "icon": "shared_mainhand_liandao_01_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_01_002"
+  },
+  {
+   "icon": "shared_mainhand_liandao_01_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_01_003"
+  },
+  {
+   "icon": "shared_mainhand_liandao_01_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_01_004"
+  },
+  {
+   "icon": "shared_mainhand_liandao_01_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_01_006"
+  },
+  {
+   "icon": "shared_mainhand_liandao_01_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_01_008"
+  },
+  {
+   "icon": "shared_mainhand_liandao_01_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_01_009"
+  },
+  {
+   "icon": "shared_mainhand_liandao_01_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_01_010"
+  },
+  {
+   "icon": "shared_mainhand_liandao_02_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_02_001"
+  },
+  {
+   "icon": "shared_mainhand_liandao_02_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_02_002"
+  },
+  {
+   "icon": "shared_mainhand_liandao_02_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_02_003"
+  },
+  {
+   "icon": "shared_mainhand_liandao_02_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_02_004"
+  },
+  {
+   "icon": "shared_mainhand_liandao_02_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_02_005"
+  },
+  {
+   "icon": "shared_mainhand_liandao_02_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_02_006"
+  },
+  {
+   "icon": "shared_mainhand_liandao_02_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_02_007"
+  },
+  {
+   "icon": "shared_mainhand_liandao_02_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_02_008"
+  },
+  {
+   "icon": null,
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_02_009"
+  },
+  {
+   "icon": "shared_mainhand_liandao_02_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_02_010"
+  },
+  {
+   "icon": "shared_mainhand_liandao_03_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_03_001"
+  },
+  {
+   "icon": "shared_mainhand_liandao_03_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_03_003"
+  },
+  {
+   "icon": "shared_mainhand_liandao_03_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_03_004"
+  },
+  {
+   "icon": "shared_mainhand_liandao_03_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_03_005"
+  },
+  {
+   "icon": "shared_mainhand_liandao_03_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_03_006"
+  },
+  {
+   "icon": "shared_mainhand_liandao_03_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_03_007"
+  },
+  {
+   "icon": "shared_mainhand_liandao_03_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_03_008"
+  },
+  {
+   "icon": "shared_mainhand_liandao_03_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_03_009"
+  },
+  {
+   "icon": "shared_mainhand_liandao_03_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_03_010"
+  },
+  {
+   "icon": "shared_mainhand_liandao_04_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_04_001"
+  },
+  {
+   "icon": "shared_mainhand_liandao_04_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_04_003"
+  },
+  {
+   "icon": "shared_mainhand_liandao_04_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_04_004"
+  },
+  {
+   "icon": "shared_mainhand_liandao_04_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_04_005"
+  },
+  {
+   "icon": "shared_mainhand_liandao_04_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_04_006"
+  },
+  {
+   "icon": "shared_mainhand_liandao_04_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_04_007"
+  },
+  {
+   "icon": "shared_mainhand_liandao_04_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_04_008"
+  },
+  {
+   "icon": "shared_mainhand_liandao_04_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_04_010"
+  },
+  {
+   "icon": "shared_mainhand_liandao_05_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_05_001"
+  },
+  {
+   "icon": "shared_mainhand_liandao_05_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_05_002"
+  },
+  {
+   "icon": "shared_mainhand_liandao_05_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_05_003"
+  },
+  {
+   "icon": "shared_mainhand_liandao_05_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_05_005"
+  },
+  {
+   "icon": "shared_mainhand_liandao_05_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "liandao_05_006"
+  },
+  {
+   "icon": "shared_mainhand_lianren_01_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_01_001"
+  },
+  {
+   "icon": "shared_mainhand_lianren_01_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_01_002"
+  },
+  {
+   "icon": "shared_mainhand_lianren_01_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_01_003"
+  },
+  {
+   "icon": "shared_mainhand_lianren_01_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_01_004"
+  },
+  {
+   "icon": "shared_mainhand_lianren_01_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_01_005"
+  },
+  {
+   "icon": "shared_mainhand_lianren_01_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_01_006"
+  },
+  {
+   "icon": "shared_mainhand_lianren_01_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_01_007"
+  },
+  {
+   "icon": "shared_mainhand_lianren_01_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_01_008"
+  },
+  {
+   "icon": "shared_mainhand_lianren_01_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_01_009"
+  },
+  {
+   "icon": "shared_mainhand_lianren_01_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_01_010"
+  },
+  {
+   "icon": "shared_mainhand_lianren_02_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_02_001"
+  },
+  {
+   "icon": "shared_mainhand_lianren_02_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_02_002"
+  },
+  {
+   "icon": "shared_mainhand_lianren_02_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_02_003"
+  },
+  {
+   "icon": "shared_mainhand_lianren_02_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_02_004"
+  },
+  {
+   "icon": "shared_mainhand_lianren_02_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_02_005"
+  },
+  {
+   "icon": "shared_mainhand_lianren_02_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_02_006"
+  },
+  {
+   "icon": "shared_mainhand_lianren_02_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_02_007"
+  },
+  {
+   "icon": "shared_mainhand_lianren_02_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_02_008"
+  },
+  {
+   "icon": "shared_mainhand_lianren_03_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_03_003"
+  },
+  {
+   "icon": "shared_mainhand_lianren_03_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_03_004"
+  },
+  {
+   "icon": "shared_mainhand_lianren_03_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_03_005"
+  },
+  {
+   "icon": "shared_mainhand_lianren_03_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_03_006"
+  },
+  {
+   "icon": "shared_mainhand_lianren_03_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_03_009"
+  },
+  {
+   "icon": "shared_mainhand_lianren_03_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_03_010"
+  },
+  {
+   "icon": "shared_mainhand_lianren_04_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_04_001"
+  },
+  {
+   "icon": "shared_mainhand_lianren_04_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "lianren_04_002"
+  },
+  {
+   "icon": "shared_mainhand_quantao_01_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_01_002"
+  },
+  {
+   "icon": "shared_mainhand_quantao_01_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_01_003"
+  },
+  {
+   "icon": "shared_mainhand_quantao_01_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_01_004"
+  },
+  {
+   "icon": "shared_mainhand_quantao_01_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_01_005"
+  },
+  {
+   "icon": "shared_mainhand_quantao_01_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_01_006"
+  },
+  {
+   "icon": "shared_mainhand_quantao_01_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_01_007"
+  },
+  {
+   "icon": "shared_mainhand_quantao_01_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_01_008"
+  },
+  {
+   "icon": "shared_mainhand_quantao_01_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_01_009"
+  },
+  {
+   "icon": "shared_mainhand_quantao_02_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_02_002"
+  },
+  {
+   "icon": "shared_mainhand_quantao_02_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_02_003"
+  },
+  {
+   "icon": "shared_mainhand_quantao_02_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_02_004"
+  },
+  {
+   "icon": "shared_mainhand_quantao_02_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_02_005"
+  },
+  {
+   "icon": "shared_mainhand_quantao_02_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_02_006"
+  },
+  {
+   "icon": "shared_mainhand_quantao_02_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_02_007"
+  },
+  {
+   "icon": "shared_mainhand_quantao_02_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_02_008"
+  },
+  {
+   "icon": "shared_mainhand_quantao_02_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_02_009"
+  },
+  {
+   "icon": "shared_mainhand_quantao_03_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_03_001"
+  },
+  {
+   "icon": "shared_mainhand_quantao_03_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_03_002"
+  },
+  {
+   "icon": "shared_mainhand_quantao_03_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_03_003"
+  },
+  {
+   "icon": "shared_mainhand_quantao_03_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_03_004"
+  },
+  {
+   "icon": "shared_mainhand_quantao_03_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_03_005"
+  },
+  {
+   "icon": "shared_mainhand_quantao_03_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_03_006"
+  },
+  {
+   "icon": "shared_mainhand_quantao_03_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_03_010"
+  },
+  {
+   "icon": "shared_mainhand_quantao_04_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_04_001"
+  },
+  {
+   "icon": "shared_mainhand_quantao_04_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_04_002"
+  },
+  {
+   "icon": "shared_mainhand_quantao_04_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_04_003"
+  },
+  {
+   "icon": "shared_mainhand_quantao_04_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_04_004"
+  },
+  {
+   "icon": "shared_mainhand_quantao_04_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_04_006"
+  },
+  {
+   "icon": "shared_mainhand_quantao_04_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_04_007"
+  },
+  {
+   "icon": "shared_mainhand_quantao_04_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_04_008"
+  },
+  {
+   "icon": "shared_mainhand_quantao_04_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_04_009"
+  },
+  {
+   "icon": "shared_mainhand_quantao_04_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_04_010"
+  },
+  {
+   "icon": "shared_mainhand_quantao_05_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_05_001"
+  },
+  {
+   "icon": "shared_mainhand_quantao_05_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_05_002"
+  },
+  {
+   "icon": "shared_mainhand_quantao_05_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_05_003"
+  },
+  {
+   "icon": "shared_mainhand_quantao_05_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_05_004"
+  },
+  {
+   "icon": "shared_mainhand_quantao_05_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "quantao_05_007"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_01_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_01_002"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_01_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_01_003"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_01_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_01_004"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_01_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_01_005"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_01_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_01_006"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_01_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_01_007"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_01_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_01_008"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_01_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_01_009"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_01_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_01_010"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_01_011.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_01_011"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_02_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_02_002"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_02_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_02_003"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_02_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_02_004"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_02_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_02_005"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_02_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_02_006"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_02_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_02_007"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_02_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_02_008"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_02_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_02_009"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_02_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_02_010"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_02_011.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_02_011"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_03_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_03_001"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_03_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_03_002"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_03_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_03_003"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_03_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_03_004"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_03_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_03_005"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_03_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_03_006"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_03_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_03_007"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_03_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_03_008"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_03_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_03_010"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_04_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_04_001"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_04_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_04_002"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_04_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_04_003"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_04_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_04_004"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_04_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_04_005"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_04_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_04_006"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_04_007.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_04_007"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_04_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_04_009"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_04_010.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_04_010"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_04_011.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_04_011"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_04_012.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_04_012"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_05_001.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_05_001"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_05_002.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_05_002"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_05_003.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_05_003"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_05_004.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_05_004"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_05_005.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_05_005"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_05_006.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_05_006"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_05_008.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_05_008"
+  },
+  {
+   "icon": "shared_mainhand_txinggun_05_009.png",
+   "class": "*",
+   "slot": "mainhand",
+   "variant": "txinggun_05_009"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_01_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_01_002"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_01_003.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_01_003"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_01_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_01_004"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_01_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_01_005"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_01_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_01_006"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_01_010.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_01_010"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_02_001.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_02_001"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_02_003.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_02_003"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_02_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_02_004"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_02_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_02_005"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_02_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_02_006"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_02_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_02_007"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_02_010.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_02_010"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_03_001.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_03_001"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_03_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_03_002"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_03_003.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_03_003"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_03_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_03_004"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_03_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_03_005"
+  },
+  {
+   "icon": null,
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_03_006"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_03_008.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_03_008"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_03_009.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_03_009"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_03_010.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_03_010"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_04_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_04_002"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_04_003.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_04_003"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_04_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_04_004"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_04_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_04_006"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_04_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_04_007"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_04_008.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_04_008"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_04_009.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_04_009"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_04_010.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_04_010"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_05_001.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_05_001"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_05_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_05_002"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_05_003.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_05_003"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_05_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_05_004"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_05_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_05_005"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_05_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_05_006"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_05_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_05_007"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_05_008.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_05_008"
+  },
+  {
+   "icon": "shared_offhand_danshoufu_05_009.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "danshoufu_05_009"
+  },
+  {
+   "icon": "shared_offhand_dun_01_001.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_001"
+  },
+  {
+   "icon": "shared_offhand_dun_01_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_002"
+  },
+  {
+   "icon": "shared_offhand_dun_01_003.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_003"
+  },
+  {
+   "icon": "shared_offhand_dun_01_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_004"
+  },
+  {
+   "icon": "shared_offhand_dun_01_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_005"
+  },
+  {
+   "icon": "shared_offhand_dun_01_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_006"
+  },
+  {
+   "icon": "shared_offhand_dun_01_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_007"
+  },
+  {
+   "icon": "shared_offhand_dun_01_008.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_008"
+  },
+  {
+   "icon": "shared_offhand_dun_01_009.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_009"
+  },
+  {
+   "icon": "shared_offhand_dun_01_010.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_010"
+  },
+  {
+   "icon": "shared_offhand_dun_01_011.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_011"
+  },
+  {
+   "icon": "shared_offhand_dun_01_012.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_012"
+  },
+  {
+   "icon": "shared_offhand_dun_01_013.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_013"
+  },
+  {
+   "icon": "shared_offhand_dun_01_014.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_014"
+  },
+  {
+   "icon": "shared_offhand_dun_01_015.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_01_015"
+  },
+  {
+   "icon": "shared_offhand_dun_02_001.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_02_001"
+  },
+  {
+   "icon": "shared_offhand_dun_02_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_02_002"
+  },
+  {
+   "icon": "shared_offhand_dun_02_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_02_004"
+  },
+  {
+   "icon": "shared_offhand_dun_02_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_02_005"
+  },
+  {
+   "icon": "shared_offhand_dun_02_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_02_006"
+  },
+  {
+   "icon": "shared_offhand_dun_02_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_02_007"
+  },
+  {
+   "icon": "shared_offhand_dun_02_008.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_02_008"
+  },
+  {
+   "icon": "shared_offhand_dun_02_009.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_02_009"
+  },
+  {
+   "icon": "shared_offhand_dun_02_010.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_02_010"
+  },
+  {
+   "icon": "shared_offhand_dun_02_011.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_02_011"
+  },
+  {
+   "icon": "shared_offhand_dun_02_012.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_02_012"
+  },
+  {
+   "icon": "shared_offhand_dun_02_015.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_02_015"
+  },
+  {
+   "icon": "shared_offhand_dun_03_001.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_03_001"
+  },
+  {
+   "icon": "shared_offhand_dun_03_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_03_004"
+  },
+  {
+   "icon": "shared_offhand_dun_03_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_03_005"
+  },
+  {
+   "icon": "shared_offhand_dun_03_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_03_007"
+  },
+  {
+   "icon": "shared_offhand_dun_03_008.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_03_008"
+  },
+  {
+   "icon": "shared_offhand_dun_03_009.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_03_009"
+  },
+  {
+   "icon": "shared_offhand_dun_03_010.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_03_010"
+  },
+  {
+   "icon": "shared_offhand_dun_03_011.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_03_011"
+  },
+  {
+   "icon": "shared_offhand_dun_03_012.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_03_012"
+  },
+  {
+   "icon": "shared_offhand_dun_03_015.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_03_015"
+  },
+  {
+   "icon": "shared_offhand_dun_04_001.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_001"
+  },
+  {
+   "icon": "shared_offhand_dun_04_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_002"
+  },
+  {
+   "icon": "shared_offhand_dun_04_003.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_003"
+  },
+  {
+   "icon": "shared_offhand_dun_04_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_004"
+  },
+  {
+   "icon": "shared_offhand_dun_04_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_005"
+  },
+  {
+   "icon": "shared_offhand_dun_04_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_006"
+  },
+  {
+   "icon": "shared_offhand_dun_04_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_007"
+  },
+  {
+   "icon": "shared_offhand_dun_04_008.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_008"
+  },
+  {
+   "icon": "shared_offhand_dun_04_009.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_009"
+  },
+  {
+   "icon": "shared_offhand_dun_04_010.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_010"
+  },
+  {
+   "icon": "shared_offhand_dun_04_011.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_011"
+  },
+  {
+   "icon": "shared_offhand_dun_04_012.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_012"
+  },
+  {
+   "icon": "shared_offhand_dun_04_013.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_013"
+  },
+  {
+   "icon": "shared_offhand_dun_04_014.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_014"
+  },
+  {
+   "icon": "shared_offhand_dun_04_015.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_04_015"
+  },
+  {
+   "icon": "shared_offhand_dun_05_001.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_05_001"
+  },
+  {
+   "icon": "shared_offhand_dun_05_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_05_002"
+  },
+  {
+   "icon": "shared_offhand_dun_05_003.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_05_003"
+  },
+  {
+   "icon": "shared_offhand_dun_05_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_05_006"
+  },
+  {
+   "icon": "shared_offhand_dun_05_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_05_007"
+  },
+  {
+   "icon": "shared_offhand_dun_05_008.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_05_008"
+  },
+  {
+   "icon": "shared_offhand_dun_05_009.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_05_009"
+  },
+  {
+   "icon": "shared_offhand_dun_05_010.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_05_010"
+  },
+  {
+   "icon": "shared_offhand_dun_05_011.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_05_011"
+  },
+  {
+   "icon": "shared_offhand_dun_05_012.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_05_012"
+  },
+  {
+   "icon": "shared_offhand_dun_05_013.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_05_013"
+  },
+  {
+   "icon": "shared_offhand_dun_05_014.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_05_014"
+  },
+  {
+   "icon": "shared_offhand_dun_05_015.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_05_015"
+  },
+  {
+   "icon": "shared_offhand_dun_06_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_06_002"
+  },
+  {
+   "icon": "shared_offhand_dun_06_003.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_06_003"
+  },
+  {
+   "icon": "shared_offhand_dun_06_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_06_004"
+  },
+  {
+   "icon": "shared_offhand_dun_06_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_06_005"
+  },
+  {
+   "icon": "shared_offhand_dun_06_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_06_006"
+  },
+  {
+   "icon": "shared_offhand_dun_06_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_06_007"
+  },
+  {
+   "icon": "shared_offhand_dun_06_008.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_06_008"
+  },
+  {
+   "icon": "shared_offhand_dun_06_012.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "dun_06_012"
+  },
+  {
+   "icon": "shared_offhand_faqi_02_001.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_02_001"
+  },
+  {
+   "icon": "shared_offhand_faqi_02_003.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_02_003"
+  },
+  {
+   "icon": "shared_offhand_faqi_03_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_03_002"
+  },
+  {
+   "icon": "shared_offhand_faqi_03_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_03_004"
+  },
+  {
+   "icon": "shared_offhand_faqi_03_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_03_005"
+  },
+  {
+   "icon": "shared_offhand_faqi_03_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_03_006"
+  },
+  {
+   "icon": "shared_offhand_faqi_03_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_03_007"
+  },
+  {
+   "icon": "shared_offhand_faqi_04_001.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_04_001"
+  },
+  {
+   "icon": "shared_offhand_faqi_04_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_04_002"
+  },
+  {
+   "icon": "shared_offhand_faqi_04_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_04_004"
+  },
+  {
+   "icon": "shared_offhand_faqi_04_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_04_005"
+  },
+  {
+   "icon": "shared_offhand_faqi_04_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_04_006"
+  },
+  {
+   "icon": "shared_offhand_faqi_04_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_04_007"
+  },
+  {
+   "icon": "shared_offhand_faqi_04_008.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_04_008"
+  },
+  {
+   "icon": "shared_offhand_faqi_04_009.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_04_009"
+  },
+  {
+   "icon": "shared_offhand_faqi_04_012.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqi_04_012"
+  },
+  {
+   "icon": "shared_offhand_faqiu_00_001.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_00_001"
+  },
+  {
+   "icon": "shared_offhand_faqiu_01_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_01_002"
+  },
+  {
+   "icon": "shared_offhand_faqiu_01_003.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_01_003"
+  },
+  {
+   "icon": "shared_offhand_faqiu_01_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_01_005"
+  },
+  {
+   "icon": "shared_offhand_faqiu_01_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_01_006"
+  },
+  {
+   "icon": "shared_offhand_faqiu_01_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_01_007"
+  },
+  {
+   "icon": "shared_offhand_faqiu_01_008.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_01_008"
+  },
+  {
+   "icon": "shared_offhand_faqiu_01_009.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_01_009"
+  },
+  {
+   "icon": "shared_offhand_faqiu_01_010.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_01_010"
+  },
+  {
+   "icon": "shared_offhand_faqiu_01_011.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_01_011"
+  },
+  {
+   "icon": "shared_offhand_faqiu_01_012.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_01_012"
+  },
+  {
+   "icon": "shared_offhand_faqiu_02_001.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_02_001"
+  },
+  {
+   "icon": "shared_offhand_faqiu_02_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_02_002"
+  },
+  {
+   "icon": "shared_offhand_faqiu_02_003.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_02_003"
+  },
+  {
+   "icon": "shared_offhand_faqiu_02_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_02_004"
+  },
+  {
+   "icon": "shared_offhand_faqiu_02_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_02_005"
+  },
+  {
+   "icon": "shared_offhand_faqiu_02_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_02_006"
+  },
+  {
+   "icon": "shared_offhand_faqiu_02_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_02_007"
+  },
+  {
+   "icon": "shared_offhand_faqiu_02_008.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_02_008"
+  },
+  {
+   "icon": "shared_offhand_faqiu_02_009.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_02_009"
+  },
+  {
+   "icon": "shared_offhand_faqiu_02_010.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_02_010"
+  },
+  {
+   "icon": null,
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_02_011"
+  },
+  {
+   "icon": "shared_offhand_faqiu_02_012.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_02_012"
+  },
+  {
+   "icon": "shared_offhand_faqiu_03_001.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_03_001"
+  },
+  {
+   "icon": "shared_offhand_faqiu_03_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_03_002"
+  },
+  {
+   "icon": "shared_offhand_faqiu_03_003.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_03_003"
+  },
+  {
+   "icon": "shared_offhand_faqiu_03_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_03_004"
+  },
+  {
+   "icon": "shared_offhand_faqiu_03_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_03_005"
+  },
+  {
+   "icon": "shared_offhand_faqiu_03_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_03_006"
+  },
+  {
+   "icon": "shared_offhand_faqiu_03_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_03_007"
+  },
+  {
+   "icon": "shared_offhand_faqiu_03_008.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_03_008"
+  },
+  {
+   "icon": null,
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_03_009"
+  },
+  {
+   "icon": "shared_offhand_faqiu_03_010.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_03_010"
+  },
+  {
+   "icon": "shared_offhand_faqiu_03_011.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_03_011"
+  },
+  {
+   "icon": "shared_offhand_faqiu_04_001.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_04_001"
+  },
+  {
+   "icon": "shared_offhand_faqiu_04_002.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_04_002"
+  },
+  {
+   "icon": "shared_offhand_faqiu_04_003.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_04_003"
+  },
+  {
+   "icon": "shared_offhand_faqiu_04_004.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_04_004"
+  },
+  {
+   "icon": "shared_offhand_faqiu_04_005.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_04_005"
+  },
+  {
+   "icon": "shared_offhand_faqiu_04_006.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_04_006"
+  },
+  {
+   "icon": "shared_offhand_faqiu_04_007.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_04_007"
+  },
+  {
+   "icon": "shared_offhand_faqiu_04_008.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_04_008"
+  },
+  {
+   "icon": "shared_offhand_faqiu_04_009.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_04_009"
+  },
+  {
+   "icon": "shared_offhand_faqiu_04_012.png",
+   "class": "*",
+   "slot": "offhand",
+   "variant": "faqiu_04_012"
+  }
+ ]
+}

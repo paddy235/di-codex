@@ -36,7 +36,7 @@ fn assets_root() -> Option<PathBuf> {
 pub fn icon_dirs() -> Vec<PathBuf> {
     let mut out = Vec::new();
     if let Some(root) = assets_root() {
-        for sub in ["icons", "gems2", "classface", "legendarygems_named"] {
+        for sub in ["icons", "gems2", "classface", "runes", "setgear", "legendgear", "legendarygems_named"] {
             let d = root.join(sub);
             if d.is_dir() {
                 out.push(d);
