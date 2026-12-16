@@ -144,7 +144,7 @@ impl Codex {
         let like = format!("%{}%", search.trim());
         let mut sql = String::from(
             "SELECT id, category, name, subtitle, glyph, rarity, stars, description,
-                    source, tags, set_name, set_pieces, class_code
+                    source, tags, set_name, set_pieces, class_code, icon_file
              FROM entry WHERE category = ?1",
         );
         if !search.trim().is_empty() {
@@ -176,6 +176,7 @@ impl Codex {
                 set_name: r.get(10)?,
                 set_pieces: r.get(11)?,
                 class_code: r.get::<_, Option<String>>(12)?.unwrap_or_default(),
+                icon_file: r.get::<_, Option<String>>(13)?.unwrap_or_default(),
                 ..Default::default()
             })
         };

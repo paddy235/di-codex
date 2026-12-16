@@ -1,0 +1,562 @@
+[
+ {
+  "class": "barbarian",
+  "cn": "野蛮人",
+  "gender": "f",
+  "variant": "001",
+  "file": "barbarian_f_001.png"
+ },
+ {
+  "class": "barbarian",
+  "cn": "野蛮人",
+  "gender": "f",
+  "variant": "002",
+  "file": "barbarian_f_002.png"
+ },
+ {
+  "class": "barbarian",
+  "cn": "野蛮人",
+  "gender": "f",
+  "variant": "003",
+  "file": "barbarian_f_003.png"
+ },
+ {
+  "class": "barbarian",
+  "cn": "野蛮人",
+  "gender": "f",
+  "variant": "004",
+  "file": "barbarian_f_004.png"
+ },
+ {
+  "class": "barbarian",
+  "cn": "野蛮人",
+  "gender": "m",
+  "variant": "001",
+  "file": "barbarian_m_001.png"
+ },
+ {
+  "class": "barbarian",
+  "cn": "野蛮人",
+  "gender": "m",
+  "variant": "002",
+  "file": "barbarian_m_002.png"
+ },
+ {
+  "class": "barbarian",
+  "cn": "野蛮人",
+  "gender": "m",
+  "variant": "003",
+  "file": "barbarian_m_003.png"
+ },
+ {
+  "class": "barbarian",
+  "cn": "野蛮人",
+  "gender": "m",
+  "variant": "004",
+  "file": "barbarian_m_004.png"
+ },
+ {
+  "class": "bloodknight",
+  "cn": "血骑士",
+  "gender": "f",
+  "variant": "001",
+  "file": "bloodknight_f_001.png"
+ },
+ {
+  "class": "bloodknight",
+  "cn": "血骑士",
+  "gender": "f",
+  "variant": "002",
+  "file": "bloodknight_f_002.png"
+ },
+ {
+  "class": "bloodknight",
+  "cn": "血骑士",
+  "gender": "f",
+  "variant": "003",
+  "file": "bloodknight_f_003.png"
+ },
+ {
+  "class": "bloodknight",
+  "cn": "血骑士",
+  "gender": "f",
+  "variant": "004",
+  "file": "bloodknight_f_004.png"
+ },
+ {
+  "class": "bloodknight",
+  "cn": "血骑士",
+  "gender": "m",
+  "variant": "001",
+  "file": "bloodknight_m_001.png"
+ },
+ {
+  "class": "bloodknight",
+  "cn": "血骑士",
+  "gender": "m",
+  "variant": "002",
+  "file": "bloodknight_m_002.png"
+ },
+ {
+  "class": "bloodknight",
+  "cn": "血骑士",
+  "gender": "m",
+  "variant": "003",
+  "file": "bloodknight_m_003.png"
+ },
+ {
+  "class": "bloodknight",
+  "cn": "血骑士",
+  "gender": "m",
+  "variant": "004",
+  "file": "bloodknight_m_004.png"
+ },
+ {
+  "class": "crusader",
+  "cn": "圣教军",
+  "gender": "f",
+  "variant": "001",
+  "file": "crusader_f_001.png"
+ },
+ {
+  "class": "crusader",
+  "cn": "圣教军",
+  "gender": "f",
+  "variant": "002",
+  "file": "crusader_f_002.png"
+ },
+ {
+  "class": "crusader",
+  "cn": "圣教军",
+  "gender": "f",
+  "variant": "003",
+  "file": "crusader_f_003.png"
+ },
+ {
+  "class": "crusader",
+  "cn": "圣教军",
+  "gender": "f",
+  "variant": "004",
+  "file": "crusader_f_004.png"
+ },
+ {
+  "class": "crusader",
+  "cn": "圣教军",
+  "gender": "m",
+  "variant": "001",
+  "file": "crusader_m_001.png"
+ },
+ {
+  "class": "crusader",
+  "cn": "圣教军",
+  "gender": "m",
+  "variant": "002",
+  "file": "crusader_m_002.png"
+ },
+ {
+  "class": "crusader",
+  "cn": "圣教军",
+  "gender": "m",
+  "variant": "003",
+  "file": "crusader_m_003.png"
+ },
+ {
+  "class": "crusader",
+  "cn": "圣教军",
+  "gender": "m",
+  "variant": "004",
+  "file": "crusader_m_004.png"
+ },
+ {
+  "class": "demonhunter",
+  "cn": "猎魔人",
+  "gender": "f",
+  "variant": "001",
+  "file": "demonhunter_f_001.png"
+ },
+ {
+  "class": "demonhunter",
+  "cn": "猎魔人",
+  "gender": "f",
+  "variant": "002",
+  "file": "demonhunter_f_002.png"
+ },
+ {
+  "class": "demonhunter",
+  "cn": "猎魔人",
+  "gender": "f",
+  "variant": "003",
+  "file": "demonhunter_f_003.png"
+ },
+ {
+  "class": "demonhunter",
+  "cn": "猎魔人",
+  "gender": "f",
+  "variant": "004",
+  "file": "demonhunter_f_004.png"
+ },
+ {
+  "class": "demonhunter",
+  "cn": "猎魔人",
+  "gender": "m",
+  "variant": "001",
+  "file": "demonhunter_m_001.png"
+ },
+ {
+  "class": "demonhunter",
+  "cn": "猎魔人",
+  "gender": "m",
+  "variant": "002",
+  "file": "demonhunter_m_002.png"
+ },
+ {
+  "class": "demonhunter",
+  "cn": "猎魔人",
+  "gender": "m",
+  "variant": "003",
+  "file": "demonhunter_m_003.png"
+ },
+ {
+  "class": "demonhunter",
+  "cn": "猎魔人",
+  "gender": "m",
+  "variant": "004",
+  "file": "demonhunter_m_004.png"
+ },
+ {
+  "class": "druid",
+  "cn": "德鲁伊",
+  "gender": "f",
+  "variant": "001",
+  "file": "druid_f_001.png"
+ },
+ {
+  "class": "druid",
+  "cn": "德鲁伊",
+  "gender": "f",
+  "variant": "002",
+  "file": "druid_f_002.png"
+ },
+ {
+  "class": "druid",
+  "cn": "德鲁伊",
+  "gender": "f",
+  "variant": "003",
+  "file": "druid_f_003.png"
+ },
+ {
+  "class": "druid",
+  "cn": "德鲁伊",
+  "gender": "f",
+  "variant": "004",
+  "file": "druid_f_004.png"
+ },
+ {
+  "class": "druid",
+  "cn": "德鲁伊",
+  "gender": "m",
+  "variant": "001",
+  "file": "druid_m_001.png"
+ },
+ {
+  "class": "druid",
+  "cn": "德鲁伊",
+  "gender": "m",
+  "variant": "002",
+  "file": "druid_m_002.png"
+ },
+ {
+  "class": "druid",
+  "cn": "德鲁伊",
+  "gender": "m",
+  "variant": "003",
+  "file": "druid_m_003.png"
+ },
+ {
+  "class": "druid",
+  "cn": "德鲁伊",
+  "gender": "m",
+  "variant": "004",
+  "file": "druid_m_004.png"
+ },
+ {
+  "class": "monk",
+  "cn": "武僧",
+  "gender": "f",
+  "variant": "001",
+  "file": "monk_f_001.png"
+ },
+ {
+  "class": "monk",
+  "cn": "武僧",
+  "gender": "f",
+  "variant": "002",
+  "file": "monk_f_002.png"
+ },
+ {
+  "class": "monk",
+  "cn": "武僧",
+  "gender": "f",
+  "variant": "003",
+  "file": "monk_f_003.png"
+ },
+ {
+  "class": "monk",
+  "cn": "武僧",
+  "gender": "f",
+  "variant": "004",
+  "file": "monk_f_004.png"
+ },
+ {
+  "class": "monk",
+  "cn": "武僧",
+  "gender": "m",
+  "variant": "001",
+  "file": "monk_m_001.png"
+ },
+ {
+  "class": "monk",
+  "cn": "武僧",
+  "gender": "m",
+  "variant": "002",
+  "file": "monk_m_002.png"
+ },
+ {
+  "class": "monk",
+  "cn": "武僧",
+  "gender": "m",
+  "variant": "003",
+  "file": "monk_m_003.png"
+ },
+ {
+  "class": "monk",
+  "cn": "武僧",
+  "gender": "m",
+  "variant": "004",
+  "file": "monk_m_004.png"
+ },
+ {
+  "class": "necromancer",
+  "cn": "死灵法师",
+  "gender": "f",
+  "variant": "001",
+  "file": "necromancer_f_001.png"
+ },
+ {
+  "class": "necromancer",
+  "cn": "死灵法师",
+  "gender": "f",
+  "variant": "002",
+  "file": "necromancer_f_002.png"
+ },
+ {
+  "class": "necromancer",
+  "cn": "死灵法师",
+  "gender": "f",
+  "variant": "003",
+  "file": "necromancer_f_003.png"
+ },
+ {
+  "class": "necromancer",
+  "cn": "死灵法师",
+  "gender": "f",
+  "variant": "004",
+  "file": "necromancer_f_004.png"
+ },
+ {
+  "class": "necromancer",
+  "cn": "死灵法师",
+  "gender": "m",
+  "variant": "001",
+  "file": "necromancer_m_001.png"
+ },
+ {
+  "class": "necromancer",
+  "cn": "死灵法师",
+  "gender": "m",
+  "variant": "002",
+  "file": "necromancer_m_002.png"
+ },
+ {
+  "class": "necromancer",
+  "cn": "死灵法师",
+  "gender": "m",
+  "variant": "003",
+  "file": "necromancer_m_003.png"
+ },
+ {
+  "class": "necromancer",
+  "cn": "死灵法师",
+  "gender": "m",
+  "variant": "004",
+  "file": "necromancer_m_004.png"
+ },
+ {
+  "class": "sorceress",
+  "cn": "法师",
+  "gender": "f",
+  "variant": "001",
+  "file": "sorceress_f_001.png"
+ },
+ {
+  "class": "sorceress",
+  "cn": "法师",
+  "gender": "f",
+  "variant": "002",
+  "file": "sorceress_f_002.png"
+ },
+ {
+  "class": "sorceress",
+  "cn": "法师",
+  "gender": "f",
+  "variant": "003",
+  "file": "sorceress_f_003.png"
+ },
+ {
+  "class": "sorceress",
+  "cn": "法师",
+  "gender": "f",
+  "variant": "004",
+  "file": "sorceress_f_004.png"
+ },
+ {
+  "class": "sorceress",
+  "cn": "法师",
+  "gender": "m",
+  "variant": "001",
+  "file": "sorceress_m_001.png"
+ },
+ {
+  "class": "sorceress",
+  "cn": "法师",
+  "gender": "m",
+  "variant": "002",
+  "file": "sorceress_m_002.png"
+ },
+ {
+  "class": "sorceress",
+  "cn": "法师",
+  "gender": "m",
+  "variant": "003",
+  "file": "sorceress_m_003.png"
+ },
+ {
+  "class": "sorceress",
+  "cn": "法师",
+  "gender": "m",
+  "variant": "004",
+  "file": "sorceress_m_004.png"
+ },
+ {
+  "class": "tempest",
+  "cn": "风暴使",
+  "gender": "f",
+  "variant": "001",
+  "file": "tempest_f_001.png"
+ },
+ {
+  "class": "tempest",
+  "cn": "风暴使",
+  "gender": "f",
+  "variant": "002",
+  "file": "tempest_f_002.png"
+ },
+ {
+  "class": "tempest",
+  "cn": "风暴使",
+  "gender": "f",
+  "variant": "003",
+  "file": "tempest_f_003.png"
+ },
+ {
+  "class": "tempest",
+  "cn": "风暴使",
+  "gender": "f",
+  "variant": "004",
+  "file": "tempest_f_004.png"
+ },
+ {
+  "class": "tempest",
+  "cn": "风暴使",
+  "gender": "m",
+  "variant": "001",
+  "file": "tempest_m_001.png"
+ },
+ {
+  "class": "tempest",
+  "cn": "风暴使",
+  "gender": "m",
+  "variant": "002",
+  "file": "tempest_m_002.png"
+ },
+ {
+  "class": "tempest",
+  "cn": "风暴使",
+  "gender": "m",
+  "variant": "003",
+  "file": "tempest_m_003.png"
+ },
+ {
+  "class": "tempest",
+  "cn": "风暴使",
+  "gender": "m",
+  "variant": "004",
+  "file": "tempest_m_004.png"
+ },
+ {
+  "class": "warlock",
+  "cn": "术士",
+  "gender": "f",
+  "variant": "001",
+  "file": "warlock_f_001.png"
+ },
+ {
+  "class": "warlock",
+  "cn": "术士",
+  "gender": "f",
+  "variant": "002",
+  "file": "warlock_f_002.png"
+ },
+ {
+  "class": "warlock",
+  "cn": "术士",
+  "gender": "f",
+  "variant": "003",
+  "file": "warlock_f_003.png"
+ },
+ {
+  "class": "warlock",
+  "cn": "术士",
+  "gender": "f",
+  "variant": "004",
+  "file": "warlock_f_004.png"
+ },
+ {
+  "class": "warlock",
+  "cn": "术士",
+  "gender": "m",
+  "variant": "001",
+  "file": "warlock_m_001.png"
+ },
+ {
+  "class": "warlock",
+  "cn": "术士",
+  "gender": "m",
+  "variant": "002",
+  "file": "warlock_m_002.png"
+ },
+ {
+  "class": "warlock",
+  "cn": "术士",
+  "gender": "m",
+  "variant": "003",
+  "file": "warlock_m_003.png"
+ },
+ {
+  "class": "warlock",
+  "cn": "术士",
+  "gender": "m",
+  "variant": "004",
+  "file": "warlock_m_004.png"
+ }
+]

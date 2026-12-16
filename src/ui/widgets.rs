@@ -145,14 +145,14 @@ pub fn tool_item(ui: &mut Ui, glyph: &str, name: &str, count: i32) {
     );
 }
 
-pub fn chip(ui: &mut Ui, text: &str, on: bool, closable: bool) {
+pub fn chip(ui: &mut Ui, text: &str, on: bool, closable: bool) -> bool {
     let label = if closable {
         format!("{text}  ✕")
     } else {
         text.to_string()
     };
     let w = label.chars().count() as f32 * 10.5 + 18.0;
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(w, 20.0), Sense::hover());
+    let (rect, resp) = ui.allocate_exact_size(Vec2::new(w, 20.0), Sense::click());
     let (fg, bd, bg) = if on {
         (theme::GOLD2, Color32::from_rgb(0x4a, 0x3c, 0x28), Color32::from_rgb(0x1e, 0x18, 0x10))
     } else {
@@ -167,6 +167,10 @@ pub fn chip(ui: &mut Ui, text: &str, on: bool, closable: bool) {
         FontId::proportional(11.0),
         fg,
     );
+    if resp.hovered() {
+        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+    }
+    resp.clicked()
 }
 
 pub fn plain_tag(ui: &mut Ui, text: &str) {
@@ -205,13 +209,19 @@ pub fn portrait(ui: &mut Ui, e: &Entry, size: f32) {
     mesh.add_triangle(1, 3, 2);
     p.add(egui::epaint::Shape::mesh(mesh));
 
-    p.text(
-        rect.center(),
-        egui::Align2::CENTER_CENTER,
-        &e.glyph,
-        FontId::proportional(size * 0.38),
-        Color32::from_rgba_unmultiplied(0, 0, 0, 158),
-    );
+    // 有真实图标就贴图，否则退回字形占位。
+    if let Some(tex) = &e.icon_tex {
+        let uv = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
+        p.image(tex.id(), rect, uv, Color32::WHITE);
+    } else {
+        p.text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            &e.glyph,
+            FontId::proportional(size * 0.38),
+            Color32::from_rgba_unmultiplied(0, 0, 0, 158),
+        );
+    }
 
     if e.stars > 0 {
         let stars: String = "★".repeat(e.stars as usize);

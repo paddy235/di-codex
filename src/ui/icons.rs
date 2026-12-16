@@ -8,59 +8,80 @@ use eframe::egui::{self, ColorImage, TextureHandle, TextureOptions};
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-/// 图标目录：exe 同级 assets/icons，其次源码目录。
-pub fn icons_dir() -> Option<PathBuf> {
-    let mut exe = std::env::current_exe().ok()?;
-    exe.pop();
-    let a = exe.join("assets").join("icons");
-    if a.is_dir() {
-        return Some(a);
+/// 图标根目录（其下按类别分 `icons/`、`gems2/` 等子目录）。
+/// 查找顺序：exe 同级 assets → 当前工作目录 assets → 源码目录 assets。
+fn assets_root() -> Option<PathBuf> {
+    if let Ok(exe) = std::env::current_exe() {
+        let mut p = exe;
+        p.pop();
+        let a = p.join("assets");
+        if a.is_dir() {
+            return Some(a);
+        }
     }
     if let Ok(cwd) = std::env::current_dir() {
-        let b = cwd.join("assets").join("icons");
+        let b = cwd.join("assets");
         if b.is_dir() {
             return Some(b);
         }
     }
-    let c = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("assets")
-        .join("icons");
+    let c = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
     if c.is_dir() {
         return Some(c);
     }
     None
 }
 
+/// 所有参与查找的图标子目录（按优先级）。
+pub fn icon_dirs() -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    if let Some(root) = assets_root() {
+        for sub in ["icons", "gems2", "classface", "legendarygems_named"] {
+            let d = root.join(sub);
+            if d.is_dir() {
+                out.push(d);
+            }
+        }
+    }
+    out
+}
+
 /// 已加载的图标纹理缓存（按文件名）。
 #[derive(Default)]
 pub struct IconCache {
     map: HashMap<String, Option<TextureHandle>>,
-    dir: Option<PathBuf>,
+    dirs: Vec<PathBuf>,
     /// 全部可用文件名，供随机分配 / 匹配用。
     pub names: Vec<String>,
+    /// 文件名 → 所在目录，避免每次探测。
+    locate: HashMap<String, PathBuf>,
 }
 
 impl IconCache {
     pub fn new() -> Self {
-        let dir = icons_dir();
+        let dirs = icon_dirs();
         let mut names = Vec::new();
-        if let Some(d) = &dir {
+        let mut locate = HashMap::new();
+        for d in &dirs {
             if let Ok(rd) = std::fs::read_dir(d) {
                 for e in rd.flatten() {
                     let p = e.path();
                     if p.extension().and_then(|s| s.to_str()) == Some("png") {
                         if let Some(n) = p.file_name().and_then(|s| s.to_str()) {
                             names.push(n.to_string());
+                            locate.insert(n.to_string(), d.clone());
                         }
                     }
                 }
             }
         }
         names.sort();
+        names.dedup();
         Self {
             map: HashMap::new(),
-            dir,
+            dirs,
             names,
+            locate,
         }
     }
 
@@ -78,8 +99,13 @@ impl IconCache {
     }
 
     fn load(&self, ctx: &egui::Context, file: &str) -> Option<TextureHandle> {
-        let dir = self.dir.as_ref()?;
-        let path = dir.join(file);
+        let path = match self.locate.get(file) {
+            Some(d) => d.join(file),
+            None => {
+                // 回退：逐个目录探测
+                self.dirs.iter().map(|d| d.join(file)).find(|p| p.is_file())?
+            }
+        };
         let img = image::open(&path).ok()?.to_rgba8();
         let (w, h) = img.dimensions();
         let pixels = img.into_raw();

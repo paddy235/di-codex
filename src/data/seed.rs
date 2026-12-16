@@ -54,7 +54,8 @@ CREATE TABLE IF NOT EXISTS entry (
   set_pieces  INTEGER NOT NULL DEFAULT 0,
   description TEXT,
   source      TEXT,
-  tags        TEXT DEFAULT ''
+  tags        TEXT DEFAULT '',
+  icon_file   TEXT DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS entry_stat (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -147,6 +148,9 @@ struct SeEntry {
     tags: Vec<String>,
     #[serde(default)]
     stats: Vec<SeStat>,
+    /// 真实图标文件名（assets/icons 或 assets/legendarygems_named 下）。
+    #[serde(default)]
+    icon: String,
 }
 
 fn default_all() -> String {
@@ -222,11 +226,11 @@ pub fn seed_if_empty(conn: &Connection) -> SqlResult<()> {
             .unwrap_or(0);
         let tags = e.tags.join(",");
         tx.execute(
-            "INSERT INTO entry(category,name,subtitle,glyph,rarity,stars,class_code,set_name,set_pieces,description,source,tags)
-             VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)",
+            "INSERT INTO entry(category,name,subtitle,glyph,rarity,stars,class_code,set_name,set_pieces,description,source,tags,icon_file)
+             VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13)",
             params![
                 e.category, e.name, e.subtitle, e.glyph, e.rarity, e.stars,
-                e.class, e.set, pieces, e.desc, e.source, tags
+                e.class, e.set, pieces, e.desc, e.source, tags, e.icon
             ],
         )?;
         let eid = tx.last_insert_rowid();

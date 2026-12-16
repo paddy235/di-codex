@@ -15,6 +15,10 @@ pub struct CodexApp {
     categories: Vec<Category>,
     active_category: String,
     search: String,
+    /// 宝石页的「最高星级」筛选：None=全部，Some(5/2/1)=只看该档。
+    star_filter: Option<i32>,
+    /// 请求在下一帧重载列表（筛选变化时置位）。
+    pending_reload: bool,
     entries: Vec<Entry>,
     selected: usize,
     status: String,
@@ -53,6 +57,8 @@ impl CodexApp {
             categories,
             active_category,
             search: String::new(),
+            star_filter: None,
+            pending_reload: false,
             entries,
             selected: 0,
             status,
@@ -64,6 +70,9 @@ impl CodexApp {
         match self.codex.entries(&self.active_category, &self.search, "") {
             Ok(v) => {
                 let mut v = v;
+                if let Some(t) = self.star_filter {
+                    v.retain(|e| e.stars == t);
+                }
                 bind_icons(&mut v, &mut self.icons, ctx);
                 self.entries = v;
                 self.selected = 0;
@@ -196,6 +205,7 @@ impl CodexApp {
                 if let Some(code) = clicked {
                     self.active_category = code;
                     self.search.clear();
+                    self.star_filter = None;
                     self.reload(ui.ctx());
                 }
             });
@@ -246,21 +256,45 @@ impl CodexApp {
     }
 
     fn filter_bar(&mut self, ui: &mut egui::Ui) {
+        // 先算好要显示的筛选标签（避免闭包里再借用 self）。
+        let cat_name = self
+            .categories
+            .iter()
+            .find(|c| c.code == self.active_category)
+            .map(|c| c.name.clone())
+            .unwrap_or_default();
+        // 宝石页按「最高星级」分档过滤；其它分类暂时只有「全部」。
+        let tiers: Vec<(i32, String)> = if self.active_category == "gem" {
+            vec![
+                (5, "最高五星".to_string()),
+                (2, "最高二星".to_string()),
+                (1, "最高一星".to_string()),
+            ]
+        } else {
+            Vec::new()
+        };
+        let active_tier = self.star_filter;
+
+        let mut new_filter: Option<Option<i32>> = None;
         egui::Frame::none()
             .fill(Color32::from_rgb(0x10, 0x0d, 0x09))
             .inner_margin(egui::Margin::symmetric(14.0, 9.0))
             .stroke(Stroke::new(0.0, Color32::TRANSPARENT))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    let cat_name = self
-                        .categories
-                        .iter()
-                        .find(|c| c.code == self.active_category)
-                        .map(|c| c.name.clone())
-                        .unwrap_or_default();
-                    widgets::chip(ui, &format!("全部{cat_name}"), true, true);
-                    widgets::chip(ui, "野蛮人", false, true);
-                    widgets::chip(ui, "头部", false, false);
+                    if widgets::chip(
+                        ui,
+                        &format!("全部{cat_name}"),
+                        active_tier.is_none(),
+                        true,
+                    ) {
+                        new_filter = Some(None);
+                    }
+                    for (t, label) in &tiers {
+                        if widgets::chip(ui, label, active_tier == Some(*t), false) {
+                            new_filter = Some(Some(*t));
+                        }
+                    }
 
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         widgets::plain_tag(ui, "每页 24 ▾");
@@ -280,6 +314,15 @@ impl CodexApp {
             Stroke::new(1.0, theme::LINE),
         );
         ui.add_space(1.0);
+
+        if let Some(f) = new_filter {
+            if f != self.star_filter {
+                self.star_filter = f;
+                self.selected = 0;
+                // 延迟到下一帧重载，避免在绘制中改列表
+                self.pending_reload = true;
+            }
+        }
     }
 
     // ---------------- 右侧详情 ----------------
@@ -389,6 +432,10 @@ impl CodexApp {
 
 impl eframe::App for CodexApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        if self.pending_reload {
+            self.pending_reload = false;
+            self.reload(ctx);
+        }
         self.top_bar(ctx);
         self.status_bar(ctx);
         self.nav(ctx);
@@ -399,6 +446,43 @@ impl eframe::App for CodexApp {
 
 /// 给条目绑定真实图标纹理（职业 + 部位匹配；无匹配则用同职业/任意一张）。
 fn bind_icons(entries: &mut [Entry], cache: &mut icons::IconCache, ctx: &egui::Context) {
+    if cache.is_empty() {
+        return;
+    }
+    // 1) 数据库里已指定图标的（宝石、精确匹配过的装备）直接加载，不参与猜测。
+    let mut need_guess = Vec::new();
+    for (i, e) in entries.iter_mut().enumerate() {
+        if e.icon_file.is_empty() {
+            need_guess.push(i);
+            continue;
+        }
+        let f = e.icon_file.clone();
+        e.icon_tex = cache.get(ctx, &f).cloned();
+    }
+
+    // 2) 其余条目按职业 + 部位关键词挑选。
+    let pick_src: Vec<(usize, Option<String>)> = need_guess
+        .into_iter()
+        .map(|i| {
+            let e = &entries[i];
+            let hint = e.subtitle.split(" · ").nth(1).unwrap_or("").to_string();
+            let cls = e.class_code().to_string();
+            let f = icons::pick_icon(&cache.names, &cls, &hint).map(|s| s.to_string());
+            (i, f)
+        })
+        .collect();
+
+    for (i, f) in pick_src {
+        if let Some(file) = f {
+            entries[i].icon_tex = cache.get(ctx, &file).cloned();
+            entries[i].icon_file = file;
+        }
+    }
+}
+
+/// 旧的全猜测逻辑，保留备查（当前未调用）。
+#[allow(dead_code)]
+fn bind_icons_legacy(entries: &mut [Entry], cache: &mut icons::IconCache, ctx: &egui::Context) {
     if cache.is_empty() {
         return;
     }
@@ -427,3 +511,4 @@ fn bind_icons(entries: &mut [Entry], cache: &mut icons::IconCache, ctx: &egui::C
         }
     }
 }
+

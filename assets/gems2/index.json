@@ -1,0 +1,583 @@
+[
+ {
+  "id": 1,
+  "name": "力量与统御",
+  "star": 2,
+  "src": "live",
+  "file": "0001_力量与统御.png"
+ },
+ {
+  "id": 2,
+  "name": "追随者的重担",
+  "star": 2,
+  "src": "live",
+  "file": "0002_追随者的重担.png"
+ },
+ {
+  "id": 3,
+  "name": "凤凰灰烬",
+  "star": 2,
+  "src": "live",
+  "file": "0003_凤凰灰烬.png"
+ },
+ {
+  "id": 4,
+  "name": "黑蔷薇",
+  "star": 1,
+  "src": "live",
+  "file": "0004_黑蔷薇.png"
+ },
+ {
+  "id": 6,
+  "name": "噩梦萦绕",
+  "star": 1,
+  "src": "live",
+  "file": "0006_噩梦萦绕.png"
+ },
+ {
+  "id": 7,
+  "name": "饥饿者",
+  "star": 2,
+  "src": "live",
+  "file": "0007_饥饿者.png"
+ },
+ {
+  "id": 8,
+  "name": "猎神的凝视",
+  "star": null,
+  "src": "table",
+  "file": "0008_猎神的凝视.png"
+ },
+ {
+  "id": 9,
+  "name": "战斗护卫",
+  "star": null,
+  "src": "table",
+  "file": "0009_战斗护卫.png"
+ },
+ {
+  "id": 10,
+  "name": "寒冰之心",
+  "star": 2,
+  "src": "live",
+  "file": "0010_寒冰之心.png"
+ },
+ {
+  "id": 11,
+  "name": "团结之石",
+  "star": null,
+  "src": "table",
+  "file": "0011_团结之石.png"
+ },
+ {
+  "id": 12,
+  "name": "狼嚎之语",
+  "star": null,
+  "src": "table",
+  "file": "0012_狼嚎之语.png"
+ },
+ {
+  "id": 13,
+  "name": "永恒折磨",
+  "star": 1,
+  "src": "live",
+  "file": "0013_永恒折磨.png"
+ },
+ {
+  "id": 14,
+  "name": "腐蚀之源",
+  "star": 4,
+  "src": "live",
+  "file": "0014_腐蚀之源.png"
+ },
+ {
+  "id": 15,
+  "name": "嘲讽之石",
+  "star": 1,
+  "src": "live",
+  "file": "0015_嘲讽之石.png"
+ },
+ {
+  "id": 16,
+  "name": "瑟莱德的胜机",
+  "star": 1,
+  "src": "live",
+  "file": "0016_瑟莱德的胜机.png"
+ },
+ {
+  "id": 17,
+  "name": "背叛者的狞笑",
+  "star": null,
+  "src": "table",
+  "file": "0017_背叛者的狞笑.png"
+ },
+ {
+  "id": 18,
+  "name": "闪电核心",
+  "star": 2,
+  "src": "live",
+  "file": "0018_闪电核心.png"
+ },
+ {
+  "id": 19,
+  "name": "神之恩赐",
+  "star": 2,
+  "src": "live",
+  "file": "0019_神之恩赐.png"
+ },
+ {
+  "id": 20,
+  "name": "斗志翡翠",
+  "star": 2,
+  "src": "live",
+  "file": "0020_斗志翡翠.png"
+ },
+ {
+  "id": 21,
+  "name": "奥莉尔的意志",
+  "star": 4,
+  "src": "live",
+  "file": "0021_奥莉尔的意志.png"
+ },
+ {
+  "id": 22,
+  "name": "阴影回响",
+  "star": null,
+  "src": "table",
+  "file": "0022_阴影回响.png"
+ },
+ {
+  "id": 25,
+  "name": "狂战士之眼",
+  "star": 1,
+  "src": "live",
+  "file": "0025_狂战士之眼.png"
+ },
+ {
+  "id": 26,
+  "name": "连锁宝石",
+  "star": null,
+  "src": "table",
+  "file": "0026_连锁宝石.png"
+ },
+ {
+  "id": 28,
+  "name": "降服之痛",
+  "star": 1,
+  "src": "live",
+  "file": "0028_降服之痛.png"
+ },
+ {
+  "id": 29,
+  "name": "专注宝石",
+  "star": null,
+  "src": "table",
+  "file": "0029_专注宝石.png"
+ },
+ {
+  "id": 30,
+  "name": "能量核心",
+  "star": 1,
+  "src": "live",
+  "file": "0030_能量核心.png"
+ },
+ {
+  "id": 37,
+  "name": "坚韧宝石",
+  "star": 1,
+  "src": "live",
+  "file": "0037_坚韧宝石.png"
+ },
+ {
+  "id": 38,
+  "name": "挑战之魂",
+  "star": 1,
+  "src": "live",
+  "file": "0038_挑战之魂.png"
+ },
+ {
+  "id": 39,
+  "name": "卡阿森的旺盛斗志",
+  "star": 1,
+  "src": "live",
+  "file": "0039_卡阿森的旺盛斗志.png"
+ },
+ {
+  "id": 40,
+  "name": "毁灭之石",
+  "star": null,
+  "src": "table",
+  "file": "0040_毁灭之石.png"
+ },
+ {
+  "id": 45,
+  "name": "心火石",
+  "star": 5,
+  "src": "live",
+  "file": "0045_心火石.png"
+ },
+ {
+  "id": 46,
+  "name": "痛苦之握",
+  "star": 2,
+  "src": "live",
+  "file": "0046_痛苦之握.png"
+ },
+ {
+  "id": 47,
+  "name": "守护石",
+  "star": 1,
+  "src": "live",
+  "file": "0047_守护石.png"
+ },
+ {
+  "id": 48,
+  "name": "祝福石",
+  "star": 1,
+  "src": "live",
+  "file": "0048_祝福石.png"
+ },
+ {
+  "id": 49,
+  "name": "不屈之眼",
+  "star": null,
+  "src": "table",
+  "file": "0049_不屈之眼.png"
+ },
+ {
+  "id": 51,
+  "name": "衰老之石",
+  "star": null,
+  "src": "table",
+  "file": "0051_衰老之石.png"
+ },
+ {
+  "id": 53,
+  "name": "自由与虔诚",
+  "star": 1,
+  "src": "live",
+  "file": "0053_自由与虔诚.png"
+ },
+ {
+  "id": 54,
+  "name": "幽暗之瞳",
+  "star": null,
+  "src": "table",
+  "file": "0054_幽暗之瞳.png"
+ },
+ {
+  "id": 55,
+  "name": "星火碎片",
+  "star": 3,
+  "src": "live",
+  "file": "0055_星火碎片.png"
+ },
+ {
+  "id": 56,
+  "name": "夜影之护",
+  "star": 2,
+  "src": "live",
+  "file": "0056_夜影之护.png"
+ },
+ {
+  "id": 63,
+  "name": "虚空火花",
+  "star": 2,
+  "src": "live",
+  "file": "0063_虚空火花.png"
+ },
+ {
+  "id": 64,
+  "name": "蝮蛇之噬",
+  "star": 2,
+  "src": "live",
+  "file": "0064_蝮蛇之噬.png"
+ },
+ {
+  "id": 66,
+  "name": "深渊之噬",
+  "star": 2,
+  "src": "live",
+  "file": "0066_深渊之噬.png"
+ },
+ {
+  "id": 67,
+  "name": "苦痛精华",
+  "star": null,
+  "src": "table",
+  "file": "0067_苦痛精华.png"
+ },
+ {
+  "id": 68,
+  "name": "朴质之道",
+  "star": null,
+  "src": "table",
+  "file": "0068_朴质之道.png"
+ },
+ {
+  "id": 69,
+  "name": "剑魂",
+  "star": null,
+  "src": "table",
+  "file": "0069_剑魂.png"
+ },
+ {
+  "id": 70,
+  "name": "咆哮之果",
+  "star": 2,
+  "src": "live",
+  "file": "0070_咆哮之果.png"
+ },
+ {
+  "id": 72,
+  "name": "彗星之泪",
+  "star": null,
+  "src": "table",
+  "file": "0072_彗星之泪.png"
+ },
+ {
+  "id": 73,
+  "name": "冷酷律动",
+  "star": null,
+  "src": "table",
+  "file": "0073_冷酷律动.png"
+ },
+ {
+  "id": 74,
+  "name": "诸界之刃",
+  "star": 2,
+  "src": "live",
+  "file": "0074_诸界之刃.png"
+ },
+ {
+  "id": 75,
+  "name": "苦痛精华",
+  "star": 1,
+  "src": "live",
+  "file": "0075_苦痛精华.png"
+ },
+ {
+  "id": 76,
+  "name": "风暴之穹",
+  "star": 2,
+  "src": "live",
+  "file": "0076_风暴之穹.png"
+ },
+ {
+  "id": 78,
+  "name": "光明守望",
+  "star": null,
+  "src": "table",
+  "file": "0078_光明守望.png"
+ },
+ {
+  "id": 79,
+  "name": "狼之心",
+  "star": null,
+  "src": "table",
+  "file": "0079_狼之心.png"
+ },
+ {
+  "id": 80,
+  "name": "寒冷之伴",
+  "star": null,
+  "src": "table",
+  "file": "0080_寒冷之伴.png"
+ },
+ {
+  "id": 81,
+  "name": "熵之井",
+  "star": 1,
+  "src": "live",
+  "file": "0081_熵之井.png"
+ },
+ {
+  "id": 82,
+  "name": "哀伤之颅",
+  "star": 2,
+  "src": "live",
+  "file": "0082_哀伤之颅.png"
+ },
+ {
+  "id": 83,
+  "name": "风之殇",
+  "star": 2,
+  "src": "live",
+  "file": "0083_风之殇.png"
+ },
+ {
+  "id": 84,
+  "name": "收割者的怜悯",
+  "star": 2,
+  "src": "live",
+  "file": "0084_收割者的怜悯.png"
+ },
+ {
+  "id": 85,
+  "name": "破坏者",
+  "star": 1,
+  "src": "live",
+  "file": "0085_破坏者.png"
+ },
+ {
+  "id": 86,
+  "name": "猩红贝黑莱特",
+  "star": null,
+  "src": "table",
+  "file": "0086_猩红贝黑莱特.png"
+ },
+ {
+  "id": 87,
+  "name": "巨人之心",
+  "star": 2,
+  "src": "live",
+  "file": "0087_巨人之心.png"
+ },
+ {
+  "id": 88,
+  "name": "缚足紫晶",
+  "star": 1,
+  "src": "live",
+  "file": "0088_缚足紫晶.png"
+ },
+ {
+  "id": 89,
+  "name": "锋牙之辉",
+  "star": 2,
+  "src": "live",
+  "file": "0089_锋牙之辉.png"
+ },
+ {
+  "id": 90,
+  "name": "嗜血结晶",
+  "star": 2,
+  "src": "live",
+  "file": "0090_嗜血结晶.png"
+ },
+ {
+  "id": 91,
+  "name": "先见者",
+  "star": 2,
+  "src": "live",
+  "file": "0091_先见者.png"
+ },
+ {
+  "id": 92,
+  "name": "怒涛石",
+  "star": 1,
+  "src": "live",
+  "file": "0092_怒涛石.png"
+ },
+ {
+  "id": 94,
+  "name": "萦怨之魂",
+  "star": 2,
+  "src": "live",
+  "file": "0094_萦怨之魂.png"
+ },
+ {
+  "id": 95,
+  "name": "凝碧之拥",
+  "star": null,
+  "src": "table",
+  "file": "0095_凝碧之拥.png"
+ },
+ {
+  "id": 96,
+  "name": "山之砾",
+  "star": 1,
+  "src": "live",
+  "file": "0096_山之砾.png"
+ },
+ {
+  "id": 98,
+  "name": "坚盾之佑",
+  "star": null,
+  "src": "table",
+  "file": "0098_坚盾之佑.png"
+ },
+ {
+  "id": 99,
+  "name": "掠盾者",
+  "star": 1,
+  "src": "live",
+  "file": "0099_掠盾者.png"
+ },
+ {
+  "id": 5800,
+  "name": "战意石",
+  "star": null,
+  "src": "table",
+  "file": "5800_战意石.png"
+ },
+ {
+  "id": 5801,
+  "name": "地狱魔晶",
+  "star": null,
+  "src": "table",
+  "file": "5801_地狱魔晶.png"
+ },
+ {
+  "id": 5802,
+  "name": "潮汐余响",
+  "star": 3,
+  "src": "live",
+  "file": "5802_潮汐余响.png"
+ },
+ {
+  "id": 5803,
+  "name": "白霜石",
+  "star": 2,
+  "src": "live",
+  "file": "5803_白霜石.png"
+ },
+ {
+  "id": 5804,
+  "name": "重伤石",
+  "star": 1,
+  "src": "live",
+  "file": "5804_重伤石.png"
+ },
+ {
+  "id": 5806,
+  "name": "地狱魔晶",
+  "star": 2,
+  "src": "live",
+  "file": "5806_地狱魔晶.png"
+ },
+ {
+  "id": 5807,
+  "name": "惊颤之眼",
+  "star": 2,
+  "src": "live",
+  "file": "5807_惊颤之眼.png"
+ },
+ {
+  "id": 5808,
+  "name": "无尽之石",
+  "star": 1,
+  "src": "live",
+  "file": "5808_无尽之石.png"
+ },
+ {
+  "id": 5810,
+  "name": "灵质图腾",
+  "star": 2,
+  "src": "live",
+  "file": "5810_灵质图腾.png"
+ },
+ {
+  "id": 5811,
+  "name": "迷星之蚀",
+  "star": 2,
+  "src": "live",
+  "file": "5811_迷星之蚀.png"
+ },
+ {
+  "id": 5812,
+  "name": "磐角岩",
+  "star": 2,
+  "src": "live",
+  "file": "5812_磐角岩.png"
+ }
+]
