@@ -41,6 +41,10 @@ CREATE TABLE IF NOT EXISTS category (
   glyph      TEXT,
   sort_order INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS meta (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS entry (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   category    TEXT NOT NULL,
@@ -81,6 +85,13 @@ CREATE TABLE IF NOT EXISTS class (
 CREATE INDEX IF NOT EXISTS idx_entry_cat  ON entry(category);
 CREATE INDEX IF NOT EXISTS idx_stat_entry ON entry_stat(entry_id);
 "#;
+
+/// 种子数据版本。改动 `data/seed.json` 的结构或内容后**必须**加一，
+/// 否则用户机器上已存在的 `codex.db` 会继续用旧数据（`seed_if_empty` 只在空库时灌）。
+///
+/// v2 (2026-12-16)：绿装套装换成客户端真实 17 套 × 8 部位，条目补上 `set` 字段，
+/// 因此 `set_bonus` / `entry.set_name` 全量重建。
+const SEED_VERSION: &str = "2";
 
 pub fn migrate(conn: &Connection) -> SqlResult<()> {
     conn.execute_batch(SCHEMA)
@@ -180,8 +191,24 @@ impl From<(String, String, i64)> for SeStat {
 
 pub fn seed_if_empty(conn: &Connection) -> SqlResult<()> {
     let n: i64 = conn.query_row("SELECT COUNT(*) FROM entry", [], |r| r.get(0))?;
-    if n > 0 {
+    let cur: Option<String> = conn
+        .query_row("SELECT value FROM \"meta\" WHERE key='seed_version'", [], |r| r.get(0))
+        .ok();
+    let same_version = cur.as_deref() == Some(SEED_VERSION);
+    if n > 0 && same_version {
         return Ok(());
+    }
+    if n > 0 && !same_version {
+        // 种子数据升级：清空所有由 seed 生成的行后重灌。
+        eprintln!(
+            "[di-codex] 种子数据版本 {} -> {}，重建数据表",
+            cur.as_deref().unwrap_or("(未知)"),
+            SEED_VERSION
+        );
+        conn.execute_batch(
+            "DELETE FROM entry_stat; DELETE FROM entry; \
+             DELETE FROM set_bonus; DELETE FROM category; DELETE FROM class;",
+        )?;
     }
 
     let seed = match load_seed() {
@@ -244,6 +271,12 @@ pub fn seed_if_empty(conn: &Connection) -> SqlResult<()> {
 
     let _ = &seed.sets; // class 字段暂未落库，保留结构给配装页用
     tx.commit()?;
+
+    // 版本标记必须在同一批数据写完之后单独写，避免半途失败留下"已升级"的假象。
+    conn.execute(
+        "INSERT OR REPLACE INTO \"meta\"(key,value) VALUES('seed_version', ?1)",
+        params![SEED_VERSION],
+    )?;
     Ok(())
 }
 

@@ -480,7 +480,10 @@ pub fn stat_row(ui: &mut Ui, s: &Stat) {
 }
 
 pub fn bonus_row(ui: &mut Ui, b: &SetBonus) {
-    let active = b.active;
+    // 图鉴里没有"玩家已穿几件"的事实，所以默认全部按正常可读色展示；
+    // `b.active` 留给配装页用（那里能拿到真实件数），本页不参与判定。
+    let _ = b.active;
+    let active = true;
     let text_color = if active {
         Color32::from_rgb(0xa4, 0xd3, 0xb2)
     } else {
@@ -559,4 +562,272 @@ pub fn tag(ui: &mut Ui, text: &str) {
 #[allow(dead_code)]
 pub fn clickable(ui: &mut Ui, size: Vec2) -> Response {
     ui.allocate_exact_size(size, Sense::click()).1
+}
+
+// ---------------- 套装筛选（下拉 + 部位） ----------------
+
+/// 一个「▾ 当前值」的下拉按钮。返回被点中的新值（None=没动）。
+///
+/// `all_label` 是"全部"那一项的显示文字；选中它等价于 `selected = None`。
+pub fn set_dropdown(
+    ui: &mut Ui,
+    id: &str,
+    label: &str,
+    selected: Option<&str>,
+    items: &[String],
+    all_label: &str,
+) -> Option<Option<String>> {
+    set_dropdown_w(ui, id, label, selected, items, all_label, None)
+}
+
+/// 同 `set_dropdown`，但可以指定宽度（左栏这种窄容器用 `Some(可用宽度)`）。
+pub fn set_dropdown_w(
+    ui: &mut Ui,
+    id: &str,
+    label: &str,
+    selected: Option<&str>,
+    items: &[String],
+    all_label: &str,
+    fixed_w: Option<f32>,
+) -> Option<Option<String>> {
+    // 横向布局里 available_width 是"剩余空间"，拿它当宽度会把同行后面的控件全挤出去。
+    // 所以这里按内容估宽，并夹在 [110, 220] 之间。
+    let text = selected.unwrap_or(all_label).to_string();
+    let w = match fixed_w {
+        Some(f) => f.max(90.0),
+        None => {
+            let est = (label.chars().count() as f32 * 9.5)
+                + (text.chars().count() as f32 * 11.5)
+                + 34.0;
+            est.clamp(110.0, 220.0)
+        }
+    };
+    let (rect, resp) = ui.allocate_exact_size(Vec2::new(w, 22.0), Sense::click());
+    let hovered = resp.hovered();
+
+    let bg = if hovered {
+        Color32::from_rgb(0x1e, 0x18, 0x10)
+    } else {
+        Color32::from_rgb(0x14, 0x10, 0x09)
+    };
+    ui.painter().rect_filled(rect, Rounding::same(4.0), bg);
+    ui.painter()
+        .rect_stroke(rect, Rounding::same(4.0), Stroke::new(1.0, theme::LINE));
+
+    // 左侧小标签（如「套装」），右侧 ▾
+    let on = selected.is_some();
+    let label_w = if label.is_empty() {
+        0.0
+    } else {
+        ui.painter().text(
+            egui::pos2(rect.left() + 8.0, rect.center().y),
+            egui::Align2::LEFT_CENTER,
+            label,
+            FontId::proportional(9.5),
+            Color32::from_rgb(0x5f, 0x56, 0x47),
+        );
+        label.chars().count() as f32 * 9.5 + 10.0
+    };
+    let max_text_w = (rect.width() - label_w - 26.0).max(20.0);
+    let shown = clip_text(ui, &text, max_text_w, 11.0);
+    ui.painter().text(
+        egui::pos2(rect.left() + 8.0 + label_w, rect.center().y),
+        egui::Align2::LEFT_CENTER,
+        shown,
+        FontId::proportional(11.0),
+        if on { theme::GOLD2 } else { theme::DIM },
+    );
+    ui.painter().text(
+        egui::pos2(rect.right() - 8.0, rect.center().y),
+        egui::Align2::RIGHT_CENTER,
+        "▾",
+        FontId::proportional(9.0),
+        Color32::from_rgb(0x6b, 0x61, 0x50),
+    );
+
+    if hovered {
+        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+    }
+    // 展开状态必须存在 egui 的 memory 里 —— 只在"按钮被点中的那一帧"渲染弹层的话，
+    // 下一帧 clicked() 已为 false，弹层立刻消失，永远点不到里面的选项。
+    let state_id = egui::Id::new(("setdd_open", id));
+    let mut open: bool = ui.ctx().data(|d| d.get_temp(state_id).unwrap_or(false));
+    if resp.clicked() {
+        open = !open;
+        ui.ctx().data_mut(|d| d.insert_temp(state_id, open));
+    }
+    if !open {
+        return None;
+    }
+
+    let mut picked: Option<Option<String>> = None;
+    let mut still_open = true;
+    let area = egui::Area::new(egui::Id::new(("setdd_area", id)))
+        .order(egui::Order::Foreground)
+        .fixed_pos(egui::pos2(rect.left(), rect.bottom() + 2.0))
+        .show(ui.ctx(), |ui| {
+            egui::Frame::popup(ui.style())
+                .fill(Color32::from_rgb(0x16, 0x12, 0x0d))
+                .stroke(Stroke::new(1.0, theme::LINE2))
+                .show(ui, |ui| {
+                    ui.set_min_width(rect.width());
+                    ui.set_max_height(360.0);
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        if dd_item(ui, all_label, !on) {
+                            picked = Some(None);
+                        }
+                        for it in items {
+                            let cur = selected == Some(it.as_str());
+                            if dd_item(ui, it, cur) {
+                                picked = Some(Some(it.clone()));
+                            }
+                        }
+                    });
+                });
+        });
+
+    // 点弹层外面就收起。用"这一帧是否在弹层矩形内按下"判断，不看 hover，
+    // 否则鼠标一移开就自己关掉。
+    let inside = area
+        .response
+        .rect
+        .expand(2.0)
+        .contains(ui.ctx().pointer_interact_pos().unwrap_or(egui::pos2(-1.0, -1.0)))
+        || rect.contains(ui.ctx().pointer_interact_pos().unwrap_or(egui::pos2(-1.0, -1.0)));
+    if ui.ctx().input(|i| i.pointer.any_click()) && !inside {
+        still_open = false;
+    }
+    if picked.is_some() {
+        still_open = false;
+    }
+    ui.ctx().data_mut(|d| d.insert_temp(state_id, still_open));
+    picked
+}
+
+fn dd_item(ui: &mut Ui, text: &str, on: bool) -> bool {
+    let (rect, resp) = ui.allocate_exact_size(
+        Vec2::new(ui.available_width().max(80.0), 21.0),
+        Sense::click(),
+    );
+    if on {
+        ui.painter().rect_filled(
+            rect,
+            Rounding::same(3.0),
+            Color32::from_rgb(0x24, 0x1c, 0x11),
+        );
+    } else if resp.hovered() {
+        ui.painter().rect_filled(
+            rect,
+            Rounding::same(3.0),
+            Color32::from_rgb(0x1d, 0x17, 0x0f),
+        );
+    }
+    ui.painter().text(
+        egui::pos2(rect.left() + 9.0, rect.center().y),
+        egui::Align2::LEFT_CENTER,
+        text,
+        FontId::proportional(11.0),
+        if on { theme::GOLD2 } else { theme::DIM },
+    );
+    if resp.hovered() {
+        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+    }
+    resp.clicked()
+}
+
+/// 把文字截断到 `max_w` 以内并补省略号。
+fn clip_text(ui: &Ui, text: &str, max_w: f32, size: f32) -> String {
+    let font = FontId::proportional(size);
+    let full = ui.fonts(|f| f.layout_no_wrap(text.to_string(), font.clone(), Color32::WHITE));
+    if full.size().x <= max_w {
+        return text.to_string();
+    }
+    let chars: Vec<char> = text.chars().collect();
+    for n in (1..chars.len()).rev() {
+        let cand: String = chars[..n].iter().collect::<String>() + "…";
+        let g = ui.fonts(|f| f.layout_no_wrap(cand.clone(), font.clone(), Color32::WHITE));
+        if g.size().x <= max_w {
+            return cand;
+        }
+    }
+    "…".to_string()
+}
+
+/// 套装八件的缩略网格：一行展示该套装的 8 个部位，带部位名。
+///
+/// 返回被点中的条目 id（点击任一件可跳转到它的详情）。
+pub fn set_eight_pieces(
+    ui: &mut Ui,
+    entries: &[Entry],
+    cell: &mut std::collections::HashMap<i64, Option<eframe::egui::TextureHandle>>,
+) -> Option<i64> {
+    let mut clicked = None;
+    let mut by_slot: Vec<(&str, Vec<&Entry>)> = Vec::new();
+    for s in crate::data::SLOT_ORDER {
+        let v: Vec<&Entry> = entries
+            .iter()
+            .filter(|e| crate::data::slot_of(&e.subtitle) == s)
+            .collect();
+        if !v.is_empty() {
+            by_slot.push((s, v));
+        }
+    }
+
+    ui.horizontal_wrapped(|ui| {
+        for (slot, list) in by_slot {
+            for e in list {
+                let (rect, resp) =
+                    ui.allocate_exact_size(Vec2::new(54.0, 68.0), Sense::click());
+                let p = ui.painter();
+                let icon_rect = Rect::from_min_size(
+                    egui::pos2(rect.left() + 3.0, rect.top()),
+                    Vec2::new(48.0, 48.0),
+                );
+                let (hi, lo) = theme::icon_gradient("set");
+                let mut mesh = egui::epaint::Mesh::default();
+                mesh.colored_vertex(icon_rect.left_top(), hi);
+                mesh.colored_vertex(icon_rect.right_top(), hi);
+                mesh.colored_vertex(icon_rect.left_bottom(), lo);
+                mesh.colored_vertex(icon_rect.right_bottom(), lo);
+                mesh.add_triangle(0, 1, 2);
+                mesh.add_triangle(1, 3, 2);
+                p.add(egui::epaint::Shape::mesh(mesh));
+                if let Some(Some(tex)) = cell.get(&e.id) {
+                    let uv = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
+                    p.image(tex.id(), icon_rect.shrink(1.0), uv, Color32::WHITE);
+                } else {
+                    p.text(
+                        icon_rect.center(),
+                        egui::Align2::CENTER_CENTER,
+                        &e.glyph,
+                        FontId::proportional(16.0),
+                        Color32::from_rgba_unmultiplied(0, 0, 0, 158),
+                    );
+                }
+                p.rect_stroke(
+                    icon_rect,
+                    Rounding::same(4.0),
+                    Stroke::new(
+                        if resp.hovered() { 1.0 } else { 1.0 },
+                        if resp.hovered() {
+                            theme::GOLD
+                        } else {
+                            Color32::from_rgba_unmultiplied(255, 255, 255, 26)
+                        },
+                    ),
+                );
+                p.text(
+                    egui::pos2(rect.center().x, icon_rect.bottom() + 9.0),
+                    egui::Align2::CENTER_CENTER,
+                    slot,
+                    FontId::proportional(9.0),
+                    Color32::from_rgb(0x6b, 0x61, 0x50),
+                );
+                if resp.clicked() {
+                    clicked = Some(e.id);
+                }
+            }
+        }
+    });
+    clicked
 }

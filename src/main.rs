@@ -14,6 +14,18 @@ mod ui;
 use eframe::egui;
 
 fn main() -> eframe::Result<()> {
+    // 自检/截图用：`di-codex.exe --set=牧羊人的群狼号令 --slot=戒指` 启动即进入该筛选，
+    // 免去模拟点击（自动化验界面用，普通用户不会传）。
+    let mut boot_set = None;
+    let mut boot_slot = None;
+    for a in std::env::args().skip(1) {
+        if let Some(v) = a.strip_prefix("--set=") {
+            boot_set = Some(v.to_string());
+        } else if let Some(v) = a.strip_prefix("--slot=") {
+            boot_slot = Some(v.to_string());
+        }
+    }
+
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1440.0, 900.0])
@@ -26,7 +38,11 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "di-codex",
         options,
-        Box::new(|cc| Ok(Box::new(ui::CodexApp::new(cc)))),
+        Box::new(move |cc| {
+            let mut app = ui::CodexApp::new(cc);
+            app.apply_boot_filter(boot_set.clone(), boot_slot.clone());
+            Ok(Box::new(app))
+        }),
     )
 }
 

@@ -1,6 +1,6 @@
 {
  "count": 801,
- "icons_exported": 794,
+ "icons_exported": 801,
  "total_equip_slots": 8,
  "slots": {
   "head": "头盔",
@@ -410,7 +410,7 @@
    "variant": "s04_004"
   },
   {
-   "icon": null,
+   "icon": "crusader_shoulder_s05_002.png",
    "class": "crusader",
    "slot": "shoulder",
    "variant": "s05_002"
@@ -794,7 +794,7 @@
    "variant": "s04_004"
   },
   {
-   "icon": null,
+   "icon": "monk_shoulder_s05_002.png",
    "class": "monk",
    "slot": "shoulder",
    "variant": "s05_002"
@@ -2216,7 +2216,7 @@
    "variant": "danshounu_04_008"
   },
   {
-   "icon": null,
+   "icon": "shared_mainhand_danshounu_04_009.png",
    "class": "*",
    "slot": "mainhand",
    "variant": "danshounu_04_009"
@@ -2996,7 +2996,7 @@
    "variant": "liandao_02_008"
   },
   {
-   "icon": null,
+   "icon": "shared_mainhand_liandao_02_009.png",
    "class": "*",
    "slot": "mainhand",
    "variant": "liandao_02_009"
@@ -3914,7 +3914,7 @@
    "variant": "danshoufu_03_005"
   },
   {
-   "icon": null,
+   "icon": "shared_offhand_danshoufu_03_006.png",
    "class": "*",
    "slot": "offhand",
    "variant": "danshoufu_03_006"
@@ -4700,7 +4700,7 @@
    "variant": "faqiu_02_010"
   },
   {
-   "icon": null,
+   "icon": "shared_offhand_faqiu_02_011.png",
    "class": "*",
    "slot": "offhand",
    "variant": "faqiu_02_011"
@@ -4760,7 +4760,7 @@
    "variant": "faqiu_03_008"
   },
   {
-   "icon": null,
+   "icon": "shared_offhand_faqiu_03_009.png",
    "class": "*",
    "slot": "offhand",
    "variant": "faqiu_03_009"
