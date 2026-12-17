@@ -43,10 +43,25 @@ pub struct Entry {
     pub set_active: i32,
     /// 职业限定（barb/wiz/monk/dh/necro/crus/all）。
     pub class_code: String,
+    /// 传奇装备的部位代码（head/shoulder/chest/legs/mainhand/offhand）；
+    /// 绿装套装的部位仍在 `subtitle` 里，此处为空。
+    pub slot: String,
+    /// 传奇装备可穿戴的职业代码列表（空 = 全职业）。
+    pub classes: Vec<String>,
     /// 真实游戏图标（客户端资源提取），由 UI 层在加载后绑定。
     pub icon_tex: Option<eframe::egui::TextureHandle>,
     /// 图标文件名（磁盘上的 PNG），便于回溯。
     pub icon_file: String,
+    /// 游戏内轶事文本（传奇宝石的 legendStr）。
+    pub legend: String,
+    /// 10 级时解锁的完整词条（传奇宝石 effectTextLv10）。
+    pub effect10: String,
+    /// 每级成长：词条标签（形如「护盾值提升到自身伤害的{值}%」）。
+    pub level_label: String,
+    /// 1~10 级的成长数值。
+    pub level_values: Vec<f64>,
+    /// 第二条成长数值（少数宝石有两条词条一起长）。
+    pub level_values2: Vec<f64>,
 }
 
 impl Default for Entry {
@@ -68,8 +83,15 @@ impl Default for Entry {
             set_pieces: 0,
             set_active: 0,
             class_code: String::new(),
+            slot: String::new(),
+            classes: Vec::new(),
             icon_tex: None,
             icon_file: String::new(),
+            legend: String::new(),
+            effect10: String::new(),
+            level_label: String::new(),
+            level_values: Vec::new(),
+            level_values2: Vec::new(),
         }
     }
 }
@@ -104,11 +126,106 @@ pub struct SetGroup {
     pub tiers: i64,
 }
 
+/// 传奇宝石升级：逐级一行的消耗。
+#[derive(Clone, Debug, Default)]
+pub struct UpgradeLevel {
+    pub level: i32,
+    /// 本级还要吃几颗同名本体。
+    pub copies: i64,
+    /// 本级还要投入多少宝石能量。
+    pub energy: i64,
+    /// 从 0 练到本级累计本体。
+    pub cum_copies: i64,
+    /// 从 0 练到本级累计能量。
+    pub cum_energy: i64,
+}
+
+/// 一档宝石（最高一星 / 最高二星 / 最高五星）。
+#[derive(Clone, Debug, Default)]
+pub struct UpgradeTier {
+    pub short: String,
+    pub name: String,
+    pub star_lo: i32,
+    pub star_hi: i32,
+    pub total_copies: i64,
+    pub total_energy: i64,
+    pub levels: Vec<UpgradeLevel>,
+}
+
+/// 一条客户端原文规则。
+#[derive(Clone, Debug, Default)]
+pub struct UpgradeRule {
+    pub group: String,
+    pub items: Vec<String>,
+}
+
+/// 「宝石升级」独立页的全部数据。
+#[derive(Clone, Debug, Default)]
+pub struct GemUpgrade {
+    pub max_level: i32,
+    /// (星级档位显示名, 该档每颗宝石折算的能量)
+    pub energy_value: Vec<(String, i64)>,
+    pub tiers: Vec<UpgradeTier>,
+    pub rules: Vec<UpgradeRule>,
+}
+
 pub struct Codex {
     pub conn: Connection,
     pub categories: Vec<Category>,
     pub total_entries: i64,
     pub total_stats: i64,
+}
+
+/// 条目查询的固定列清单（顺序必须与 `map_entry` 里的下标一致）。
+const ENTRY_COLS: &str = "SELECT id, category, name, subtitle, glyph, rarity, stars, description,
+        source, tags, set_name, set_pieces, class_code, icon_file,
+        legend, effect10, level_label, level_values, level_values2,
+        slot, classes
+ FROM entry";
+
+/// 把一行 entry 映射成 `Entry`（图标纹理由 UI 层后绑）。
+fn map_entry(r: &rusqlite::Row) -> SqlResult<Entry> {
+    let tags: String = r.get(9)?;
+    let split = |s: String| -> Vec<f64> {
+        s.split('|')
+            .filter(|x| !x.is_empty())
+            .filter_map(|x| x.parse::<f64>().ok())
+            .collect()
+    };
+    Ok(Entry {
+        id: r.get(0)?,
+        category: r.get(1)?,
+        name: r.get(2)?,
+        subtitle: r.get(3)?,
+        glyph: r.get(4)?,
+        rarity: r.get(5)?,
+        stars: r.get(6)?,
+        desc: r.get(7)?,
+        source: r.get(8)?,
+        tags: tags
+            .split(',')
+            .filter(|s| !s.is_empty())
+            .map(str::to_string)
+            .collect(),
+        set_name: r.get(10)?,
+        set_pieces: r.get(11)?,
+        class_code: r.get::<_, Option<String>>(12)?.unwrap_or_default(),
+        icon_file: r.get::<_, Option<String>>(13)?.unwrap_or_default(),
+        legend: r.get::<_, Option<String>>(14)?.unwrap_or_default(),
+        effect10: r.get::<_, Option<String>>(15)?.unwrap_or_default(),
+        level_label: r.get::<_, Option<String>>(16)?.unwrap_or_default(),
+        level_values: split(r.get::<_, Option<String>>(17)?.unwrap_or_default()),
+        level_values2: split(r.get::<_, Option<String>>(18)?.unwrap_or_default()),
+        slot: r.get::<_, Option<String>>(19)?.unwrap_or_default(),
+        classes: r
+            .get::<_, Option<String>>(20)?
+            .unwrap_or_default()
+            .split(',')
+            .filter(|s| !s.is_empty())
+            .map(str::to_string)
+            .collect(),
+        ..Default::default()
+    })
 }
 
 impl Codex {
@@ -152,11 +269,7 @@ impl Codex {
     /// 按分类取条目（列表页用；演示版一次取全，条目多时再改分页）。
     pub fn entries(&self, category: &str, search: &str, class: &str) -> SqlResult<Vec<Entry>> {
         let like = format!("%{}%", search.trim());
-        let mut sql = String::from(
-            "SELECT id, category, name, subtitle, glyph, rarity, stars, description,
-                    source, tags, set_name, set_pieces, class_code, icon_file
-             FROM entry WHERE category = ?1",
-        );
+        let mut sql = format!("{ENTRY_COLS} WHERE category = ?1");
         if !search.trim().is_empty() {
             sql.push_str(" AND (name LIKE ?2 OR subtitle LIKE ?2 OR tags LIKE ?2)");
         }
@@ -166,30 +279,7 @@ impl Codex {
         sql.push_str(" ORDER BY stars DESC, id ASC");
 
         let mut stmt = self.conn.prepare(&sql)?;
-        let mapper = |r: &rusqlite::Row| -> SqlResult<Entry> {
-            let tags: String = r.get(9)?;
-            Ok(Entry {
-                id: r.get(0)?,
-                category: r.get(1)?,
-                name: r.get(2)?,
-                subtitle: r.get(3)?,
-                glyph: r.get(4)?,
-                rarity: r.get(5)?,
-                stars: r.get(6)?,
-                desc: r.get(7)?,
-                source: r.get(8)?,
-                tags: tags
-                    .split(',')
-                    .filter(|s| !s.is_empty())
-                    .map(str::to_string)
-                    .collect(),
-                set_name: r.get(10)?,
-                set_pieces: r.get(11)?,
-                class_code: r.get::<_, Option<String>>(12)?.unwrap_or_default(),
-                icon_file: r.get::<_, Option<String>>(13)?.unwrap_or_default(),
-                ..Default::default()
-            })
-        };
+        let mapper = map_entry;
 
         let mut out: Vec<Entry> = match (search.trim().is_empty(), class.is_empty()) {
             (true, true) => stmt
@@ -279,9 +369,7 @@ impl Codex {
     /// 同一部位内再按 `id` 排，保证左右成对的戒指/手镯顺序稳定。
     pub fn set_pieces(&self, set_name: &str) -> SqlResult<Vec<Entry>> {
         let mut out: Vec<Entry> = self.entries_with(
-            "SELECT id, category, name, subtitle, glyph, rarity, stars, description,
-                    source, tags, set_name, set_pieces, class_code, icon_file
-             FROM entry WHERE category='set' AND set_name=?1",
+            &format!("{ENTRY_COLS} WHERE category='set' AND set_name=?1"),
             rusqlite::params![set_name],
         )?;
         out.sort_by_key(|e| (slot_rank(&e.subtitle), e.id));
@@ -291,9 +379,7 @@ impl Codex {
     /// 按「部位 + 套装名」组合查询；两个参数都可为空（空=不过滤）。
     pub fn entries_by_set_slot(&self, set_name: &str, slot: &str) -> SqlResult<Vec<Entry>> {
         let mut out: Vec<Entry> = self.entries_with(
-            "SELECT id, category, name, subtitle, glyph, rarity, stars, description,
-                    source, tags, set_name, set_pieces, class_code, icon_file
-             FROM entry WHERE category='set' AND set_name=?1",
+            &format!("{ENTRY_COLS} WHERE category='set' AND set_name=?1"),
             rusqlite::params![set_name],
         )?;
         if !slot.is_empty() {
@@ -308,33 +394,137 @@ impl Codex {
         self.bonuses_of(set_name)
     }
 
+    /// 传奇装备按「职业 × 部位」组合查询。两个参数都可为空（空 = 不过滤）。
+    ///
+    /// 客户端把「限职业」写成一个逐职业的布尔列 + 一张逐职业的图标映射，
+    /// 落库时已经归一化成 `entry.classes`（逗号分隔）与 `entry.slot`，
+    /// 所以这里只需在内存里做一次集合过滤，不必写可变 SQL。
+    pub fn legend_by_class_slot(
+        &self,
+        class: &str,
+        slot: &str,
+    ) -> SqlResult<Vec<Entry>> {
+        let mut out: Vec<Entry> = self.entries_with(
+            &format!("{ENTRY_COLS} WHERE category='legend'"),
+            rusqlite::params![],
+        )?;
+        if !class.is_empty() {
+            out.retain(|e| e.classes.is_empty() || e.classes.iter().any(|c| c == class));
+        }
+        if !slot.is_empty() {
+            out.retain(|e| e.slot == slot);
+        }
+        // 部位顺序固定（头→肩→胸→裤→主手→副手），同部位内按职业再按 id。
+        out.sort_by_key(|e| (legend_slot_rank(&e.slot), e.classes.first().cloned().unwrap_or_default(), e.id));
+        Ok(out)
+    }
+
+    /// 传奇装备里出现过的部位代码（下拉框数据源），按固定顺序返回。
+    pub fn legend_slots(&self) -> SqlResult<Vec<String>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT DISTINCT slot FROM entry
+             WHERE category='legend' AND slot IS NOT NULL AND slot <> ''",
+        )?;
+        let mut got: Vec<String> = stmt
+            .query_map([], |r| r.get::<_, String>(0))?
+            .collect::<SqlResult<Vec<_>>>()?;
+        got.sort_by_key(|s| legend_slot_rank(s));
+        Ok(got)
+    }
+
+    /// 传奇装备里出现过的职业代码（下拉框数据源），按固定职业顺序返回。
+    pub fn legend_classes(&self) -> SqlResult<Vec<String>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT classes FROM entry
+             WHERE category='legend' AND classes IS NOT NULL AND classes <> ''",
+        )?;
+        let mut set: std::collections::BTreeSet<String> = Default::default();
+        for row in stmt.query_map([], |r| r.get::<_, String>(0))? {
+            for c in row?.split(',') {
+                if !c.is_empty() {
+                    set.insert(c.to_string());
+                }
+            }
+        }
+        let mut got: Vec<String> = set.into_iter().collect();
+        got.sort_by_key(|s| legend_class_rank(s));
+        Ok(got)
+    }
+
+    /// 读取「宝石升级」总表（seed 时整段存进 `meta.gem_upgrade`）。
+    pub fn gem_upgrade(&self) -> SqlResult<GemUpgrade> {
+        let raw: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT value FROM \"meta\" WHERE key='gem_upgrade'",
+                [],
+                |r| r.get(0),
+            )
+            .ok();
+        let Some(raw) = raw else {
+            return Ok(GemUpgrade::default());
+        };
+        let v: serde_json::Value = serde_json::from_str(&raw).unwrap_or_default();
+
+        let mut out = GemUpgrade {
+            max_level: v["max_level"].as_i64().unwrap_or(10) as i32,
+            ..Default::default()
+        };
+        if let Some(arr) = v["energy_value"].as_array() {
+            for e in arr {
+                out.energy_value.push((
+                    e["star"].as_str().unwrap_or("").to_string(),
+                    e["energy"].as_i64().unwrap_or(0),
+                ));
+            }
+        }
+        if let Some(arr) = v["tiers"].as_array() {
+            for t in arr {
+                let mut tier = UpgradeTier {
+                    short: t["short"].as_str().unwrap_or("").to_string(),
+                    name: t["name"].as_str().unwrap_or("").to_string(),
+                    star_lo: t["star_lo"].as_i64().unwrap_or(0) as i32,
+                    star_hi: t["star_hi"].as_i64().unwrap_or(0) as i32,
+                    total_copies: t["total_copies"].as_i64().unwrap_or(0),
+                    total_energy: t["total_energy"].as_i64().unwrap_or(0),
+                    levels: Vec::new(),
+                };
+                if let Some(ls) = t["levels"].as_array() {
+                    for l in ls {
+                        tier.levels.push(UpgradeLevel {
+                            level: l["level"].as_i64().unwrap_or(0) as i32,
+                            copies: l["copies"].as_i64().unwrap_or(0),
+                            energy: l["energy"].as_i64().unwrap_or(0),
+                            cum_copies: l["cum_copies"].as_i64().unwrap_or(0),
+                            cum_energy: l["cum_energy"].as_i64().unwrap_or(0),
+                        });
+                    }
+                }
+                out.tiers.push(tier);
+            }
+        }
+        if let Some(arr) = v["rules"].as_array() {
+            for r in arr {
+                let mut rule = UpgradeRule {
+                    group: r["group"].as_str().unwrap_or("").to_string(),
+                    items: Vec::new(),
+                };
+                if let Some(items) = r["items"].as_array() {
+                    rule.items = items
+                        .iter()
+                        .filter_map(|x| x.as_str().map(str::to_string))
+                        .collect();
+                }
+                out.rules.push(rule);
+            }
+        }
+        Ok(out)
+    }
+
     /// 抽出公共的「执行 SQL + 补 stats/bonuses」逻辑。
     fn entries_with(&self, sql: &str, params: &[&dyn rusqlite::ToSql]) -> SqlResult<Vec<Entry>> {
         let mut stmt = self.conn.prepare(sql)?;
-        let mapper = |r: &rusqlite::Row| -> SqlResult<Entry> {
-            let tags: String = r.get(9)?;
-            Ok(Entry {
-                id: r.get(0)?,
-                category: r.get(1)?,
-                name: r.get(2)?,
-                subtitle: r.get(3)?,
-                glyph: r.get(4)?,
-                rarity: r.get(5)?,
-                stars: r.get(6)?,
-                desc: r.get(7)?,
-                source: r.get(8)?,
-                tags: tags
-                    .split(',')
-                    .filter(|s| !s.is_empty())
-                    .map(str::to_string)
-                    .collect(),
-                set_name: r.get(10)?,
-                set_pieces: r.get(11)?,
-                class_code: r.get::<_, Option<String>>(12)?.unwrap_or_default(),
-                icon_file: r.get::<_, Option<String>>(13)?.unwrap_or_default(),
-                ..Default::default()
-            })
-        };
+        let mapper = map_entry;
         let mut out: Vec<Entry> = stmt.query_map(params, mapper)?.collect::<SqlResult<Vec<_>>>()?;
         for e in &mut out {
             e.stats = self.stats_of(e.id)?;
@@ -347,6 +537,59 @@ impl Codex {
 
 /// 部位在 UI 里的固定顺序：项链 → 腰带 → 鞋 → 手套 → 戒指 → 手镯。
 pub const SLOT_ORDER: [&str; 6] = ["项链", "腰带", "鞋", "手套", "戒指", "手镯"];
+
+/// 传奇装备的部位固定顺序（客户端只给这 6 个部位传奇词条）。
+pub const LEGEND_SLOT_ORDER: [&str; 6] = ["head", "shoulder", "chest", "legs", "mainhand", "offhand"];
+
+/// 传奇装备部位代码 -> 中文名。
+pub fn legend_slot_zh(code: &str) -> &str {
+    match code {
+        "head" => "头盔",
+        "shoulder" => "肩膀",
+        "chest" => "胸甲",
+        "legs" => "裤子",
+        "mainhand" => "主手",
+        "offhand" => "副手",
+        other => other,
+    }
+}
+
+pub fn legend_slot_rank(code: &str) -> usize {
+    LEGEND_SLOT_ORDER
+        .iter()
+        .position(|x| *x == code)
+        .unwrap_or(99)
+}
+
+/// 职业的固定展示顺序（与客户端 career 1..10 一致）。
+pub const LEGEND_CLASS_ORDER: [&str; 10] = [
+    "barbarian", "crusader", "monk", "demonhunter", "necromancer", "sorceress", "druid",
+    "bloodknight", "tempest", "warlock",
+];
+
+/// 职业代码 -> 中文名。
+pub fn legend_class_zh(code: &str) -> &str {
+    match code {
+        "barbarian" => "野蛮人",
+        "crusader" => "圣教军",
+        "monk" => "武僧",
+        "demonhunter" => "猎魔人",
+        "necromancer" => "死灵法师",
+        "sorceress" => "法师",
+        "druid" => "德鲁伊",
+        "bloodknight" => "血骑士",
+        "tempest" => "雾刃",
+        "warlock" => "术士",
+        other => other,
+    }
+}
+
+pub fn legend_class_rank(code: &str) -> usize {
+    LEGEND_CLASS_ORDER
+        .iter()
+        .position(|x| *x == code)
+        .unwrap_or(99)
+}
 
 /// 从 `subtitle`（形如 `苦行者的遗泽 · 项链`）里取部位名。
 pub fn slot_of(subtitle: &str) -> &str {

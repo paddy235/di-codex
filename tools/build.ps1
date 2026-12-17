@@ -123,6 +123,22 @@ $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force -Path (Join-Path $dist 'data') | Out-Null
 Copy-Item $exe $dist -Force
 
+# 图标/种子必须跟着 exe 一起同步：`dist\assets` 里的旧快照不会自动更新，
+# 而程序只在 exe 同级找资源，于是新抽的图会被静默忽略、卡片退化成占位符。
+$srcAssets = Join-Path $root 'assets'
+if (Test-Path $srcAssets) {
+    $dstAssets = Join-Path $dist 'assets'
+    New-Item -ItemType Directory -Force -Path $dstAssets | Out-Null
+    robocopy $srcAssets $dstAssets /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw "复制 assets 失败 (robocopy exit $LASTEXITCODE)" }
+    $n = (Get-ChildItem $dstAssets -Recurse -File | Measure-Object).Count
+    Write-Host "[build] 图标已同步: dist\assets ($n 个文件)" -ForegroundColor DarkGray
+}
+$srcSeed = Join-Path $root 'data\seed.json'
+if (Test-Path $srcSeed) {
+    Copy-Item $srcSeed (Join-Path $dist 'data\seed.json') -Force
+}
+
 $size = [math]::Round((Get-Item (Join-Path $dist 'di-codex.exe')).Length / 1MB, 2)
 Write-Host ""
 Write-Host "[build] 完成，耗时 $([math]::Round($sw.Elapsed.TotalSeconds,1))s" -ForegroundColor Green

@@ -7,3 +7,7 @@ e.txt
 stdout.txt
 stderr.txt
 *.zip
+# 临时核查脚本
+/_*.py
+/_*.out
+/_*.json

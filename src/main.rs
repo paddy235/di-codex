@@ -14,15 +14,30 @@ mod ui;
 use eframe::egui;
 
 fn main() -> eframe::Result<()> {
-    // 自检/截图用：`di-codex.exe --set=牧羊人的群狼号令 --slot=戒指` 启动即进入该筛选，
-    // 免去模拟点击（自动化验界面用，普通用户不会传）。
+    // 自检/截图用启动参数，免去模拟点击（普通用户不会传）：
+    //   --set=<套装名> --slot=<部位>          绿装页
+    //   --class=<职业中文名> --lslot=<部位中文名>  传奇页
+    //   --cat=<分类代码>                       直接进某分类
+    //   --gem=upgrade                          直接进「宝石升级」说明页
     let mut boot_set = None;
     let mut boot_slot = None;
+    let mut boot_class = None;
+    let mut boot_lslot = None;
+    let mut boot_cat = None;
+    let mut boot_gem_upgrade = false;
     for a in std::env::args().skip(1) {
         if let Some(v) = a.strip_prefix("--set=") {
             boot_set = Some(v.to_string());
         } else if let Some(v) = a.strip_prefix("--slot=") {
             boot_slot = Some(v.to_string());
+        } else if let Some(v) = a.strip_prefix("--class=") {
+            boot_class = Some(v.to_string());
+        } else if let Some(v) = a.strip_prefix("--lslot=") {
+            boot_lslot = Some(v.to_string());
+        } else if let Some(v) = a.strip_prefix("--cat=") {
+            boot_cat = Some(v.to_string());
+        } else if a == "--gem=upgrade" {
+            boot_gem_upgrade = true;
         }
     }
 
@@ -41,6 +56,10 @@ fn main() -> eframe::Result<()> {
         Box::new(move |cc| {
             let mut app = ui::CodexApp::new(cc);
             app.apply_boot_filter(boot_set.clone(), boot_slot.clone());
+            app.apply_boot_legend(boot_cat.clone(), boot_class.clone(), boot_lslot.clone());
+            if boot_gem_upgrade {
+                app.apply_boot_gem_upgrade();
+            }
             Ok(Box::new(app))
         }),
     )

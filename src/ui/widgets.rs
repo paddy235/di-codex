@@ -19,7 +19,8 @@ pub fn section_label(ui: &mut Ui, text: &str, pad: f32) {
     });
 }
 
-pub fn tab_button(ui: &mut Ui, text: &str, on: bool) {
+/// 顶栏页签按钮。返回是否被点击（调用方据此切换页面）。
+pub fn tab_button(ui: &mut Ui, text: &str, on: bool) -> bool {
     let galley_w = text.chars().count() as f32 * 12.0 + 24.0;
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(galley_w, 26.0), Sense::click());
     let bg = if on {
@@ -43,6 +44,7 @@ pub fn tab_button(ui: &mut Ui, text: &str, on: bool) {
         FontId::proportional(12.0),
         color,
     );
+    resp.clicked()
 }
 
 pub fn nav_item(ui: &mut Ui, c: &Category, on: bool, _idx: usize) -> bool {
@@ -113,9 +115,33 @@ pub fn nav_item(ui: &mut Ui, c: &Category, on: bool, _idx: usize) -> bool {
     resp.clicked()
 }
 
-pub fn tool_item(ui: &mut Ui, glyph: &str, name: &str, count: i32) {
+/// 工具区一行。返回是否被点击（可点项才返回 true）。
+pub fn tool_item_ex(ui: &mut Ui, glyph: &str, name: &str, right: &str, on: bool, clickable: bool) -> bool {
     let h = 26.0;
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), h), Sense::hover());
+    let sense = if clickable { Sense::click() } else { Sense::hover() };
+    let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), h), sense);
+    if on {
+        let mut mesh = egui::epaint::Mesh::default();
+        let bg = Color32::from_rgb(0x1f, 0x18, 0x10);
+        mesh.colored_vertex(rect.left_top(), bg);
+        mesh.colored_vertex(rect.left_bottom(), bg);
+        mesh.colored_vertex(rect.right_top(), Color32::TRANSPARENT);
+        mesh.colored_vertex(rect.right_bottom(), Color32::TRANSPARENT);
+        mesh.add_triangle(0, 1, 2);
+        mesh.add_triangle(1, 3, 2);
+        ui.painter().add(mesh);
+        ui.painter().vline(
+            rect.left(),
+            rect.y_range(),
+            Stroke::new(2.0, theme::GOLD),
+        );
+    } else if resp.hovered() && clickable {
+        ui.painter().rect_filled(
+            rect,
+            Rounding::ZERO,
+            Color32::from_rgb(0x16, 0x12, 0x0c),
+        );
+    }
     let g = Rect::from_center_size(
         egui::pos2(rect.left() + 23.0, rect.center().y),
         Vec2::new(15.0, 15.0),
@@ -134,15 +160,27 @@ pub fn tool_item(ui: &mut Ui, glyph: &str, name: &str, count: i32) {
         egui::Align2::LEFT_CENTER,
         name,
         FontId::proportional(12.5),
-        Color32::from_rgb(0xa3, 0x96, 0x7d),
+        if on {
+            theme::GOLD2
+        } else {
+            Color32::from_rgb(0xa3, 0x96, 0x7d)
+        },
     );
     ui.painter().text(
         egui::pos2(rect.right() - 15.0, rect.center().y),
         egui::Align2::RIGHT_CENTER,
-        count.to_string(),
+        right,
         FontId::proportional(10.0),
         theme::DIM2,
     );
+    if clickable && resp.hovered() {
+        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+    }
+    clickable && resp.clicked()
+}
+
+pub fn tool_item(ui: &mut Ui, glyph: &str, name: &str, count: i32) {
+    tool_item_ex(ui, glyph, name, &count.to_string(), false, false);
 }
 
 pub fn chip(ui: &mut Ui, text: &str, on: bool, closable: bool) -> bool {
@@ -239,6 +277,10 @@ pub fn portrait(ui: &mut Ui, e: &Entry, size: f32) {
 // ---------------- 卡片 ----------------
 
 pub fn entry_card(ui: &mut Ui, e: &Entry, width: f32, selected: bool) -> bool {
+    // 传奇宝石卡片形态不同：下方放「说明描述」，不放属性行
+    if e.category == "gem" {
+        return gem_card(ui, e, width, selected);
+    }
     // 高度随属性条数（最多 3 条）自适应，避免短卡片留大片空白
     let n = e.stats.len().min(3) as f32;
     let h = 104.0 + n * 15.0;
@@ -329,11 +371,13 @@ pub fn entry_card(ui: &mut Ui, e: &Entry, width: f32, selected: bool) -> bool {
     );
 
     let mut y = sep_y + 11.0;
+    // 左右两列各占一半宽度，长文本必须裁剪 —— 否则名字和数值会叠在一起
+    let half = (rect.width() - pad * 2.0) * 0.5 - 4.0;
     for s in e.stats.iter().take(3) {
         p.text(
             egui::pos2(rect.left() + pad, y),
             egui::Align2::LEFT_CENTER,
-            &s.name,
+            clip(ui, &s.name, half, 10.5),
             FontId::proportional(10.5),
             Color32::from_rgb(0x85, 0x7a, 0x64),
         );
@@ -341,7 +385,7 @@ pub fn entry_card(ui: &mut Ui, e: &Entry, width: f32, selected: bool) -> bool {
         p.text(
             egui::pos2(rect.right() - pad, y),
             egui::Align2::RIGHT_CENTER,
-            &s.value,
+            clip(ui, &s.value, half, 10.5),
             FontId::proportional(10.5),
             if up {
                 Color32::from_rgb(0x7f, 0xcb, 0x90)
@@ -351,6 +395,125 @@ pub fn entry_card(ui: &mut Ui, e: &Entry, width: f32, selected: bool) -> bool {
         );
         y += 15.0;
     }
+
+    resp.clicked()
+}
+
+/// 传奇宝石卡片：图标 + 名字 + 档位 + **一段说明描述**。
+///
+/// 说明描述是这颗宝石自己的效果文案；升级材料不在这里出现（见「宝石升级」页）。
+pub fn gem_card(ui: &mut Ui, e: &Entry, width: f32, selected: bool) -> bool {
+    let desc_w = width - 9.0 * 2.0;
+    let font = FontId::proportional(10.0);
+    let text_color = Color32::from_rgb(0x8d, 0x80, 0x69);
+    let galley = ui.fonts(|f| {
+        f.layout(
+            e.desc.clone(),
+            font.clone(),
+            text_color,
+            desc_w,
+        )
+    });
+    // 最多 4 行，超出打省略号（egui 没有原生省略，这里按行数裁）
+    const MAX_LINES: usize = 4;
+    let row_h = ui.fonts(|f| f.row_height(&font));
+    let lines = galley.rows.len().min(MAX_LINES);
+    let desc_h = (lines as f32) * row_h + 2.0;
+
+    let h = 9.0 + 62.0 + 10.0 + desc_h + 9.0;
+    let (rect, resp) = ui.allocate_exact_size(Vec2::new(width, h), Sense::click());
+    let p = ui.painter();
+
+    let bg_a = if selected {
+        Color32::from_rgb(0x20, 0x18, 0x0f)
+    } else {
+        theme::CARD_A
+    };
+    let bg_b = if selected {
+        Color32::from_rgb(0x12, 0x0e, 0x0a)
+    } else {
+        theme::CARD_B
+    };
+    let mut mesh = egui::epaint::Mesh::default();
+    mesh.colored_vertex(rect.left_top(), bg_a);
+    mesh.colored_vertex(rect.right_top(), bg_a);
+    mesh.colored_vertex(rect.left_bottom(), bg_b);
+    mesh.colored_vertex(rect.right_bottom(), bg_b);
+    mesh.add_triangle(0, 1, 2);
+    mesh.add_triangle(1, 3, 2);
+    p.add(egui::epaint::Shape::mesh(mesh));
+
+    let (bd, bw) = if selected {
+        (theme::GOLD, 1.0)
+    } else {
+        (Color32::from_rgb(0x28, 0x20, 0x16), 1.0)
+    };
+    p.rect_stroke(rect, theme::card_radius(), Stroke::new(bw, bd));
+    if selected {
+        p.rect_stroke(
+            rect.shrink(1.0),
+            theme::card_radius(),
+            Stroke::new(1.0, Color32::from_rgba_unmultiplied(200, 164, 92, 60)),
+        );
+    }
+
+    // 图标
+    let pad = 9.0;
+    let icon_rect = Rect::from_min_size(
+        egui::pos2(rect.left() + pad, rect.top() + pad),
+        Vec2::new(46.0, 46.0),
+    );
+    draw_icon(p, icon_rect, e);
+
+    // 名字 + 副标题 + 稀有度
+    let tx = icon_rect.right() + 8.0;
+    let max_tw = rect.right() - pad - tx;
+    p.text(
+        egui::pos2(tx, rect.top() + pad + 8.0),
+        egui::Align2::LEFT_CENTER,
+        clip(ui, &e.name, max_tw, 12.0),
+        FontId::proportional(12.0),
+        Color32::from_rgb(0xea, 0xde, 0xc8),
+    );
+    p.text(
+        egui::pos2(tx, rect.top() + pad + 25.0),
+        egui::Align2::LEFT_CENTER,
+        clip(ui, &e.subtitle, max_tw, 10.0),
+        FontId::proportional(10.0),
+        Color32::from_rgb(0x6b, 0x61, 0x50),
+    );
+    let (fg, bd2, bg2) = theme::rarity_badge(&e.rarity);
+    let rl = rarity_text(&e.rarity);
+    let rw = rl.chars().count() as f32 * 9.0 + 12.0;
+    let rrect = Rect::from_min_size(
+        egui::pos2(tx, rect.top() + pad + 38.0),
+        Vec2::new(rw, 14.0),
+    );
+    p.rect_filled(rrect, Rounding::same(3.0), bg2);
+    p.rect_stroke(rrect, Rounding::same(3.0), Stroke::new(1.0, bd2));
+    p.text(
+        rrect.center(),
+        egui::Align2::CENTER_CENTER,
+        rl,
+        FontId::proportional(9.0),
+        fg,
+    );
+
+    // 分隔线 + 说明描述
+    let sep_y = rect.top() + pad + 62.0;
+    p.hline(
+        (rect.left() + pad)..=(rect.right() - pad),
+        sep_y,
+        Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)),
+    );
+    let desc_top = sep_y + 6.0;
+    let desc_rect = Rect::from_min_max(
+        egui::pos2(rect.left() + pad, desc_top),
+        egui::pos2(rect.right() - pad, desc_top + desc_h),
+    );
+    // 超过 MAX_LINES 行就靠裁剪矩形截断（Galley 是 Arc，不能原地裁剪行）
+    let painter = ui.painter().with_clip_rect(desc_rect);
+    painter.galley(desc_rect.min, galley, text_color);
 
     resp.clicked()
 }
@@ -449,8 +612,22 @@ pub fn sect_title(ui: &mut Ui, title: &str, right: Option<&str>) {
 }
 
 pub fn stat_row(ui: &mut Ui, s: &Stat) {
-    let h = 22.0;
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), h), Sense::hover());
+    // 值可能是整段客户端文本（套装 2/4/6 档效果就塞在 stats 里），
+    // 所以按"键在左、值在右并可换行"排，不能单行硬排。
+    let w = ui.available_width();
+    let key_w = (w * 0.34).clamp(56.0, 120.0);
+    let val_w = w - key_w - 26.0;
+    let font = FontId::proportional(11.0);
+    let galley = ui.fonts(|f| {
+        f.layout(
+            s.value.clone(),
+            font.clone(),
+            Color32::from_rgb(0xe2, 0xd0, 0xa0),
+            val_w.max(40.0),
+        )
+    });
+    let h = (galley.size().y + 9.0).max(22.0);
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(w, h), Sense::hover());
     if s.primary {
         ui.painter().rect_filled(
             rect,
@@ -466,15 +643,13 @@ pub fn stat_row(ui: &mut Ui, s: &Stat) {
     ui.painter().text(
         egui::pos2(rect.left() + 9.0, rect.center().y),
         egui::Align2::LEFT_CENTER,
-        &s.name,
-        FontId::proportional(11.0),
+        clip(ui, &s.name, key_w - 8.0, 11.0),
+        font,
         Color32::from_rgb(0x98, 0x8b, 0x73),
     );
-    ui.painter().text(
-        egui::pos2(rect.right() - 9.0, rect.center().y),
-        egui::Align2::RIGHT_CENTER,
-        &s.value,
-        FontId::proportional(11.0),
+    ui.painter().galley(
+        egui::pos2(rect.right() - 9.0 - val_w.max(40.0), rect.top() + 4.5),
+        galley,
         Color32::from_rgb(0xe2, 0xd0, 0xa0),
     );
 }
@@ -753,9 +928,370 @@ fn clip_text(ui: &Ui, text: &str, max_w: f32, size: f32) -> String {
     "…".to_string()
 }
 
+// ---------------- 传奇宝石专用组件 ----------------
+
+/// 把浮点值按「小数点后几位」格式化，去掉无意义的尾零。
+pub fn fmt_val(v: f64, decimals: usize) -> String {
+    if (v - v.round()).abs() < 1e-9 {
+        return format!("{}", v.round() as i64);
+    }
+    let s = format!("{:.*}", decimals, v);
+    let s = s.trim_end_matches('0').trim_end_matches('.').to_string();
+    s
+}
+
+/// 成长数值里小数位的合理位数：整数值 0 位，否则 2 位（1.10 这种两位小数是游戏原文格式）。
+pub fn decimals_of(v: f64) -> usize {
+    if (v - v.round()).abs() < 1e-9 {
+        0
+    } else {
+        2
+    }
+}
+
+/// 一条「名称 …… 值」的左右对齐行（详情页词条用）。
+pub fn kv_row(ui: &mut Ui, k: &str, v: &str, v_color: Color32, primary: bool) {
+    let h = 21.0;
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), h), Sense::hover());
+    if primary {
+        ui.painter()
+            .rect_filled(rect, Rounding::ZERO, Color32::from_rgb(0x19, 0x13, 0x07));
+    }
+    ui.painter().hline(
+        rect.x_range(),
+        rect.bottom(),
+        Stroke::new(1.0, Color32::from_rgb(0x1b, 0x16, 0x10)),
+    );
+    ui.painter().text(
+        egui::pos2(rect.left() + 9.0, rect.center().y),
+        egui::Align2::LEFT_CENTER,
+        k,
+        FontId::proportional(11.0),
+        Color32::from_rgb(0x98, 0x8b, 0x73),
+    );
+    ui.painter().text(
+        egui::pos2(rect.right() - 9.0, rect.center().y),
+        egui::Align2::RIGHT_CENTER,
+        v,
+        FontId::proportional(11.0),
+        v_color,
+    );
+}
+
+/// 「魔法属性等级」表格：等级 1~10，标出当前成长值，10 级行高亮。
+pub fn gem_level_table(
+    ui: &mut Ui,
+    label: &str,
+    values: &[f64],
+    values2: &[f64],
+    highlight_from: Option<i32>,
+) {
+    let n = values.len().max(values2.len());
+    if n == 0 {
+        return;
+    }
+    egui::Frame::none()
+        .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
+        .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
+        .rounding(Rounding::same(5.0))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            // 表头：词条名
+            let h = 18.0;
+            let (rect, _) =
+                ui.allocate_exact_size(Vec2::new(ui.available_width(), h), Sense::hover());
+            ui.painter().text(
+                egui::pos2(rect.left() + 9.0, rect.center().y),
+                egui::Align2::LEFT_CENTER,
+                clip_text(ui, label, rect.width() - 18.0, 10.0),
+                FontId::proportional(10.0),
+                Color32::from_rgb(0x6b, 0x61, 0x50),
+            );
+            ui.painter().hline(
+                rect.x_range(),
+                rect.bottom(),
+                Stroke::new(1.0, Color32::from_rgb(0x1b, 0x16, 0x10)),
+            );
+
+    for i in 0..n {
+        let lv = (i + 1) as i32;
+        let is_last = i + 1 == n;
+        let v1 = values.get(i).copied().unwrap_or(f64::NAN);
+                let v2 = values2.get(i).copied();
+                let vtext = if v1.is_nan() {
+                    "—".to_string()
+                } else {
+                    fmt_val(v1, decimals_of(v1))
+                        + &v2.map(|x| format!(" / {}", fmt_val(x, decimals_of(x)))).unwrap_or_default()
+                };
+                let hi = highlight_from.map(|h| lv == h).unwrap_or(false);
+                let h = 18.0;
+                let (rect, _) =
+                    ui.allocate_exact_size(Vec2::new(ui.available_width(), h), Sense::hover());
+                if is_last {
+                    ui.painter().rect_filled(
+                        rect,
+                        Rounding::ZERO,
+                        Color32::from_rgb(0x1d, 0x16, 0x0b),
+                    );
+                }
+                ui.painter().text(
+                    egui::pos2(rect.left() + 9.0, rect.center().y),
+                    egui::Align2::LEFT_CENTER,
+                    format!("{lv} 级"),
+                    FontId::proportional(10.0),
+                    if is_last {
+                        theme::GOLD
+                    } else {
+                        Color32::from_rgb(0x7a, 0x70, 0x60)
+                    },
+                );
+                ui.painter().text(
+                    egui::pos2(rect.right() - 9.0, rect.center().y),
+                    egui::Align2::RIGHT_CENTER,
+                    vtext,
+                    FontId::proportional(10.5),
+                    if hi || is_last {
+                        theme::GOLD2
+                    } else {
+                        theme::VALUE
+                    },
+                );
+            }
+        });
+}
+
+/// 独立页上的一张「逐级消耗」表：等级 / 本级本体 / 本级能量 / 累计。
+pub fn upgrade_table(ui: &mut Ui, levels: &[crate::data::UpgradeLevel], accent: Color32) {
+    egui::Frame::none()
+        .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
+        .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
+        .rounding(Rounding::same(5.0))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            let row_h = 19.0;
+            // 表头
+            let (rect, _) =
+                ui.allocate_exact_size(Vec2::new(ui.available_width(), 18.0), Sense::hover());
+            let cols = ["等级", "本级本体", "本级能量", "累计本体", "累计能量"];
+            let xs = col_xs(rect, &[0.14, 0.19, 0.19, 0.24, 0.24]);
+            for (i, t) in cols.iter().enumerate() {
+                let align = if i == 0 {
+                    egui::Align2::LEFT_CENTER
+                } else {
+                    egui::Align2::RIGHT_CENTER
+                };
+                ui.painter().text(
+                    egui::pos2(xs[i], rect.center().y),
+                    align,
+                    *t,
+                    FontId::proportional(9.5),
+                    Color32::from_rgb(0x5f, 0x56, 0x47),
+                );
+            }
+            ui.painter().hline(
+                rect.x_range(),
+                rect.bottom(),
+                Stroke::new(1.0, Color32::from_rgb(0x2b, 0x23, 0x18)),
+            );
+
+            for lv in levels {
+                let (rect, _) =
+                    ui.allocate_exact_size(Vec2::new(ui.available_width(), row_h), Sense::hover());
+                if lv.level % 2 == 0 {
+                    ui.painter().rect_filled(
+                        rect,
+                        Rounding::ZERO,
+                        Color32::from_rgb(0x15, 0x11, 0x0b),
+                    );
+                }
+                let xs = col_xs(rect, &[0.14, 0.19, 0.19, 0.24, 0.24]);
+                ui.painter().text(
+                    egui::pos2(xs[0], rect.center().y),
+                    egui::Align2::LEFT_CENTER,
+                    format!("{} → {}", lv.level - 1, lv.level),
+                    FontId::proportional(10.0),
+                    if lv.level == 10 { accent } else { theme::DIM },
+                );
+                let vals = [
+                    if lv.copies > 0 {
+                        format!("{} 颗", lv.copies)
+                    } else {
+                        "—".into()
+                    },
+                    if lv.energy > 0 {
+                        lv.energy.to_string()
+                    } else {
+                        "—".into()
+                    },
+                    lv.cum_copies.to_string(),
+                    lv.cum_energy.to_string(),
+                ];
+                for (i, v) in vals.iter().enumerate() {
+                    ui.painter().text(
+                        egui::pos2(xs[i + 1], rect.center().y),
+                        egui::Align2::RIGHT_CENTER,
+                        v,
+                        FontId::proportional(10.5),
+                        theme::VALUE,
+                    );
+                }
+            }
+        });
+}
+
+/// 均分列并返回每列的锚点 x（首列靠左边缘，其余靠各自右边缘）。
+fn col_xs(rect: Rect, ws: &[f32]) -> Vec<f32> {
+    let pad = 9.0;
+    let total: f32 = ws.iter().sum();
+    let inner = rect.width() - pad * 2.0;
+    let mut x = rect.left() + pad;
+    let mut out = vec![x];
+    for w in ws {
+        x += inner * (*w / total);
+        out.push(x);
+    }
+    out
+}
+
 /// 套装八件的缩略网格：一行展示该套装的 8 个部位，带部位名。
 ///
 /// 返回被点中的条目 id（点击任一件可跳转到它的详情）。
+/// 「套装搭配」页的一个部位格子：图标 + 部位名 + 装备名。
+///
+/// 与八件预览的区别：这里格子更宽、显示装备全名，且不处理点击跳转
+/// （搭配页没有"列表项"这个概念）。
+pub fn loadout_piece(
+    ui: &mut Ui,
+    e: &Entry,
+    tex: Option<&eframe::egui::TextureHandle>,
+    width: f32,
+) {
+    let slot = crate::data::slot_of(&e.subtitle);
+    let h = 58.0;
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(width, h), Sense::hover());
+    let p = ui.painter();
+
+    // 图标底：套装绿渐变（与图鉴里的套装色一致）
+    let icon_rect = Rect::from_min_size(rect.left_top(), Vec2::splat(h));
+    let (hi, lo) = theme::icon_gradient("set");
+    let mut mesh = egui::epaint::Mesh::default();
+    mesh.colored_vertex(icon_rect.left_top(), hi);
+    mesh.colored_vertex(icon_rect.right_top(), hi);
+    mesh.colored_vertex(icon_rect.left_bottom(), lo);
+    mesh.colored_vertex(icon_rect.right_bottom(), lo);
+    mesh.add_triangle(0, 1, 2);
+    mesh.add_triangle(1, 3, 2);
+    p.add(egui::epaint::Shape::mesh(mesh));
+    p.rect_stroke(
+        icon_rect,
+        Rounding::same(4.0),
+        Stroke::new(1.0, Color32::from_rgb(0x2a, 0x40, 0x2e)),
+    );
+    match tex {
+        Some(t) => {
+            let uv = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
+            p.image(t.id(), icon_rect.shrink(2.0), uv, Color32::WHITE);
+        }
+        None => {
+            p.text(
+                icon_rect.center(),
+                egui::Align2::CENTER_CENTER,
+                slot,
+                FontId::proportional(11.0),
+                Color32::from_rgb(0x9a, 0xd6, 0xb0),
+            );
+        }
+    }
+
+    // 右侧文字：部位（小、暗）+ 装备名（正文色）
+    let text_x = icon_rect.right() + 5.0;
+    let avail = rect.right() - text_x;
+    if avail > 24.0 {
+        p.text(
+            egui::pos2(text_x, rect.top() + 12.0),
+            egui::Align2::LEFT_CENTER,
+            slot,
+            FontId::proportional(9.0),
+            Color32::from_rgb(0x5b, 0x7a, 0x64),
+        );
+        // 装备名可能较长，按可用宽度截断（中文字宽≈字号）
+        let max_chars = ((avail / 10.0).floor() as usize).max(2);
+        let mut name: String = e.name.chars().take(max_chars).collect();
+        if e.name.chars().count() > max_chars {
+            name.push('…');
+        }
+        p.text(
+            egui::pos2(text_x, rect.top() + 28.0),
+            egui::Align2::LEFT_CENTER,
+            name,
+            FontId::proportional(10.0),
+            Color32::from_rgb(0xc8, 0xbe, 0xa8),
+        );
+    }
+}
+
+/// 「套装搭配」页的一档效果：按"已凑件数"决定是否生效，并用不同配色区分。
+pub fn loadout_bonus(ui: &mut Ui, b: &crate::data::SetBonus, worn: i32) {
+    let active = worn >= b.pieces;
+    let (text_color, fill, stroke, badge_bg, badge_fg) = if active {
+        (
+            Color32::from_rgb(0xc6, 0xe8, 0xd3),
+            Color32::from_rgb(0x11, 0x1f, 0x16),
+            Color32::from_rgb(0x2d, 0x55, 0x3a),
+            Color32::from_rgb(0x1d, 0x3a, 0x26),
+            Color32::from_rgb(0x8f, 0xdc, 0xa4),
+        )
+    } else {
+        (
+            Color32::from_rgb(0x6b, 0x63, 0x54),
+            Color32::from_rgb(0x12, 0x10, 0x0b),
+            Color32::from_rgb(0x24, 0x1d, 0x15),
+            Color32::from_rgb(0x1b, 0x17, 0x11),
+            Color32::from_rgb(0x5f, 0x56, 0x47),
+        )
+    };
+
+    egui::Frame::none()
+        .fill(fill)
+        .stroke(Stroke::new(1.0, stroke))
+        .rounding(Rounding::same(5.0))
+        .inner_margin(egui::Margin::symmetric(10.0, 8.0))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                // 件数徽标
+                let label = format!("{}件套", b.pieces);
+                let w = 46.0;
+                let (r, _) = ui.allocate_exact_size(Vec2::new(w, 17.0), Sense::hover());
+                ui.painter().rect_filled(r, Rounding::same(3.0), badge_bg);
+                ui.painter().text(
+                    r.center(),
+                    egui::Align2::CENTER_CENTER,
+                    &label,
+                    FontId::proportional(9.5),
+                    badge_fg,
+                );
+                ui.add_space(8.0);
+                if active {
+                    ui.label(
+                        RichText::new("已生效")
+                            .size(9.5)
+                            .color(Color32::from_rgb(0x8f, 0xdc, 0xa4)),
+                    );
+                } else {
+                    ui.label(
+                        RichText::new(format!("还差 {} 件", b.pieces - worn))
+                            .size(9.5)
+                            .color(Color32::from_rgb(0x5f, 0x56, 0x47)),
+                    );
+                }
+            });
+            ui.add_space(3.0);
+            ui.label(RichText::new(&b.text).size(11.5).color(text_color));
+        });
+}
+
 pub fn set_eight_pieces(
     ui: &mut Ui,
     entries: &[Entry],

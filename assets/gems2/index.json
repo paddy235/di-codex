@@ -1,583 +1,1382 @@
 [
  {
-  "id": 1,
-  "name": "力量与统御",
-  "star": 2,
-  "src": "live",
-  "file": "0001_力量与统御.png"
- },
- {
-  "id": 2,
-  "name": "追随者的重担",
-  "star": 2,
-  "src": "live",
-  "file": "0002_追随者的重担.png"
- },
- {
-  "id": 3,
+  "id": 104,
   "name": "凤凰灰烬",
-  "star": 2,
-  "src": "live",
-  "file": "0003_凤凰灰烬.png"
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 104,
+  "itemId": 5503,
+  "file": "0104_凤凰灰烬.png",
+  "iconName": "gui_img_legendarygem_3",
+  "hasEffect": true
  },
  {
-  "id": 4,
-  "name": "黑蔷薇",
-  "star": 1,
-  "src": "live",
-  "file": "0004_黑蔷薇.png"
+  "id": 107,
+  "name": "石像鬼魂石",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 107,
+  "itemId": 5506,
+  "file": "0107_石像鬼魂石.png",
+  "iconName": "gui_img_legendarygem_5",
+  "hasEffect": true
  },
  {
-  "id": 6,
-  "name": "噩梦萦绕",
-  "star": 1,
-  "src": "live",
-  "file": "0006_噩梦萦绕.png"
- },
- {
-  "id": 7,
-  "name": "饥饿者",
-  "star": 2,
-  "src": "live",
-  "file": "0007_饥饿者.png"
- },
- {
-  "id": 8,
-  "name": "猎神的凝视",
-  "star": null,
-  "src": "table",
-  "file": "0008_猎神的凝视.png"
- },
- {
-  "id": 9,
-  "name": "战斗护卫",
-  "star": null,
-  "src": "table",
-  "file": "0009_战斗护卫.png"
- },
- {
-  "id": 10,
+  "id": 112,
   "name": "寒冰之心",
-  "star": 2,
-  "src": "live",
-  "file": "0010_寒冰之心.png"
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 112,
+  "itemId": 5511,
+  "file": "0112_寒冰之心.png",
+  "iconName": "gui_img_legendarygem_10",
+  "hasEffect": true
  },
  {
-  "id": 11,
-  "name": "团结之石",
-  "star": null,
-  "src": "table",
-  "file": "0011_团结之石.png"
- },
- {
-  "id": 12,
+  "id": 115,
   "name": "狼嚎之语",
-  "star": null,
-  "src": "table",
-  "file": "0012_狼嚎之语.png"
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 115,
+  "itemId": 5514,
+  "file": "0115_狼嚎之语.png",
+  "iconName": "gui_img_legendarygem_12",
+  "hasEffect": true
  },
  {
-  "id": 13,
-  "name": "永恒折磨",
-  "star": 1,
-  "src": "live",
-  "file": "0013_永恒折磨.png"
- },
- {
-  "id": 14,
+  "id": 117,
   "name": "腐蚀之源",
-  "star": 4,
-  "src": "live",
-  "file": "0014_腐蚀之源.png"
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 117,
+  "itemId": 5516,
+  "file": "0117_腐蚀之源.png",
+  "iconName": "gui_img_legendarygem_14",
+  "hasEffect": true
  },
  {
-  "id": 15,
-  "name": "嘲讽之石",
-  "star": 1,
-  "src": "live",
-  "file": "0015_嘲讽之石.png"
- },
- {
-  "id": 16,
-  "name": "瑟莱德的胜机",
-  "star": 1,
-  "src": "live",
-  "file": "0016_瑟莱德的胜机.png"
- },
- {
-  "id": 17,
-  "name": "背叛者的狞笑",
-  "star": null,
-  "src": "table",
-  "file": "0017_背叛者的狞笑.png"
- },
- {
-  "id": 18,
-  "name": "闪电核心",
-  "star": 2,
-  "src": "live",
-  "file": "0018_闪电核心.png"
- },
- {
-  "id": 19,
+  "id": 122,
   "name": "神之恩赐",
-  "star": 2,
-  "src": "live",
-  "file": "0019_神之恩赐.png"
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 122,
+  "itemId": 5521,
+  "file": "0122_神之恩赐.png",
+  "iconName": "gui_img_legendarygem_19",
+  "hasEffect": true
  },
  {
-  "id": 20,
+  "id": 123,
   "name": "斗志翡翠",
-  "star": 2,
-  "src": "live",
-  "file": "0020_斗志翡翠.png"
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 123,
+  "itemId": 5522,
+  "file": "0123_斗志翡翠.png",
+  "iconName": "gui_img_legendarygem_20",
+  "hasEffect": true
  },
  {
-  "id": 21,
+  "id": 124,
   "name": "奥莉尔的意志",
-  "star": 4,
-  "src": "live",
-  "file": "0021_奥莉尔的意志.png"
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 124,
+  "itemId": 5523,
+  "file": "0124_奥莉尔的意志.png",
+  "iconName": "gui_img_legendarygem_21",
+  "hasEffect": true
  },
  {
-  "id": 22,
+  "id": 125,
   "name": "阴影回响",
-  "star": null,
-  "src": "table",
-  "file": "0022_阴影回响.png"
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 125,
+  "itemId": 5524,
+  "file": "0125_阴影回响.png",
+  "iconName": "gui_img_legendarygem_22",
+  "hasEffect": true
  },
  {
-  "id": 25,
-  "name": "狂战士之眼",
-  "star": 1,
-  "src": "live",
-  "file": "0025_狂战士之眼.png"
+  "id": 126,
+  "name": "能量之源",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 126,
+  "itemId": 5525,
+  "file": "0126_能量之源.png",
+  "iconName": "gui_img_legendarygem_23",
+  "hasEffect": true
  },
  {
-  "id": 26,
-  "name": "连锁宝石",
-  "star": null,
-  "src": "table",
-  "file": "0026_连锁宝石.png"
- },
- {
-  "id": 28,
-  "name": "降服之痛",
-  "star": 1,
-  "src": "live",
-  "file": "0028_降服之痛.png"
- },
- {
-  "id": 29,
-  "name": "专注宝石",
-  "star": null,
-  "src": "table",
-  "file": "0029_专注宝石.png"
- },
- {
-  "id": 30,
-  "name": "能量核心",
-  "star": 1,
-  "src": "live",
-  "file": "0030_能量核心.png"
- },
- {
-  "id": 37,
-  "name": "坚韧宝石",
-  "star": 1,
-  "src": "live",
-  "file": "0037_坚韧宝石.png"
- },
- {
-  "id": 38,
-  "name": "挑战之魂",
-  "star": 1,
-  "src": "live",
-  "file": "0038_挑战之魂.png"
- },
- {
-  "id": 39,
-  "name": "卡阿森的旺盛斗志",
-  "star": 1,
-  "src": "live",
-  "file": "0039_卡阿森的旺盛斗志.png"
- },
- {
-  "id": 40,
-  "name": "毁灭之石",
-  "star": null,
-  "src": "table",
-  "file": "0040_毁灭之石.png"
- },
- {
-  "id": 45,
+  "id": 145,
   "name": "心火石",
   "star": 5,
-  "src": "live",
-  "file": "0045_心火石.png"
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 145,
+  "itemId": 5545,
+  "file": "0145_心火石.png",
+  "iconName": "gui_img_legendarygem_45",
+  "hasEffect": true
  },
  {
-  "id": 46,
+  "id": 150,
+  "name": "泽文森的独居",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 150,
+  "itemId": 5550,
+  "file": "0150_泽文森的独居.png",
+  "iconName": "gui_img_legendarygem_50",
+  "hasEffect": true
+ },
+ {
+  "id": 154,
+  "name": "幽暗之瞳",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 154,
+  "itemId": 5554,
+  "file": "0154_幽暗之瞳.png",
+  "iconName": "gui_img_legendarygem_54",
+  "hasEffect": true
+ },
+ {
+  "id": 155,
+  "name": "星火碎片",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 155,
+  "itemId": 5555,
+  "file": "0155_星火碎片.png",
+  "iconName": "gui_img_legendarygem_55",
+  "hasEffect": true
+ },
+ {
+  "id": 156,
+  "name": "夜影之护",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 156,
+  "itemId": 5556,
+  "file": "0156_夜影之护.png",
+  "iconName": "gui_img_legendarygem_56",
+  "hasEffect": true
+ },
+ {
+  "id": 163,
+  "name": "虚空火花",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 163,
+  "itemId": 5563,
+  "file": "0163_虚空火花.png",
+  "iconName": "gui_img_legendarygem_63",
+  "hasEffect": true
+ },
+ {
+  "id": 166,
+  "name": "深渊之噬",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 166,
+  "itemId": 5566,
+  "file": "0166_深渊之噬.png",
+  "iconName": "gui_img_legendarygem_66",
+  "hasEffect": true
+ },
+ {
+  "id": 169,
+  "name": "剑魂",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 169,
+  "itemId": 5569,
+  "file": "0169_剑魂.png",
+  "iconName": "gui_img_legendarygem_69",
+  "hasEffect": true
+ },
+ {
+  "id": 170,
+  "name": "咆哮之果",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 170,
+  "itemId": 5570,
+  "file": "0170_咆哮之果.png",
+  "iconName": "gui_img_legendarygem_70",
+  "hasEffect": true
+ },
+ {
+  "id": 174,
+  "name": "诸界之刃",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 174,
+  "itemId": 5574,
+  "file": "0174_诸界之刃.png",
+  "iconName": "gui_img_legendarygem_74",
+  "hasEffect": true
+ },
+ {
+  "id": 176,
+  "name": "风暴之穹",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 176,
+  "itemId": 5576,
+  "file": "0176_风暴之穹.png",
+  "iconName": "gui_img_legendarygem_76",
+  "hasEffect": true
+ },
+ {
+  "id": 179,
+  "name": "狼之心",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 179,
+  "itemId": 5579,
+  "file": "0179_狼之心.png",
+  "iconName": "gui_img_legendarygem_79",
+  "hasEffect": true
+ },
+ {
+  "id": 183,
+  "name": "风之殇",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 183,
+  "itemId": 5583,
+  "file": "0183_风之殇.png",
+  "iconName": "gui_img_legendarygem_83",
+  "hasEffect": true
+ },
+ {
+  "id": 187,
+  "name": "巨人之心",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 187,
+  "itemId": 5587,
+  "file": "0187_巨人之心.png",
+  "iconName": "gui_img_legendarygem_87",
+  "hasEffect": true
+ },
+ {
+  "id": 190,
+  "name": "嗜血结晶",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 190,
+  "itemId": 5590,
+  "file": "0190_嗜血结晶.png",
+  "iconName": "gui_img_legendarygem_90",
+  "hasEffect": true
+ },
+ {
+  "id": 194,
+  "name": "萦怨之魂",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 194,
+  "itemId": 5594,
+  "file": "0194_萦怨之魂.png",
+  "iconName": "gui_img_legendarygem_94",
+  "hasEffect": true
+ },
+ {
+  "id": 197,
+  "name": "狂野之心",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 197,
+  "itemId": 5597,
+  "file": "0197_狂野之心.png",
+  "iconName": "gui_img_legendarygem_97",
+  "hasEffect": true
+ },
+ {
+  "id": 202,
+  "name": "潮汐余响",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 202,
+  "itemId": 5802,
+  "file": "0202_潮汐余响.png",
+  "iconName": "gui_img_legendarygem_5802",
+  "hasEffect": true
+ },
+ {
+  "id": 206,
+  "name": "地狱魔晶",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 206,
+  "itemId": 5806,
+  "file": "0206_地狱魔晶.png",
+  "iconName": "gui_img_legendarygem_5806",
+  "hasEffect": true
+ },
+ {
+  "id": 211,
+  "name": "迷星之蚀",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 211,
+  "itemId": 5811,
+  "file": "0211_迷星之蚀.png",
+  "iconName": "gui_img_legendarygem_5811",
+  "hasEffect": true
+ },
+ {
+  "id": 214,
+  "name": "时之种",
+  "star": 5,
+  "tiers": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "gemId": 214,
+  "itemId": 5814,
+  "file": "0214_时之种.png",
+  "iconName": "gui_img_legendarygem_5814",
+  "hasEffect": true
+ },
+ {
+  "id": 101,
+  "name": "力量与统御",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 101,
+  "itemId": 5500,
+  "file": "0101_力量与统御.png",
+  "iconName": "gui_img_legendarygem_1",
+  "hasEffect": true
+ },
+ {
+  "id": 102,
+  "name": "追随者的重担",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 102,
+  "itemId": 5501,
+  "file": "0102_追随者的重担.png",
+  "iconName": "gui_img_legendarygem_2",
+  "hasEffect": true
+ },
+ {
+  "id": 109,
+  "name": "饥饿者",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 109,
+  "itemId": 5508,
+  "file": "0109_饥饿者.png",
+  "iconName": "gui_img_legendarygem_7",
+  "hasEffect": true
+ },
+ {
+  "id": 110,
+  "name": "猎神的凝视",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 110,
+  "itemId": 5509,
+  "file": "0110_猎神的凝视.png",
+  "iconName": "gui_img_legendarygem_8",
+  "hasEffect": true
+ },
+ {
+  "id": 111,
+  "name": "战斗护卫",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 111,
+  "itemId": 5510,
+  "file": "0111_战斗护卫.png",
+  "iconName": "gui_img_legendarygem_9",
+  "hasEffect": true
+ },
+ {
+  "id": 114,
+  "name": "团结之石",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 114,
+  "itemId": 5513,
+  "file": "0114_团结之石.png",
+  "iconName": "gui_img_legendarygem_11",
+  "hasEffect": true
+ },
+ {
+  "id": 120,
+  "name": "背叛者的狞笑",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 120,
+  "itemId": 5519,
+  "file": "0120_背叛者的狞笑.png",
+  "iconName": "gui_img_legendarygem_17",
+  "hasEffect": true
+ },
+ {
+  "id": 121,
+  "name": "闪电核心",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 121,
+  "itemId": 5520,
+  "file": "0121_闪电核心.png",
+  "iconName": "gui_img_legendarygem_18",
+  "hasEffect": true
+ },
+ {
+  "id": 127,
+  "name": "狂热之牙",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 127,
+  "itemId": 5526,
+  "file": "0127_狂热之牙.png",
+  "iconName": "gui_img_legendarygem_24",
+  "hasEffect": true
+ },
+ {
+  "id": 142,
+  "name": "毁灭之石",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 142,
+  "itemId": 5540,
+  "file": "0142_毁灭之石.png",
+  "iconName": "gui_img_legendarygem_40",
+  "hasEffect": true
+ },
+ {
+  "id": 146,
   "name": "痛苦之握",
   "star": 2,
-  "src": "live",
-  "file": "0046_痛苦之握.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 146,
+  "itemId": 5546,
+  "file": "0146_痛苦之握.png",
+  "iconName": "gui_img_legendarygem_46",
+  "hasEffect": true
  },
  {
-  "id": 47,
-  "name": "守护石",
-  "star": 1,
-  "src": "live",
-  "file": "0047_守护石.png"
- },
- {
-  "id": 48,
-  "name": "祝福石",
-  "star": 1,
-  "src": "live",
-  "file": "0048_祝福石.png"
- },
- {
-  "id": 49,
-  "name": "不屈之眼",
-  "star": null,
-  "src": "table",
-  "file": "0049_不屈之眼.png"
- },
- {
-  "id": 51,
+  "id": 151,
   "name": "衰老之石",
-  "star": null,
-  "src": "table",
-  "file": "0051_衰老之石.png"
- },
- {
-  "id": 53,
-  "name": "自由与虔诚",
-  "star": 1,
-  "src": "live",
-  "file": "0053_自由与虔诚.png"
- },
- {
-  "id": 54,
-  "name": "幽暗之瞳",
-  "star": null,
-  "src": "table",
-  "file": "0054_幽暗之瞳.png"
- },
- {
-  "id": 55,
-  "name": "星火碎片",
-  "star": 3,
-  "src": "live",
-  "file": "0055_星火碎片.png"
- },
- {
-  "id": 56,
-  "name": "夜影之护",
   "star": 2,
-  "src": "live",
-  "file": "0056_夜影之护.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 151,
+  "itemId": 5551,
+  "file": "0151_衰老之石.png",
+  "iconName": "gui_img_legendarygem_51",
+  "hasEffect": true
  },
  {
-  "id": 63,
-  "name": "虚空火花",
+  "id": 152,
+  "name": "耀光石",
   "star": 2,
-  "src": "live",
-  "file": "0063_虚空火花.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 152,
+  "itemId": 5552,
+  "file": "0152_耀光石.png",
+  "iconName": "gui_img_legendarygem_52",
+  "hasEffect": true
  },
  {
-  "id": 64,
+  "id": 161,
+  "name": "铁之灾",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 161,
+  "itemId": 5561,
+  "file": "0161_铁之灾.png",
+  "iconName": "gui_img_legendarygem_61",
+  "hasEffect": true
+ },
+ {
+  "id": 162,
+  "name": "莉莉丝的哀叹",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 162,
+  "itemId": 5562,
+  "file": "0162_莉莉丝的哀叹.png",
+  "iconName": "gui_img_legendarygem_62",
+  "hasEffect": true
+ },
+ {
+  "id": 164,
   "name": "蝮蛇之噬",
   "star": 2,
-  "src": "live",
-  "file": "0064_蝮蛇之噬.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 164,
+  "itemId": 5564,
+  "file": "0164_蝮蛇之噬.png",
+  "iconName": "gui_img_legendarygem_64",
+  "hasEffect": true
  },
  {
-  "id": 66,
-  "name": "深渊之噬",
+  "id": 167,
+  "name": "爆裂之炎",
   "star": 2,
-  "src": "live",
-  "file": "0066_深渊之噬.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 167,
+  "itemId": 5567,
+  "file": "0167_爆裂之炎.png",
+  "iconName": "gui_img_legendarygem_67",
+  "hasEffect": true
  },
  {
-  "id": 67,
-  "name": "苦痛精华",
-  "star": null,
-  "src": "table",
-  "file": "0067_苦痛精华.png"
- },
- {
-  "id": 68,
-  "name": "朴质之道",
-  "star": null,
-  "src": "table",
-  "file": "0068_朴质之道.png"
- },
- {
-  "id": 69,
-  "name": "剑魂",
-  "star": null,
-  "src": "table",
-  "file": "0069_剑魂.png"
- },
- {
-  "id": 70,
-  "name": "咆哮之果",
-  "star": 2,
-  "src": "live",
-  "file": "0070_咆哮之果.png"
- },
- {
-  "id": 72,
+  "id": 171,
   "name": "彗星之泪",
-  "star": null,
-  "src": "table",
-  "file": "0072_彗星之泪.png"
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 171,
+  "itemId": 5571,
+  "file": "0171_彗星之泪.png",
+  "iconName": "gui_img_legendarygem_72",
+  "hasEffect": true
  },
  {
-  "id": 73,
+  "id": 173,
   "name": "冷酷律动",
-  "star": null,
-  "src": "table",
-  "file": "0073_冷酷律动.png"
- },
- {
-  "id": 74,
-  "name": "诸界之刃",
   "star": 2,
-  "src": "live",
-  "file": "0074_诸界之刃.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 173,
+  "itemId": 5573,
+  "file": "0173_冷酷律动.png",
+  "iconName": "gui_img_legendarygem_73",
+  "hasEffect": true
  },
  {
-  "id": 75,
-  "name": "苦痛精华",
-  "star": 1,
-  "src": "live",
-  "file": "0075_苦痛精华.png"
- },
- {
-  "id": 76,
-  "name": "风暴之穹",
+  "id": 177,
+  "name": "苔藓之棘",
   "star": 2,
-  "src": "live",
-  "file": "0076_风暴之穹.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 177,
+  "itemId": 5577,
+  "file": "0177_苔藓之棘.png",
+  "iconName": "gui_img_legendarygem_77",
+  "hasEffect": true
  },
  {
-  "id": 78,
-  "name": "光明守望",
-  "star": null,
-  "src": "table",
-  "file": "0078_光明守望.png"
- },
- {
-  "id": 79,
-  "name": "狼之心",
-  "star": null,
-  "src": "table",
-  "file": "0079_狼之心.png"
- },
- {
-  "id": 80,
+  "id": 180,
   "name": "寒冷之伴",
-  "star": null,
-  "src": "table",
-  "file": "0080_寒冷之伴.png"
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 180,
+  "itemId": 5580,
+  "file": "0180_寒冷之伴.png",
+  "iconName": "gui_img_legendarygem_80",
+  "hasEffect": true
  },
  {
-  "id": 81,
-  "name": "熵之井",
-  "star": 1,
-  "src": "live",
-  "file": "0081_熵之井.png"
- },
- {
-  "id": 82,
+  "id": 182,
   "name": "哀伤之颅",
   "star": 2,
-  "src": "live",
-  "file": "0082_哀伤之颅.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 182,
+  "itemId": 5582,
+  "file": "0182_哀伤之颅.png",
+  "iconName": "gui_img_legendarygem_82",
+  "hasEffect": true
  },
  {
-  "id": 83,
-  "name": "风之殇",
-  "star": 2,
-  "src": "live",
-  "file": "0083_风之殇.png"
- },
- {
-  "id": 84,
+  "id": 184,
   "name": "收割者的怜悯",
   "star": 2,
-  "src": "live",
-  "file": "0084_收割者的怜悯.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 184,
+  "itemId": 5584,
+  "file": "0184_收割者的怜悯.png",
+  "iconName": "gui_img_legendarygem_84",
+  "hasEffect": true
  },
  {
-  "id": 85,
-  "name": "破坏者",
-  "star": 1,
-  "src": "live",
-  "file": "0085_破坏者.png"
- },
- {
-  "id": 86,
+  "id": 186,
   "name": "猩红贝黑莱特",
-  "star": null,
-  "src": "table",
-  "file": "0086_猩红贝黑莱特.png"
- },
- {
-  "id": 87,
-  "name": "巨人之心",
   "star": 2,
-  "src": "live",
-  "file": "0087_巨人之心.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 186,
+  "itemId": 5586,
+  "file": "0186_猩红贝黑莱特.png",
+  "iconName": "gui_img_legendarygem_86",
+  "hasEffect": true
  },
  {
-  "id": 88,
-  "name": "缚足紫晶",
-  "star": 1,
-  "src": "live",
-  "file": "0088_缚足紫晶.png"
- },
- {
-  "id": 89,
+  "id": 188,
   "name": "锋牙之辉",
   "star": 2,
-  "src": "live",
-  "file": "0089_锋牙之辉.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 188,
+  "itemId": 5588,
+  "file": "0188_锋牙之辉.png",
+  "iconName": "gui_img_legendarygem_89",
+  "hasEffect": true
  },
  {
-  "id": 90,
-  "name": "嗜血结晶",
-  "star": 2,
-  "src": "live",
-  "file": "0090_嗜血结晶.png"
- },
- {
-  "id": 91,
+  "id": 191,
   "name": "先见者",
   "star": 2,
-  "src": "live",
-  "file": "0091_先见者.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 191,
+  "itemId": 5591,
+  "file": "0191_先见者.png",
+  "iconName": "gui_img_legendarygem_91",
+  "hasEffect": true
  },
  {
-  "id": 92,
-  "name": "怒涛石",
-  "star": 1,
-  "src": "live",
-  "file": "0092_怒涛石.png"
- },
- {
-  "id": 94,
-  "name": "萦怨之魂",
+  "id": 193,
+  "name": "法力水晶",
   "star": 2,
-  "src": "live",
-  "file": "0094_萦怨之魂.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 193,
+  "itemId": 5593,
+  "file": "0193_法力水晶.png",
+  "iconName": "gui_img_legendarygem_93",
+  "hasEffect": true
  },
  {
-  "id": 95,
+  "id": 195,
   "name": "凝碧之拥",
-  "star": null,
-  "src": "table",
-  "file": "0095_凝碧之拥.png"
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 195,
+  "itemId": 5595,
+  "file": "0195_凝碧之拥.png",
+  "iconName": "gui_img_legendarygem_95",
+  "hasEffect": true
  },
  {
-  "id": 96,
-  "name": "山之砾",
-  "star": 1,
-  "src": "live",
-  "file": "0096_山之砾.png"
- },
- {
-  "id": 98,
+  "id": 198,
   "name": "坚盾之佑",
-  "star": null,
-  "src": "table",
-  "file": "0098_坚盾之佑.png"
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 198,
+  "itemId": 5598,
+  "file": "0198_坚盾之佑.png",
+  "iconName": "gui_img_legendarygem_98",
+  "hasEffect": true
  },
  {
-  "id": 99,
-  "name": "掠盾者",
-  "star": 1,
-  "src": "live",
-  "file": "0099_掠盾者.png"
- },
- {
-  "id": 5800,
+  "id": 200,
   "name": "战意石",
-  "star": null,
-  "src": "table",
-  "file": "5800_战意石.png"
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 200,
+  "itemId": 5800,
+  "file": "0200_战意石.png",
+  "iconName": "gui_img_legendarygem_5800",
+  "hasEffect": true
  },
  {
-  "id": 5801,
-  "name": "地狱魔晶",
-  "star": null,
-  "src": "table",
-  "file": "5801_地狱魔晶.png"
+  "id": 201,
+  "name": "裁决剑",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 201,
+  "itemId": 5801,
+  "file": "0201_裁决剑.png",
+  "iconName": "gui_img_legendarygem_5801",
+  "hasEffect": true
  },
  {
-  "id": 5802,
-  "name": "潮汐余响",
-  "star": 3,
-  "src": "live",
-  "file": "5802_潮汐余响.png"
- },
- {
-  "id": 5803,
+  "id": 203,
   "name": "白霜石",
   "star": 2,
-  "src": "live",
-  "file": "5803_白霜石.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 203,
+  "itemId": 5803,
+  "file": "0203_白霜石.png",
+  "iconName": "gui_img_legendarygem_5803",
+  "hasEffect": true
  },
  {
-  "id": 5804,
-  "name": "重伤石",
-  "star": 1,
-  "src": "live",
-  "file": "5804_重伤石.png"
- },
- {
-  "id": 5806,
-  "name": "地狱魔晶",
+  "id": 205,
+  "name": "爆虫之巢",
   "star": 2,
-  "src": "live",
-  "file": "5806_地狱魔晶.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 205,
+  "itemId": 5805,
+  "file": "0205_爆虫之巢.png",
+  "iconName": "gui_img_legendarygem_5805",
+  "hasEffect": true
  },
  {
-  "id": 5807,
+  "id": 207,
   "name": "惊颤之眼",
   "star": 2,
-  "src": "live",
-  "file": "5807_惊颤之眼.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 207,
+  "itemId": 5807,
+  "file": "0207_惊颤之眼.png",
+  "iconName": "gui_img_legendarygem_5807",
+  "hasEffect": true
  },
  {
-  "id": 5808,
-  "name": "无尽之石",
-  "star": 1,
-  "src": "live",
-  "file": "5808_无尽之石.png"
+  "id": 209,
+  "name": "极星之怒",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 209,
+  "itemId": 5809,
+  "file": "0209_极星之怒.png",
+  "iconName": "gui_img_legendarygem_5809",
+  "hasEffect": true
  },
  {
-  "id": 5810,
+  "id": 210,
   "name": "灵质图腾",
   "star": 2,
-  "src": "live",
-  "file": "5810_灵质图腾.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 210,
+  "itemId": 5810,
+  "file": "0210_灵质图腾.png",
+  "iconName": "gui_img_legendarygem_5810",
+  "hasEffect": true
  },
  {
-  "id": 5811,
-  "name": "迷星之蚀",
-  "star": 2,
-  "src": "live",
-  "file": "5811_迷星之蚀.png"
- },
- {
-  "id": 5812,
+  "id": 212,
   "name": "磐角岩",
   "star": 2,
-  "src": "live",
-  "file": "5812_磐角岩.png"
+  "tiers": [
+   2
+  ],
+  "gemId": 212,
+  "itemId": 5812,
+  "file": "0212_磐角岩.png",
+  "iconName": "gui_img_legendarygem_5812",
+  "hasEffect": true
+ },
+ {
+  "id": 213,
+  "name": "甘美之疾",
+  "star": 2,
+  "tiers": [
+   2
+  ],
+  "gemId": 213,
+  "itemId": 5813,
+  "file": "0213_甘美之疾.png",
+  "iconName": "gui_img_buff_legendarygem_5813",
+  "hasEffect": true
+ },
+ {
+  "id": 106,
+  "name": "黑蔷薇",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 106,
+  "itemId": 5505,
+  "file": "0106_黑蔷薇.png",
+  "iconName": "gui_img_legendarygem_4",
+  "hasEffect": true
+ },
+ {
+  "id": 108,
+  "name": "噩梦萦绕",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 108,
+  "itemId": 5507,
+  "file": "0108_噩梦萦绕.png",
+  "iconName": "gui_img_legendarygem_6",
+  "hasEffect": true
+ },
+ {
+  "id": 113,
+  "name": "连锁宝石",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 113,
+  "itemId": 5512,
+  "file": "0113_连锁宝石.png",
+  "iconName": "gui_img_legendarygem_26",
+  "hasEffect": true
+ },
+ {
+  "id": 116,
+  "name": "永恒折磨",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 116,
+  "itemId": 5515,
+  "file": "0116_永恒折磨.png",
+  "iconName": "gui_img_legendarygem_13",
+  "hasEffect": true
+ },
+ {
+  "id": 118,
+  "name": "嘲讽之石",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 118,
+  "itemId": 5517,
+  "file": "0118_嘲讽之石.png",
+  "iconName": "gui_img_legendarygem_15",
+  "hasEffect": true
+ },
+ {
+  "id": 119,
+  "name": "瑟莱德的胜机",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 119,
+  "itemId": 5518,
+  "file": "0119_瑟莱德的胜机.png",
+  "iconName": "gui_img_legendarygem_16",
+  "hasEffect": true
+ },
+ {
+  "id": 128,
+  "name": "狂战士之眼",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 128,
+  "itemId": 5527,
+  "file": "0128_狂战士之眼.png",
+  "iconName": "gui_img_legendarygem_25",
+  "hasEffect": true
+ },
+ {
+  "id": 133,
+  "name": "专注宝石",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 133,
+  "itemId": 5532,
+  "file": "0133_专注宝石.png",
+  "iconName": "gui_img_legendarygem_29",
+  "hasEffect": true
+ },
+ {
+  "id": 134,
+  "name": "能量核心",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 134,
+  "itemId": 5533,
+  "file": "0134_能量核心.png",
+  "iconName": "gui_img_legendarygem_30",
+  "hasEffect": true
+ },
+ {
+  "id": 135,
+  "name": "降服之痛",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 135,
+  "itemId": 5534,
+  "file": "0135_降服之痛.png",
+  "iconName": "gui_img_legendarygem_28",
+  "hasEffect": true
+ },
+ {
+  "id": 138,
+  "name": "坚韧宝石",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 138,
+  "itemId": 5537,
+  "file": "0138_坚韧宝石.png",
+  "iconName": "gui_img_legendarygem_37",
+  "hasEffect": true
+ },
+ {
+  "id": 140,
+  "name": "卡阿森的旺盛斗志",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 140,
+  "itemId": 5538,
+  "file": "0140_卡阿森的旺盛斗志.png",
+  "iconName": "gui_img_legendarygem_39",
+  "hasEffect": true
+ },
+ {
+  "id": 141,
+  "name": "挑战之魂",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 141,
+  "itemId": 5539,
+  "file": "0141_挑战之魂.png",
+  "iconName": "gui_img_legendarygem_38",
+  "hasEffect": true
+ },
+ {
+  "id": 143,
+  "name": "佐德之石",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 143,
+  "itemId": 5541,
+  "file": "0143_佐德之石.png",
+  "iconName": "gui_img_legendarygem_41",
+  "hasEffect": true
+ },
+ {
+  "id": 147,
+  "name": "守护石",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 147,
+  "itemId": 5547,
+  "file": "0147_守护石.png",
+  "iconName": "gui_img_legendarygem_47",
+  "hasEffect": true
+ },
+ {
+  "id": 148,
+  "name": "祝福石",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 148,
+  "itemId": 5548,
+  "file": "0148_祝福石.png",
+  "iconName": "gui_img_legendarygem_48",
+  "hasEffect": true
+ },
+ {
+  "id": 153,
+  "name": "自由与虔诚",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 153,
+  "itemId": 5553,
+  "file": "0153_自由与虔诚.png",
+  "iconName": "gui_img_legendarygem_53",
+  "hasEffect": true
+ },
+ {
+  "id": 160,
+  "name": "危难回响",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 160,
+  "itemId": 5560,
+  "file": "0160_危难回响.png",
+  "iconName": "gui_img_legendarygem_60",
+  "hasEffect": true
+ },
+ {
+  "id": 165,
+  "name": "不屈之眼",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 165,
+  "itemId": 5565,
+  "file": "0165_不屈之眼.png",
+  "iconName": "gui_img_legendarygem_49",
+  "hasEffect": true
+ },
+ {
+  "id": 168,
+  "name": "朴质之道",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 168,
+  "itemId": 5568,
+  "file": "0168_朴质之道.png",
+  "iconName": "gui_img_legendarygem_68",
+  "hasEffect": true
+ },
+ {
+  "id": 172,
+  "name": "苦痛精华 ",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 172,
+  "itemId": 5572,
+  "file": "0172_苦痛精华 .png",
+  "iconName": "gui_img_legendarygem_75",
+  "hasEffect": true
+ },
+ {
+  "id": 178,
+  "name": "光明守望",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 178,
+  "itemId": 5578,
+  "file": "0178_光明守望.png",
+  "iconName": "gui_img_legendarygem_78",
+  "hasEffect": true
+ },
+ {
+  "id": 181,
+  "name": "熵之井",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 181,
+  "itemId": 5581,
+  "file": "0181_熵之井.png",
+  "iconName": "gui_img_legendarygem_81",
+  "hasEffect": true
+ },
+ {
+  "id": 185,
+  "name": "破坏者",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 185,
+  "itemId": 5585,
+  "file": "0185_破坏者.png",
+  "iconName": "gui_img_legendarygem_85",
+  "hasEffect": true
+ },
+ {
+  "id": 189,
+  "name": "缚足紫晶",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 189,
+  "itemId": 5589,
+  "file": "0189_缚足紫晶.png",
+  "iconName": "gui_img_legendarygem_88",
+  "hasEffect": true
+ },
+ {
+  "id": 192,
+  "name": "怒涛石",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 192,
+  "itemId": 5592,
+  "file": "0192_怒涛石.png",
+  "iconName": "gui_img_legendarygem_92",
+  "hasEffect": true
+ },
+ {
+  "id": 196,
+  "name": "山之砾",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 196,
+  "itemId": 5596,
+  "file": "0196_山之砾.png",
+  "iconName": "gui_img_legendarygem_96",
+  "hasEffect": true
+ },
+ {
+  "id": 199,
+  "name": "掠盾者",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 199,
+  "itemId": 5599,
+  "file": "0199_掠盾者.png",
+  "iconName": "gui_img_legendarygem_99",
+  "hasEffect": true
+ },
+ {
+  "id": 204,
+  "name": "重伤石",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 204,
+  "itemId": 5804,
+  "file": "0204_重伤石.png",
+  "iconName": "gui_img_legendarygem_5804",
+  "hasEffect": true
+ },
+ {
+  "id": 208,
+  "name": "无尽之石",
+  "star": 1,
+  "tiers": [
+   1
+  ],
+  "gemId": 208,
+  "itemId": 5808,
+  "file": "0208_无尽之石.png",
+  "iconName": "gui_img_legendarygem_5808",
+  "hasEffect": true
  }
 ]

@@ -7,7 +7,7 @@ mod widgets;
 
 use crate::data::{self, Category, Codex, Entry};
 use eframe::egui::{
-    self, Align, Color32, Rounding, FontId, Layout, RichText, ScrollArea, Stroke, Vec2,
+    self, Align, Color32, Rounding, FontId, Layout, RichText, ScrollArea, Sense, Stroke, Vec2,
 };
 use std::collections::HashMap;
 
@@ -22,6 +22,14 @@ pub struct CodexApp {
     set_filter: Option<String>,
     /// 绿装页：按部位筛选（None=全部部位）。
     slot_filter: Option<String>,
+    /// 传奇页：按职业筛选（None=全部职业）。传奇装备数量上千，默认不铺全量。
+    legend_class: Option<String>,
+    /// 传奇页：按部位筛选（None=全部部位）。
+    legend_slot: Option<String>,
+    /// 传奇页下拉的职业代码（barbarian…warlock）。
+    legend_classes: Vec<String>,
+    /// 传奇页下拉的部位代码（head…offhand）。
+    legend_slots: Vec<String>,
     /// 全部套装名（下拉框数据源）。
     set_names: Vec<String>,
     /// 当前选中套装的八件（用于中栏顶部的一行预览）。
@@ -34,6 +42,27 @@ pub struct CodexApp {
     selected: usize,
     status: String,
     icons: icons::IconCache,
+    /// 当前是否处于独立的「宝石升级」说明页（而不是条目图鉴）。
+    show_gem_upgrade: bool,
+    /// 「宝石升级」页的三档数据（启动时从 meta 读一次）。
+    gem_upgrade: data::GemUpgrade,
+    /// 升级页当前选中的档位下标。
+    upgrade_tier: usize,
+    /// 顶栏页签：0=图鉴（默认）1=套装搭配 2=收藏 3=属性对比。
+    page: Page,
+    /// 「套装搭配」页：选中的套装名。
+    loadout_set: Option<String>,
+    /// 「套装搭配」页：模拟已凑齐的件数（用于高亮哪几档生效）。
+    loadout_worn: i32,
+}
+
+/// 顶栏页签。图鉴是主功能，其余是并列的独立页面。
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Page {
+    /// 条目图鉴（原主界面）
+    Codex,
+    /// 套装搭配：按套装看 8 部位件与 2/4/6 档效果
+    Loadout,
 }
 
 impl CodexApp {
@@ -59,6 +88,9 @@ impl CodexApp {
             .set_groups()
             .map(|g| g.into_iter().map(|s| s.name).collect())
             .unwrap_or_default();
+        let legend_classes = codex.legend_classes().unwrap_or_default();
+        let legend_slots = codex.legend_slots().unwrap_or_default();
+        let gem_upgrade = codex.gem_upgrade().unwrap_or_default();
         let mut entries = codex.entries(&active_category, "", "").unwrap_or_default();
         let mut icons = icons::IconCache::new();
         bind_icons(&mut entries, &mut icons, &cc.egui_ctx);
@@ -76,6 +108,10 @@ impl CodexApp {
             set_filter: None,
             slot_filter: None,
             set_names,
+            legend_classes,
+            legend_slots,
+            legend_class: None,
+            legend_slot: None,
             set_pieces: Vec::new(),
             piece_tex: HashMap::new(),
             pending_reload: false,
@@ -83,13 +119,21 @@ impl CodexApp {
             selected: 0,
             status,
             icons,
+            show_gem_upgrade: false,
+            gem_upgrade,
+            upgrade_tier: 0,
+            page: Page::Codex,
+            loadout_set: None,
+            loadout_worn: 6,
         }
     }
 
     fn reload(&mut self, ctx: &egui::Context) {
-        // 绿装页走「套装 + 部位」组合查询，其它分类仍用通用查询。
+        // 绿装页走「套装 + 部位」、传奇页走「职业 + 部位」，其它分类用通用查询。
         let res = if self.active_category == "set" {
             self.query_sets()
+        } else if self.active_category == "legend" {
+            self.query_legend()
         } else {
             self.codex.entries(&self.active_category, &self.search, "")
         };
@@ -123,6 +167,49 @@ impl CodexApp {
         self.pending_reload = true;
     }
 
+    /// 启动参数注入：直接进「宝石升级」说明页（`--gem=upgrade`，自检/截图用）。
+    pub fn apply_boot_gem_upgrade(&mut self) {
+        self.show_gem_upgrade = true;
+    }
+
+    /// 启动参数注入：直接进某分类 / 进传奇页并预选「职业 + 部位」。
+    /// 参数用中文名传（`--class=野蛮人 --lslot=头盔`），这里翻译回客户端代码。
+    pub fn apply_boot_legend(
+        &mut self,
+        cat: Option<String>,
+        class_zh: Option<String>,
+        slot_zh: Option<String>,
+    ) {
+        if cat.is_none() && class_zh.is_none() && slot_zh.is_none() {
+            return;
+        }
+        if let Some(c) = cat {
+            self.active_category = c;
+        }
+        if class_zh.is_some() || slot_zh.is_some() {
+            self.active_category = "legend".to_string();
+        }
+        if let Some(zh) = class_zh {
+            let code = data::LEGEND_CLASS_ORDER
+                .iter()
+                .find(|c| data::legend_class_zh(c) == zh)
+                .map(|c| c.to_string());
+            if code.is_some() {
+                self.legend_class = code;
+            }
+        }
+        if let Some(zh) = slot_zh {
+            let code = data::LEGEND_SLOT_ORDER
+                .iter()
+                .find(|s| data::legend_slot_zh(s) == zh)
+                .map(|s| s.to_string());
+            if code.is_some() {
+                self.legend_slot = code;
+            }
+        }
+        self.pending_reload = true;
+    }
+
     /// 绿装页查询：套装名 / 部位任一为空则不过滤。
     fn query_sets(&self) -> rusqlite::Result<Vec<Entry>> {
         let set = self.set_filter.clone().unwrap_or_default();
@@ -144,7 +231,21 @@ impl CodexApp {
         Ok(v)
     }
 
-    /// 只在选中了具体套装时，准备中栏顶部那行八件预览。
+    /// 传奇页查询：**必须**先选职业或部位，否则不铺全量。
+    ///
+    /// 客户端这一版有 1928 件传奇装备，一次全渲染既卡又没用；
+    /// 未选任何条件时返回空列表，由页面提示「先选职业 + 部位」。
+    fn query_legend(&self) -> rusqlite::Result<Vec<Entry>> {
+        let class = self.legend_class.clone().unwrap_or_default();
+        let slot = self.legend_slot.clone().unwrap_or_default();
+        if class.is_empty() && slot.is_empty() {
+            // 无筛选时不留任何条目：中栏显示引导文案，右侧详情也跟着清空
+            // （否则会残留上一格选中的装备详情，看起来像"筛选没生效"）。
+            return Ok(Vec::new());
+        }
+        self.codex.legend_by_class_slot(&class, &slot)
+    }
+
     fn refresh_pieces(&mut self, ctx: &egui::Context) {
         let set = self.set_filter.clone().unwrap_or_default();
         if set.is_empty() {
@@ -205,14 +306,41 @@ impl CodexApp {
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         ui.add_space(2.0);
                         ui.label(
-                            RichText::new("v0.1")
+                            RichText::new(concat!("v", env!("CARGO_PKG_VERSION")))
                                 .size(10.0)
                                 .color(theme::DIM2),
                         );
                         ui.add_space(8.0);
-                        for (i, t) in ["收藏", "属性对比", "套装搭配", "图鉴"].iter().enumerate() {
-                            let on = i == 3;
-                            widgets::tab_button(ui, t, on);
+                        // 右到左布局，所以这里按**倒序**排列显示顺序：
+                        //   图鉴 · 套装搭配 · 属性对比 · 收藏
+                        // 只有「图鉴」和「套装搭配」是真页面，另外两个是后续规划，
+                        // 置灰并给出提示，不做成能点却没反应的假按钮。
+                        let tabs: [(&str, Option<Page>); 4] = [
+                            ("图鉴", Some(Page::Codex)),
+                            ("套装搭配", Some(Page::Loadout)),
+                            ("属性对比", None),
+                            ("收藏", None),
+                        ];
+                        for (label, target) in tabs {
+                            let on = matches!(
+                                (target, self.page),
+                                (Some(Page::Codex), Page::Codex)
+                                    | (Some(Page::Loadout), Page::Loadout)
+                            );
+                            let clicked = widgets::tab_button(ui, label, on);
+                            match target {
+                                Some(p) if clicked && self.page != p => {
+                                    self.page = p;
+                                    self.show_gem_upgrade = false;
+                                }
+                                Some(_) => {}
+                                None => {
+                                    // 规划中的页签：点了只更新状态栏提示
+                                    if clicked {
+                                        self.status = format!("「{}」尚未实现", label);
+                                    }
+                                }
+                            }
                         }
                     });
                 });
@@ -309,6 +437,58 @@ impl CodexApp {
                         });
                 }
 
+                // 传奇分类下展开「职业 / 部位」两个下拉：默认不铺全量，
+                // 先选职业再选部位，条目从 1928 收窄到几十件。
+                if self.active_category == "legend" && !self.legend_classes.is_empty() {
+                    ui.add_space(6.0);
+                    widgets::section_label(ui, "职业 / 部位", 15.0);
+                    egui::Frame::none()
+                        .inner_margin(egui::Margin::symmetric(15.0, 0.0))
+                        .show(ui, |ui| {
+                            let w = ui.available_width().max(96.0);
+                            ui.set_width(w);
+                            let names: Vec<String> = self
+                                .legend_classes
+                                .iter()
+                                .map(|c| data::legend_class_zh(c).to_string())
+                                .collect();
+                            let cur = self
+                                .legend_class
+                                .as_deref()
+                                .map(|c| data::legend_class_zh(c).to_string());
+                            if let Some(p) = widgets::set_dropdown_w(
+                                ui, "nav_lc", "", cur.as_deref(), &names, "选择职业", Some(w),
+                            ) {
+                                self.legend_class = self
+                                    .legend_classes
+                                    .iter()
+                                    .find(|c| data::legend_class_zh(c) == p.as_deref().unwrap_or(""))
+                                    .cloned();
+                                self.pending_reload = true;
+                            }
+                            ui.add_space(4.0);
+                            let slots: Vec<String> = self
+                                .legend_slots
+                                .iter()
+                                .map(|s| data::legend_slot_zh(s).to_string())
+                                .collect();
+                            let scur = self
+                                .legend_slot
+                                .as_deref()
+                                .map(|s| data::legend_slot_zh(s).to_string());
+                            if let Some(p) = widgets::set_dropdown_w(
+                                ui, "nav_ls", "", scur.as_deref(), &slots, "选择部位", Some(w),
+                            ) {
+                                self.legend_slot = self
+                                    .legend_slots
+                                    .iter()
+                                    .find(|s| data::legend_slot_zh(s) == p.as_deref().unwrap_or(""))
+                                    .cloned();
+                                self.pending_reload = true;
+                            }
+                        });
+                }
+
                 ui.add_space(8.0);
                 ui.painter().hline(
                     ui.max_rect().x_range().shrink(15.0),
@@ -317,15 +497,28 @@ impl CodexApp {
                 );
                 ui.add_space(8.0);
                 widgets::section_label(ui, "工具", 15.0);
+                if widgets::tool_item_ex(
+                    ui,
+                    "◆",
+                    "宝石升级",
+                    "10 级",
+                    self.show_gem_upgrade,
+                    true,
+                ) {
+                    self.show_gem_upgrade = true;
+                }
                 widgets::tool_item(ui, "⚙", "数据来源", 5);
                 widgets::tool_item(ui, "↻", "更新日志", 3);
 
                 if let Some(code) = clicked {
                     self.active_category = code;
+                    self.show_gem_upgrade = false;
                     self.search.clear();
                     self.star_filter = None;
                     self.set_filter = None;
                     self.slot_filter = None;
+                    // 传奇页保留上一次的职业/部位选择（切回时继续看同一格），
+                    // 但第一次进入时两者都为空 —— 由空状态提示先选。
                     self.reload(ui.ctx());
                 }
             });
@@ -344,6 +537,41 @@ impl CodexApp {
                 let entries = self.entries.clone();
                 let sel = self.selected;
                 let mut clicked: Option<usize> = None;
+
+                // 传奇页未选条件时给一句明确的引导，而不是把 1900+ 件铺出来。
+                let legend_empty = self.active_category == "legend"
+                    && self.legend_class.is_none()
+                    && self.legend_slot.is_none();
+                if legend_empty {
+                    ui.add_space(40.0);
+                    ui.horizontal(|ui| {
+                        ui.add_space(28.0);
+                        ui.vertical(|ui| {
+                            ui.label(
+                                RichText::new("传奇装备按「职业 × 部位」查看")
+                                    .size(17.0)
+                                    .strong()
+                                    .color(theme::GOLD2),
+                            );
+                            ui.add_space(8.0);
+                            ui.label(
+                                RichText::new(
+                                    "本版共收录 1928 件传奇装备（10 职业 × 6 部位）。\
+                                     为避免一次刷出上千张卡片，请先在左侧或上方选择职业 / 部位。",
+                                )
+                                .size(12.0)
+                                .color(theme::DIM),
+                            );
+                            ui.add_space(14.0);
+                            ui.label(
+                                RichText::new("部位：头盔 · 肩膀 · 胸甲 · 裤子 · 主手 · 副手")
+                                    .size(11.5)
+                                    .color(theme::DIM2),
+                            );
+                        });
+                    });
+                    return;
+                }
 
                 ScrollArea::vertical()
                     .auto_shrink([false, false])
@@ -428,6 +656,145 @@ impl CodexApp {
         }
     }
 
+    // ---------------- 「套装搭配」页 ----------------
+    //
+    // 目的：不做成"配装器"（那是另一件事，需要背包/已装备数据），而是把
+    // **套装 × 部位 × 档位** 摊开：左边选一套，右边看 8 个部位各自是哪件，
+    // 以及 2/4/6 三档效果在"已凑 N 件"时的生效情况。
+    // 所有效果文案都是客户端渲染后的真值（占位符已结算）。
+    fn loadout_page(&mut self, ctx: &egui::Context) {
+        egui::CentralPanel::default()
+            .frame(egui::Frame::none().fill(theme::BG))
+            .show(ctx, |ui| {
+                let groups = self.codex.set_groups().unwrap_or_default();
+                if groups.is_empty() {
+                    ui.label(RichText::new("尚无套装数据").color(theme::DIM));
+                    return;
+                }
+                // 默认选第一个，保证页面一打开就有内容，而不是空白等用户点
+                let cur = self
+                    .loadout_set
+                    .clone()
+                    .filter(|n| groups.iter().any(|g| &g.name == n))
+                    .unwrap_or_else(|| groups[0].name.clone());
+                if self.loadout_set.as_deref() != Some(cur.as_str()) {
+                    self.loadout_set = Some(cur.clone());
+                }
+
+                // ---- 顶部：套装选择 + 件数滑杆 ----
+                egui::Frame::none()
+                    .fill(Color32::from_rgb(0x0d, 0x11, 0x0b))
+                    .inner_margin(egui::Margin::symmetric(14.0, 9.0))
+                    .stroke(Stroke::new(1.0, Color32::from_rgb(0x1e, 0x2a, 0x1c)))
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                RichText::new("套装搭配")
+                                    .size(13.0)
+                                    .strong()
+                                    .color(theme::GOLD2),
+                            );
+                            ui.add_space(10.0);
+                            // 复用现有的下拉组件：传 id + 全部套装名
+                            let names: Vec<String> =
+                                groups.iter().map(|g| g.name.clone()).collect();
+                            if let Some(picked) = widgets::set_dropdown_w(
+                                ui,
+                                "loadout_set",
+                                "",
+                                Some(cur.as_str()),
+                                &names,
+                                "全部套装",
+                                Some(220.0),
+                            ) {
+                                if let Some(n) = picked {
+                                    self.loadout_set = Some(n);
+                                }
+                            }
+                            ui.add_space(14.0);
+                            ui.label(
+                                RichText::new("已凑件数")
+                                    .size(10.5)
+                                    .color(theme::DIM),
+                            );
+                            ui.add_space(4.0);
+                            ui.add(
+                                egui::Slider::new(&mut self.loadout_worn, 0..=8)
+                                    .show_value(true)
+                                    .text("件"),
+                            );
+                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                ui.label(
+                                    RichText::new("拖动件数可预览哪几档生效")
+                                        .size(9.5)
+                                        .color(theme::DIM2),
+                                );
+                            });
+                        });
+                    });
+
+                let pieces = self.codex.set_pieces(&cur).unwrap_or_default();
+                let bonuses = self.codex.bonuses_of_set(&cur).unwrap_or_default();
+                // 图标按需加载到缓存（复用八件预览那套缓存）
+                for e in &pieces {
+                    if !self.piece_tex.contains_key(&e.id) {
+                        let tex = if e.icon_file.is_empty() {
+                            None
+                        } else {
+                            self.icons.get(ctx, &e.icon_file).cloned()
+                        };
+                        self.piece_tex.insert(e.id, tex);
+                    }
+                }
+
+                ScrollArea::vertical()
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        ui.add_space(12.0);
+                        ui.horizontal(|ui| {
+                            ui.add_space(14.0);
+                            ui.vertical(|ui| {
+                                ui.set_max_width(ui.available_width() - 28.0);
+
+                                // ---- 8 个部位 ----
+                                widgets::sect_title(
+                                    ui,
+                                    "八件部位",
+                                    Some(&format!("{} / 8", pieces.len())),
+                                );
+                                ui.add_space(6.0);
+                                let avail = ui.available_width();
+                                let cell_w = ((avail - 7.0 * 8.0) / 8.0).clamp(74.0, 128.0);
+                                ui.horizontal(|ui| {
+                                    for e in &pieces {
+                                        let tex = self.piece_tex.get(&e.id).cloned().flatten();
+                                        widgets::loadout_piece(ui, e, tex.as_ref(), cell_w);
+                                    }
+                                });
+                                ui.add_space(14.0);
+
+                                // ---- 2/4/6 档效果 + 生效预览 ----
+                                widgets::sect_title(
+                                    ui,
+                                    "套装效果",
+                                    Some(&format!(
+                                        "已凑 {} 件 · {} 档",
+                                        self.loadout_worn,
+                                        bonuses.len()
+                                    )),
+                                );
+                                ui.add_space(6.0);
+                                for b in &bonuses {
+                                    widgets::loadout_bonus(ui, b, self.loadout_worn);
+                                    ui.add_space(6.0);
+                                }
+                                ui.add_space(16.0);
+                            });
+                        });
+                    });
+            });
+    }
+
     fn filter_bar(&mut self, ui: &mut egui::Ui) {
         // 先算好要显示的筛选标签（避免闭包里再借用 self）。
         let cat_name = self
@@ -437,6 +804,7 @@ impl CodexApp {
             .map(|c| c.name.clone())
             .unwrap_or_default();
         let is_set = self.active_category == "set";
+        let is_legend = self.active_category == "legend";
         // 宝石页按「最高星级」分档过滤；其它分类暂时只有「全部」。
         let tiers: Vec<(i32, String)> = if self.active_category == "gem" {
             vec![
@@ -450,7 +818,8 @@ impl CodexApp {
         let active_tier = self.star_filter;
 
         let mut new_filter: Option<Option<i32>> = None;
-        let mut new_slot: Option<Option<String>> = None;
+        let mut new_legend_class: Option<Option<String>> = None;
+        let mut new_legend_slot: Option<Option<String>> = None;
         let mut clear_all = false;
         egui::Frame::none()
             .fill(Color32::from_rgb(0x10, 0x0d, 0x09))
@@ -458,7 +827,67 @@ impl CodexApp {
             .stroke(Stroke::new(0.0, Color32::TRANSPARENT))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    if is_set {
+                    if is_legend {
+                        // 传奇装备：先选职业，再选部位 —— 不铺全量。
+                        let names: Vec<String> = self
+                            .legend_classes
+                            .iter()
+                            .map(|c| data::legend_class_zh(c).to_string())
+                            .collect();
+                        let cur = self
+                            .legend_class
+                            .as_deref()
+                            .map(|c| data::legend_class_zh(c).to_string());
+                        let picked = widgets::set_dropdown(
+                            ui,
+                            "bar_lc",
+                            "职业",
+                            cur.as_deref(),
+                            &names,
+                            "选择职业",
+                        );
+                        if let Some(p) = picked {
+                            new_legend_class = Some(
+                                self.legend_classes
+                                    .iter()
+                                    .find(|c| data::legend_class_zh(c) == p.as_deref().unwrap_or(""))
+                                    .cloned(),
+                            );
+                        }
+                        ui.add_space(6.0);
+
+                        let slots: Vec<String> = self
+                            .legend_slots
+                            .iter()
+                            .map(|s| data::legend_slot_zh(s).to_string())
+                            .collect();
+                        let scur = self
+                            .legend_slot
+                            .as_deref()
+                            .map(|s| data::legend_slot_zh(s).to_string());
+                        let sp = widgets::set_dropdown(
+                            ui,
+                            "bar_ls",
+                            "部位",
+                            scur.as_deref(),
+                            &slots,
+                            "选择部位",
+                        );
+                        if let Some(p) = sp {
+                            new_legend_slot = Some(
+                                self.legend_slots
+                                    .iter()
+                                    .find(|s| data::legend_slot_zh(s) == p.as_deref().unwrap_or(""))
+                                    .cloned(),
+                            );
+                        }
+
+                        if (self.legend_class.is_some() || self.legend_slot.is_some())
+                            && widgets::chip(ui, "清除筛选", false, true)
+                        {
+                            clear_all = true;
+                        }
+                    } else if is_set {
                         // 绿装：套装名下拉 + 部位下拉（组合筛选）
                         let sel = self.set_filter.clone();
                         let picked = widgets::set_dropdown(
@@ -516,10 +945,16 @@ impl CodexApp {
                         widgets::plain_tag(ui, "每页 24 ▾");
                         widgets::plain_tag(ui, "排序：稀有度 ▾");
                         ui.add_space(4.0);
+                        let count_txt = if is_legend
+                            && self.legend_class.is_none()
+                            && self.legend_slot.is_none()
+                        {
+                            "先选职业 / 部位".to_string()
+                        } else {
+                            format!("共 {} 条", self.entries.len())
+                        };
                         ui.label(
-                            RichText::new(format!("共 {} 条", self.entries.len()))
-                                .size(10.5)
-                                .color(theme::DIM2),
+                            RichText::new(count_txt).size(10.5).color(theme::DIM2),
                         );
                     });
                 });
@@ -539,9 +974,16 @@ impl CodexApp {
                 self.pending_reload = true;
             }
         }
-        if let Some(f) = new_slot {
-            if f != self.slot_filter {
-                self.slot_filter = f;
+        if let Some(f) = new_legend_class {
+            if f.as_deref() != self.legend_class.as_deref() {
+                self.legend_class = f;
+                self.selected = 0;
+                self.pending_reload = true;
+            }
+        }
+        if let Some(f) = new_legend_slot {
+            if f.as_deref() != self.legend_slot.as_deref() {
+                self.legend_slot = f;
                 self.selected = 0;
                 self.pending_reload = true;
             }
@@ -549,6 +991,8 @@ impl CodexApp {
         if clear_all {
             self.set_filter = None;
             self.slot_filter = None;
+            self.legend_class = None;
+            self.legend_slot = None;
             self.selected = 0;
             self.pending_reload = true;
         }
@@ -603,18 +1047,22 @@ impl CodexApp {
                             .inner_margin(egui::Margin::symmetric(13.0, 11.0))
                             .show(ui, |ui| {
                                 // 属性
-                                widgets::sect_title(ui, "属性数值", Some("基础值 · 60 级"));
-                                egui::Frame::none()
-                                    .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
-                                    .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
-                                    .rounding(Rounding::same(5.0))
-                                    .show(ui, |ui| {
-                                        ui.set_width(ui.available_width());
-                                        for s in &e.stats {
-                                            widgets::stat_row(ui, s);
-                                        }
-                                    });
-                                ui.add_space(11.0);
+                                if e.category == "gem" {
+                                    gem_detail(ui, &e);
+                                } else {
+                                    widgets::sect_title(ui, "属性数值", Some("基础值 · 60 级"));
+                                    egui::Frame::none()
+                                        .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
+                                        .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
+                                        .rounding(Rounding::same(5.0))
+                                        .show(ui, |ui| {
+                                            ui.set_width(ui.available_width());
+                                            for s in &e.stats {
+                                                widgets::stat_row(ui, s);
+                                            }
+                                        });
+                                    ui.add_space(11.0);
+                                }
 
                                 // 套装效果
                                 if !e.bonuses.is_empty() {
@@ -636,7 +1084,19 @@ impl CodexApp {
                                 // 说明
                                 // 绿装条目的 desc 就是 2/4/6 档效果的拼接，与上面重复，
                                 // 只在没有套装效果时（其它分类）才显示。
-                                if e.bonuses.is_empty() && !e.desc.is_empty() {
+                                // 宝石的 desc 已在上面「词条」区展示，这里显示轶事文本。
+                                if e.category == "gem" {
+                                    if !e.legend.is_empty() {
+                                        widgets::sect_title(ui, "说明", None);
+                                        ui.label(
+                                            RichText::new(&e.legend)
+                                                .size(10.5)
+                                                .italics()
+                                                .color(theme::DIM2),
+                                        );
+                                        ui.add_space(11.0);
+                                    }
+                                } else if e.bonuses.is_empty() && !e.desc.is_empty() {
                                     widgets::sect_title(ui, "说明", None);
                                     ui.label(
                                         RichText::new(&e.desc).size(11.0).color(theme::DIM),
@@ -675,9 +1135,356 @@ impl eframe::App for CodexApp {
         }
         self.top_bar(ctx);
         self.status_bar(ctx);
-        self.nav(ctx);
-        self.detail(ctx);
-        self.main_area(ctx);
+        match self.page {
+            Page::Loadout => {
+                // 搭配页不需要左侧分类导航和右侧详情，全宽铺开更好读
+                self.loadout_page(ctx);
+            }
+            Page::Codex => {
+                self.nav(ctx);
+                if self.show_gem_upgrade {
+                    self.gem_upgrade_page(ctx);
+                } else {
+                    self.detail(ctx);
+                    self.main_area(ctx);
+                }
+            }
+        }
+    }
+}
+
+/// 传奇宝石右侧详情：词条文本 + 魔法属性等级表 + 档位信息。
+///
+/// 升级材料不在这里 —— 它每颗宝石都一样，统一在「宝石升级」页。
+fn gem_detail(ui: &mut egui::Ui, e: &Entry) {
+    // 词条（当前等级 = 1 级）
+    widgets::sect_title(ui, "传奇词条", Some("1 级"));
+    egui::Frame::none()
+        .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
+        .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
+        .rounding(Rounding::same(5.0))
+        .inner_margin(egui::Margin::symmetric(9.0, 7.0))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.label(
+                RichText::new(&e.desc)
+                    .size(11.0)
+                    .color(Color32::from_rgb(0xa4, 0xd3, 0xb2)),
+            );
+        });
+    ui.add_space(11.0);
+
+    // 档位 / 等级上限 / 镶嵌限制
+    widgets::sect_title(ui, "宝石属性", None);
+    egui::Frame::none()
+        .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
+        .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
+        .rounding(Rounding::same(5.0))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            widgets::kv_row(ui, "宝石档位", &e.subtitle.replace("传奇宝石 · ", ""), theme::GOLD2, true);
+            widgets::kv_row(ui, "初始星级", &format!("{} 星", e.stars), theme::VALUE, false);
+            widgets::kv_row(ui, "等级上限", "10 级", theme::VALUE, false);
+            widgets::kv_row(ui, "宝石类型", "传奇宝石", theme::VALUE, false);
+        });
+    ui.add_space(11.0);
+
+    // 魔法属性等级：1~10 级逐级数值，10 级高亮
+    if !e.level_values.is_empty() {
+        widgets::sect_title(
+            ui,
+            "魔法属性等级",
+            Some(&format!("最高 {} 级", e.level_values.len())),
+        );
+        widgets::gem_level_table(
+            ui,
+            &e.level_label,
+            &e.level_values,
+            &e.level_values2,
+            Some(10),
+        );
+        ui.add_space(11.0);
+    }
+
+    // 10 级额外效果
+    if !e.effect10.is_empty() && e.effect10 != e.desc {
+        widgets::sect_title(ui, "满级(10级)效果", None);
+        egui::Frame::none()
+            .fill(Color32::from_rgb(0x14, 0x10, 0x1a))
+            .stroke(Stroke::new(1.0, Color32::from_rgb(0x3a, 0x2c, 0x52)))
+            .rounding(Rounding::same(5.0))
+            .inner_margin(egui::Margin::symmetric(9.0, 7.0))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(
+                    RichText::new(&e.effect10)
+                        .size(10.5)
+                        .color(Color32::from_rgb(0xc3, 0xad, 0xea)),
+                );
+            });
+        ui.add_space(11.0);
+    }
+
+    // 指向独立升级页的提示
+    ui.horizontal(|ui| {
+        ui.label(
+            RichText::new("升级材料与规则见左侧「宝石升级」页")
+                .size(9.5)
+                .color(theme::DIM2),
+        );
+    });
+    ui.add_space(11.0);
+}
+
+/// 独立的「宝石升级」说明页：占满中栏 + 右栏，取代图鉴列表与条目详情。
+///
+/// 这样升级材料只在这里出现一次，83 颗宝石的卡片/详情都不再重复。
+impl CodexApp {
+    fn gem_upgrade_page(&mut self, ctx: &egui::Context) {
+        egui::CentralPanel::default()
+            .frame(egui::Frame::none().fill(theme::BG))
+            .show(ctx, |ui| {
+                let up = self.gem_upgrade.clone();
+
+                // ---- 页头 ----
+                egui::Frame::none()
+                    .fill(Color32::from_rgb(0x10, 0x0d, 0x09))
+                    .inner_margin(egui::Margin::symmetric(18.0, 12.0))
+                    .show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                RichText::new("◆")
+                                    .size(15.0)
+                                    .color(theme::GOLD),
+                            );
+                            ui.label(
+                                RichText::new("传奇宝石 · 升级说明")
+                                    .size(15.0)
+                                    .strong()
+                                    .color(theme::GOLD2),
+                            );
+                            ui.add_space(8.0);
+                            ui.label(
+                                RichText::new(format!(
+                                    "满级 {} 级 · 三档成长上限",
+                                    up.max_level
+                                ))
+                                .size(10.5)
+                                .color(theme::DIM2),
+                            );
+                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                if widgets::chip(ui, "返回图鉴", false, false) {
+                                    self.show_gem_upgrade = false;
+                                }
+                            });
+                        });
+                    });
+                ui.painter().hline(
+                    ui.max_rect().x_range(),
+                    ui.cursor().top(),
+                    Stroke::new(1.0, theme::LINE),
+                );
+
+                ScrollArea::vertical()
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        egui::Frame::none()
+                            .inner_margin(egui::Margin::symmetric(18.0, 14.0))
+                            .show(ui, |ui| {
+                                ui.set_width(ui.available_width());
+
+                                // ---- 三档消耗总览 ----
+                                widgets::sect_title(
+                                    ui,
+                                    "三档满级消耗",
+                                    Some("从 0 级练到 10 级"),
+                                );
+                                ui.horizontal_wrapped(|ui| {
+                                    for (i, t) in up.tiers.iter().enumerate() {
+                                        self.tier_card(ui, t, i);
+                                        ui.add_space(10.0);
+                                    }
+                                });
+                                ui.add_space(14.0);
+
+                                // ---- 能量换算 ----
+                                widgets::sect_title(ui, "宝石能量换算", None);
+                                egui::Frame::none()
+                                    .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
+                                    .stroke(Stroke::new(
+                                        1.0,
+                                        Color32::from_rgb(0x22, 0x1b, 0x13),
+                                    ))
+                                    .rounding(Rounding::same(5.0))
+                                    .inner_margin(egui::Margin::symmetric(11.0, 9.0))
+                                    .show(ui, |ui| {
+                                        ui.set_width(ui.available_width());
+                                        ui.horizontal_wrapped(|ui| {
+                                            for (star, energy) in &up.energy_value {
+                                                ui.label(
+                                                    RichText::new(format!(
+                                                        "{star} 宝石 = {energy} 能量"
+                                                    ))
+                                                    .size(11.0)
+                                                    .color(theme::VALUE),
+                                                );
+                                                ui.add_space(16.0);
+                                            }
+                                        });
+                                        ui.add_space(3.0);
+                                        ui.label(
+                                            RichText::new(
+                                                "消耗同名传奇宝石时，它自带的这份能量会一并计入；消耗任意其它传奇宝石只有能量。",
+                                            )
+                                            .size(10.0)
+                                            .color(theme::DIM2),
+                                        );
+                                    });
+                                ui.add_space(14.0);
+
+                                // ---- 逐级消耗 ----
+                                widgets::sect_title(ui, "逐级升级消耗", None);
+                                ui.horizontal_wrapped(|ui| {
+                                    for (i, t) in up.tiers.iter().enumerate() {
+                                        let on = self.upgrade_tier == i;
+                                        let label = format!("{}（{}★）", t.short, t.star_hi);
+                                        if widgets::chip(ui, &label, on, false) {
+                                            self.upgrade_tier = i;
+                                        }
+                                    }
+                                });
+                                ui.add_space(7.0);
+
+                                if let Some(t) = up.tiers.get(self.upgrade_tier) {
+                                    ui.horizontal(|ui| {
+                                        ui.label(
+                                            RichText::new(format!(
+                                                "{} · 适用最高星级 {} 的传奇宝石 · 满级共需本体 {} 颗 / 能量 {}",
+                                                t.name, t.star_hi, t.total_copies, t.total_energy
+                                            ))
+                                            .size(10.5)
+                                            .color(theme::DIM),
+                                        );
+                                    });
+                                    ui.add_space(5.0);
+                                    widgets::upgrade_table(ui, &t.levels, theme::GOLD2);
+                                }
+                                ui.add_space(14.0);
+
+                                // ---- 规则原文 ----
+                                widgets::sect_title(ui, "升级规则", Some("客户端原文"));
+                                egui::Frame::none()
+                                    .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
+                                    .stroke(Stroke::new(
+                                        1.0,
+                                        Color32::from_rgb(0x22, 0x1b, 0x13),
+                                    ))
+                                    .rounding(Rounding::same(5.0))
+                                    .inner_margin(egui::Margin::symmetric(11.0, 9.0))
+                                    .show(ui, |ui| {
+                                        ui.set_width(ui.available_width());
+                                        for r in &up.rules {
+                                            ui.label(
+                                                RichText::new(&r.group)
+                                                    .size(10.5)
+                                                    .strong()
+                                                    .color(theme::GOLD),
+                                            );
+                                            ui.add_space(2.0);
+                                            for it in &r.items {
+                                                ui.horizontal(|ui| {
+                                                    ui.label(
+                                                        RichText::new("·")
+                                                            .size(10.5)
+                                                            .color(theme::DIM2),
+                                                    );
+                                                    ui.label(
+                                                        RichText::new(it)
+                                                            .size(10.5)
+                                                            .color(theme::DIM),
+                                                    );
+                                                });
+                                            }
+                                            ui.add_space(7.0);
+                                        }
+                                    });
+                                ui.add_space(18.0);
+                            });
+                    });
+            });
+    }
+
+    /// 三档总览里的一张卡；点中即切换当前档位。
+    fn tier_card(&mut self, ui: &mut egui::Ui, t: &data::UpgradeTier, idx: usize) {
+        let on = self.upgrade_tier == idx;
+        let w = 232.0;
+        let (rect, resp) = ui.allocate_exact_size(Vec2::new(w, 96.0), Sense::click());
+        let p = ui.painter();
+        let fill = if on {
+            Color32::from_rgb(0x1e, 0x17, 0x0e)
+        } else {
+            Color32::from_rgb(0x13, 0x0f, 0x0a)
+        };
+        p.rect_filled(rect, Rounding::same(6.0), fill);
+        p.rect_stroke(
+            rect,
+            Rounding::same(6.0),
+            Stroke::new(
+                1.0,
+                if on {
+                    theme::GOLD
+                } else {
+                    Color32::from_rgb(0x28, 0x20, 0x16)
+                },
+            ),
+        );
+        p.text(
+            egui::pos2(rect.left() + 11.0, rect.top() + 15.0),
+            egui::Align2::LEFT_CENTER,
+            format!("{} ★", t.short),
+            FontId::proportional(12.5),
+            if on { theme::GOLD2 } else { theme::TEXT },
+        );
+        p.text(
+            egui::pos2(rect.right() - 11.0, rect.top() + 15.0),
+            egui::Align2::RIGHT_CENTER,
+            format!("最高 {} 星", t.star_hi),
+            FontId::proportional(9.5),
+            theme::DIM2,
+        );
+        p.hline(
+            (rect.left() + 11.0)..=(rect.right() - 11.0),
+            rect.top() + 27.0,
+            Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)),
+        );
+        let rows = [
+            ("满级需本体", format!("{} 颗", t.total_copies)),
+            ("满级需能量", t.total_energy.to_string()),
+        ];
+        for (i, (k, v)) in rows.iter().enumerate() {
+            let y = rect.top() + 43.0 + i as f32 * 19.0;
+            p.text(
+                egui::pos2(rect.left() + 11.0, y),
+                egui::Align2::LEFT_CENTER,
+                *k,
+                FontId::proportional(10.5),
+                Color32::from_rgb(0x85, 0x7a, 0x64),
+            );
+            p.text(
+                egui::pos2(rect.right() - 11.0, y),
+                egui::Align2::RIGHT_CENTER,
+                v,
+                FontId::proportional(11.0),
+                theme::GOLD2,
+            );
+        }
+        if resp.hovered() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+        }
+        if resp.clicked() {
+            self.upgrade_tier = idx;
+        }
     }
 }
 
