@@ -11,3 +11,7 @@ stderr.txt
 /_*.py
 /_*.out
 /_*.json
+
+# 外部脚本生成的临时图标目录
+/assets/cbg/
+
