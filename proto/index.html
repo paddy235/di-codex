@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>暗黑不朽图鉴 — 布局原型 v2</title>
+<style>
+  :root{
+    --bg:#0a0908; --panel:#13100c; --panel2:#191510; --line:#2b2318; --line2:#3a2f22;
+    --gold:#c8a45c; --gold2:#ecd6a4; --text:#e2d9c8; --dim:#8d8069; --dim2:#5f5647;
+    --set:#4aa463; --legend:#c8742a; --gem:#b23c3c; --pet:#7a5bc4; --rune:#3d8fa8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1440px;height:900px;overflow:hidden}
+  body{
+    background:
+      radial-gradient(1100px 520px at 18% -8%, #1e1810 0%, rgba(30,24,16,0) 62%),
+      radial-gradient(820px 460px at 108% 106%, #1a1410 0%, rgba(26,20,16,0) 58%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;
+    font-size:13px;
+    display:grid;
+    grid-template-rows:46px 1fr 24px;
+    grid-template-columns:210px 1fr 372px;
+    grid-template-areas:"top top top" "nav main side" "status status status";
+  }
+
+  /* ================= 顶栏 ================= */
+  .top{grid-area:top;display:flex;align-items:center;gap:14px;padding:0 14px;
+    background:linear-gradient(180deg,#1a1510,#0f0c09);border-bottom:1px solid var(--line);}
+  .brand{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600;
+    color:var(--gold2);white-space:nowrap;letter-spacing:.6px}
+  .sigil{width:21px;height:21px;border:1.5px solid var(--gold);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:10px}
+  .search{flex:1;max-width:420px;position:relative}
+  .search input{width:100%;height:29px;background:#0b0907;border:1px solid var(--line);
+    border-radius:4px;color:var(--text);padding:0 78px 0 28px;font-size:12.5px;
+    outline:none;font-family:inherit}
+  .search input::placeholder{color:#5a5143}
+  .search input:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(200,164,92,.12)}
+  .search .ico{position:absolute;left:9px;top:5px;color:var(--dim2);font-size:13px}
+  .kbd{position:absolute;right:7px;top:6px;font-size:10px;color:var(--dim2);
+    border:1px solid var(--line);border-radius:3px;padding:1px 5px;background:#12100a}
+  .tabs{display:flex;gap:2px;margin-left:auto}
+  .tab{padding:5px 13px;font-size:12px;color:var(--dim);border:1px solid transparent;
+    border-radius:4px;white-space:nowrap}
+  .tab.on{color:var(--gold2);background:#1c1610;border-color:var(--line2)}
+  .ver{font-size:10px;color:#4e4638;margin-left:6px;white-space:nowrap}
+
+  /* ================= 左导航 ================= */
+  .nav{grid-area:nav;border-right:1px solid var(--line);background:#0d0a07;
+    padding:8px 0;overflow:hidden}
+  .navh{font-size:9.5px;letter-spacing:1.8px;color:#4e4638;padding:9px 15px 5px}
+  .navi{display:flex;align-items:center;gap:8px;padding:6.5px 15px;font-size:12.5px;
+    color:#a3967d;border-left:2px solid transparent}
+  .navi .g{width:15px;height:15px;border-radius:3px;flex:none;display:flex;
+    align-items:center;justify-content:center;font-size:8.5px;font-weight:700;color:#0a0908}
+  .navi .c{margin-left:auto;font-size:10px;color:#544c3e;background:#141109;
+    border-radius:7px;padding:1px 6px;font-variant-numeric:tabular-nums}
+  .navi.on{color:var(--gold2);background:linear-gradient(90deg,#1f1810,rgba(31,24,16,0));
+    border-left-color:var(--gold)}
+  .navi.on .c{color:var(--gold);background:#1f1810}
+  .navsep{height:1px;background:var(--line);margin:8px 15px}
+
+  /* ================= 主区 ================= */
+  .main{grid-area:main;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+  .bar{display:flex;align-items:center;gap:7px;padding:9px 14px;
+    border-bottom:1px solid var(--line);background:#100d09;flex:none}
+  .chip{font-size:11px;padding:3px 9px;border:1px solid var(--line);border-radius:10px;
+    color:#93866f;background:#141009;white-space:nowrap}
+  .chip.on{border-color:#4a3c28;color:var(--gold2);background:#1e1810}
+  .chip .x{color:#5f5647;margin-left:4px;font-size:9px}
+  .sp{flex:1}
+  .cnt{font-size:10.5px;color:#544c3e;white-space:nowrap}
+  .sel{font-size:11px;color:#93866f;border:1px solid var(--line);border-radius:4px;
+    padding:3px 7px;background:#141009;white-space:nowrap}
+
+  .scroll{flex:1;overflow:hidden;padding:12px 14px}
+  .grid{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}
+  .card{background:linear-gradient(158deg,#191410 0%,#0f0c09 100%);
+    border:1px solid #282016;border-radius:6px;padding:9px;
+    display:flex;flex-direction:column;gap:7px}
+  .card.sel{border-color:var(--gold);
+    box-shadow:0 0 0 1px rgba(200,164,92,.35),0 6px 20px rgba(0,0,0,.45);
+    background:linear-gradient(158deg,#20180f 0%,#120e0a 100%)}
+  .crow{display:flex;gap:8px;align-items:flex-start}
+  .icon{width:50px;height:50px;border-radius:5px;flex:none;position:relative;
+    display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;
+    color:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.10);
+    text-shadow:0 1px 0 rgba(255,255,255,.18)}
+  .icon.set{background:radial-gradient(circle at 34% 24%,#7fd996,#2f7a45 62%,#173f24)}
+  .icon.legend{background:radial-gradient(circle at 34% 24%,#f2a95e,#a85a1e 62%,#552c0f)}
+  .icon.gem{background:radial-gradient(circle at 34% 24%,#ea7070,#8e2a2a 62%,#421212)}
+  .icon.pet{background:radial-gradient(circle at 34% 24%,#b193ec,#5b3fa0 62%,#291b52)}
+  .icon.rune{background:radial-gradient(circle at 34% 24%,#74c7e0,#2b6b82 62%,#0f3038)}
+  .icon .stars{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);
+    font-size:7.5px;color:#ffd479;letter-spacing:-.5px;white-space:nowrap;
+    text-shadow:0 0 3px #000,0 0 6px #000}
+  .meta{min-width:0;flex:1;padding-top:1px}
+  .nm{font-size:12px;color:#eadec8;font-weight:600;line-height:1.35;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub{font-size:10px;color:#6b6150;margin-top:2px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .rl{font-size:9px;padding:1px 5px;border-radius:3px;display:inline-block;margin-top:4px;
+    border:1px solid;letter-spacing:.2px}
+  .rl.set{color:#8fdca4;border-color:#2f7a45;background:#122a1a}
+  .rl.legend{color:#f2be86;border-color:#8a4d1e;background:#291a0d}
+  .rl.gem{color:#f09a9a;border-color:#7d2828;background:#290f0f}
+  .rl.pet{color:#c3adea;border-color:#5b3fa0;background:#1b1433}
+  .rl.rune{color:#9fdcec;border-color:#2b6b82;background:#0e2730}
+  .stats{display:flex;flex-direction:column;gap:2.5px;border-top:1px solid #221b13;
+    padding-top:6px;margin-top:auto}
+  .st{display:flex;justify-content:space-between;font-size:10.5px;line-height:1.35}
+  .st .k{color:#85melt}
+  .st .k{color:#857a64}
+  .st .v{color:#c9b98f;font-variant-numeric:tabular-nums}
+  .st .v.up{color:#7fcb90}
+
+  /* ================= 右侧详情 ================= */
+  .side{grid-area:side;border-left:1px solid var(--line);background:#0d0a07;
+    display:flex;flex-direction:column;overflow:hidden}
+  .sideh{padding:11px 13px;border-bottom:1px solid var(--line);display:flex;gap:10px;
+    align-items:center;flex:none}
+  .sideh .icon{width:58px;height:58px;font-size:23px}
+  .sideh .tw{min-width:0}
+  .sideh .t{font-size:14.5px;color:#f2e6ce;font-weight:600;line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sideh .s{font-size:10.5px;color:#6b6150;margin-top:3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .body{padding:11px 13px;overflow:hidden;display:flex;flex-direction:column;gap:11px}
+  .sect-t{font-size:9.5px;letter-spacing:1.6px;color:#5f5647;margin-bottom:5px;
+    display:flex;justify-content:space-between;align-items:baseline}
+  .sect-t .more{color:#463f33;letter-spacing:0;font-size:10px}
+  .statbox{background:#110e09;border:1px solid #221b13;border-radius:5px;overflow:hidden}
+  .srow{display:flex;justify-content:space-between;align-items:baseline;
+    padding:4.5px 9px;font-size:11px;border-bottom:1px solid #1b1610}
+  .srow:last-child{border:0}
+  .srow.prim{background:#191307}
+  .srow .k{color:#988b73}
+  .srow .v{color:#e2d0a0;font-variant-numeric:tabular-nums;font-weight:600}
+  .srow .v small{color:#6b6150;font-weight:400;font-size:9.5px;margin-left:2px}
+  .bonus{background:#0f1b13;border:1px solid #22402c;border-radius:5px;
+    padding:7px 9px;font-size:11px;color:#a4d3b2;line-height:1.55}
+  .bonus+.bonus{margin-top:5px}
+  .bonus.off{background:#12100b;border-color:#241d15;color:#5f5647}
+  .bonus b{color:#8fdca4;font-weight:600}
+  .bonus.off b{color:#7a7060}
+  .bonus .p{color:#5b7a64;font-size:9.5px;letter-spacing:1.2px;display:block;margin-bottom:2px}
+  .bonus.off .p{color:#4e4638}
+  .desc{font-size:11px;color:#988b73;line-height:1.7}
+  .tags{display:flex;flex-wrap:wrap;gap:4px}
+  .tag{font-size:9.5px;color:#8d8069;border:1px solid #282016;border-radius:3px;
+    padding:2px 6px;background:#12100b}
+  .src{font-size:10.5px;color:#7a7060;line-height:1.6;border-left:2px solid #2b2318;
+    padding-left:8px}
+
+  /* ================= 状态栏 ================= */
+  .status{grid-area:status;border-top:1px solid var(--line);background:#080706;
+    display:flex;align-items:center;gap:13px;padding:0 13px;font-size:10px;color:#544c3e}
+  .dot{width:5px;height:5px;border-radius:50%;background:#4a8f5c;display:inline-block;
+    margin-right:5px;box-shadow:0 0 5px #4a8f5c}
+  .status .r{margin-left:auto;display:flex;gap:13px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand"><div class="sigil">✦</div>暗黑不朽图鉴</div>
+  <div class="search">
+    <span class="ico">⌕</span>
+    <input placeholder="搜索套装 / 传奇 / 宝石 / 宠物 / 符文 / 职业…">
+    <span class="kbd">Ctrl+K</span>
+  </div>
+  <div class="tabs">
+    <div class="tab on">图鉴</div>
+    <div class="tab">套装搭配</div>
+    <div class="tab">属性对比</div>
+    <div class="tab">收藏</div>
+  </div>
+  <div class="ver">v0.1 布局原型</div>
+</div>
+
+<div class="nav">
+  <div class="navh">分类</div>
+  <div class="navi on"><span class="g" style="background:#7fd996">套</span>绿装套装<span class="c">12</span></div>
+  <div class="navi"><span class="g" style="background:#f2a95e">橙</span>传奇装备<span class="c">186</span></div>
+  <div class="navi"><span class="g" style="background:#ea7070">宝</span>传奇宝石<span class="c">42</span></div>
+  <div class="navi"><span class="g" style="background:#b193ec">宠</span>宠物<span class="c">18</span></div>
+  <div class="navi"><span class="g" style="background:#74c7e0">符</span>符文<span class="c">34</span></div>
+  <div class="navi"><span class="g" style="background:#c8a45c">职</span>职业<span class="c">8</span></div>
+  <div class="navi"><span class="g" style="background:#8d8069">角</span>人物角色<span class="c">24</span></div>
+  <div class="navsep"></div>
+  <div class="navh">工具</div>
+  <div class="navi"><span class="g" style="background:#3a2f22;color:#c8a45c">⚙</span>数据来源<span class="c">5</span></div>
+  <div class="navi"><span class="g" style="background:#3a2f22;color:#c8a45c">↻</span>更新日志<span class="c">3</span></div>
+</div>
+
+<div class="main">
+  <div class="bar">
+    <span class="chip on">全套装 <span class="x">✕</span></span>
+    <span class="chip">野蛮人 <span class="x">✕</span></span>
+    <span class="chip">头部</span>
+    <span class="sp"></span>
+    <span class="cnt">共 186 条</span>
+    <span class="sel">排序：稀有度 ▾</span>
+    <span class="sel">每页 24 ▾</span>
+  </div>
+  <div class="scroll">
+    <div class="grid">
+
+      <div class="card sel">
+        <div class="crow">
+          <div class="icon set">盔<span class="stars">★★★★</span></div>
+          <div class="meta">
+            <div class="nm">不灭意志 · 头盔</div>
+            <div class="sub">野蛮人 · 头部 · 6 件套</div>
+            <span class="rl set">套装</span>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="st"><span class="k">力量</span><span class="v">+128</span></div>
+          <div class="st"><span class="k">体能</span><span class="v">+96</span></div>
+          <div class="st"><span class="k">爆击伤害</span><span class="v up">+12.5%</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="crow">
+          <div class="icon legend">刃<span class="stars">★★★★★</span></div>
+          <div class="meta">
+            <div class="nm">破晓之刃</div>
+            <div class="sub">野蛮人 · 主手 · 传奇</div>
+            <span class="rl legend">传奇</span>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="st"><span class="k">攻击</span><span class="v">+412</span></div>
+          <div class="st"><span class="k">力量</span><span class="v">+156</span></div>
+          <div class="st"><span class="k">技能伤害</span><span class="v up">+18%</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="crow">
+          <div class="icon gem">5<span class="stars">★★★★★</span></div>
+          <div class="meta">
+            <div class="nm">受难者的血誓</div>
+            <div class="sub">五星 · 攻击类宝石</div>
+            <span class="rl gem">传奇宝石</span>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="st"><span class="k">伤害提升</span><span class="v up">+24%</span></div>
+          <div class="st"><span class="k">爆击率</span><span class="v">+8%</span></div>
+          <div class="st"><span class="k">等级</span><span class="v">10 / 10</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="crow">
+          <div class="icon pet">狼<span class="stars">★★★</span></div>
+          <div class="meta">
+            <div class="nm">幽影狼</div>
+            <div class="sub">宠物 · 主动召唤</div>
+            <span class="rl pet">宠物</span>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="st"><span class="k">近战伤害</span><span class="v">+320</span></div>
+          <div class="st"><span class="k">冷却</span><span class="v">24s</span></div>
+          <div class="st"><span class="k">暴击加成</span><span class="v up">+6%</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="crow">
+          <div class="icon rune">符<span class="stars">★★★★</span></div>
+          <div class="meta">
+            <div class="nm">焚火符文</div>
+            <div class="sub">符文 · 攻击槽位</div>
+            <span class="rl rune">符文</span>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="st"><span class="k">火焰伤害</span><span class="v up">+15%</span></div>
+          <div class="st"><span class="k">持续时间</span><span class="v">6s</span></div>
+          <div class="st"><span class="k">叠加上限</span><span class="v">5</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="crow">
+          <div class="icon set">甲<span class="stars">★★★★</span></div>
+          <div class="meta">
+            <div class="nm">不灭意志 · 胸甲</div>
+            <div class="sub">野蛮人 · 胸部 · 6 件套</div>
+            <span class="rl set">套装</span>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="st"><span class="k">力量</span><span class="v">+118</span></div>
+          <div class="st"><span class="k">护甲</span><span class="v">+540</span></div>
+          <div class="st"><span class="k">生命值</span><span class="v up">+8%</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="crow">
+          <div class="icon legend">戒<span class="stars">★★★★★</span></div>
+          <div class="meta">
+            <div class="nm">猎手的誓约</div>
+            <div class="sub">全职业 · 戒指 · 传奇</div>
+            <span class="rl legend">传奇</span>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="st"><span class="k">敏捷</span><span class="v">+142</span></div>
+          <div class="st"><span class="k">攻速</span><span class="v up">+9%</span></div>
+          <div class="st"><span class="k">移动速度</span><span class="v">+4%</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="crow">
+          <div class="icon set">腿<span class="stars">★★★★</span></div>
+          <div class="meta">
+            <div class="nm">不灭意志 · 腿甲</div>
+            <div class="sub">野蛮人 · 腿部 · 6 件套</div>
+            <span class="rl set">套装</span>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="st"><span class="k">力量</span><span class="v">+112</span></div>
+          <div class="st"><span class="k">体能</span><span class="v">+104</span></div>
+          <div class="st"><span class="k">减伤</span><span class="v up">+6%</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="side">
+  <div class="sideh">
+    <div class="icon set">盔<span class="stars">★★★★</span></div>
+    <div class="tw">
+      <div class="t">不灭意志 · 头盔</div>
+      <div class="s">Head · 野蛮人专属 · 套装 6 件</div>
+    </div>
+  </div>
+  <div class="body">
+    <div>
+      <div class="sect-t">属性数值<span class="more">基础值 · 60 级</span></div>
+      <div class="statbox">
+        <div class="srow prim"><span class="k">力量</span><span class="v">128 <small>±12</small></span></div>
+        <div class="srow prim"><span class="k">体能</span><span class="v">96 <small>±9</small></span></div>
+        <div class="srow"><span class="k">爆击伤害</span><span class="v">+12.5%</span></div>
+        <div class="srow"><span class="k">护甲</span><span class="v">460</span></div>
+        <div class="srow"><span class="k">插槽</span><span class="v">1 红槽</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="sect-t">套装效果<span class="more">已生效 3 / 6 件</span></div>
+      <div class="bonus">
+        <span class="p">2 件套</span>受到伤害时有 15% 概率获得 <b>不灭护盾</b>。
+      </div>
+      <div class="bonus">
+        <span class="p">4 件套</span>不灭护盾存在期间，你的伤害提高 <b>20%</b>。
+      </div>
+      <div class="bonus off">
+        <span class="p">6 件套</span>护盾破碎时对周围敌人造成 <b>350%</b> 武器伤害。
+      </div>
+    </div>
+    <div>
+      <div class="sect-t">说明</div>
+      <div class="desc">头部护甲，主属性为力量与体能，附带爆击伤害词条。第 2 件效果可叠加护盾，与野蛮人狂怒流派联动。</div>
+    </div>
+    <div>
+      <div class="sect-t">获取途径</div>
+      <div class="src">远古秘境 · 每日首杀 · 大秘境宝箱</div>
+    </div>
+    <div>
+      <div class="sect-t">标签</div>
+      <div class="tags">
+        <span class="tag">护盾</span><span class="tag">力量</span><span class="tag">PvE</span>
+        <span class="tag">狂怒流派</span><span class="tag">6 件套</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="status">
+  <span><span class="dot"></span>数据库 data/codex.db</span>
+  <span>条目 306</span><span>属性 1,842</span><span>图标 248</span>
+  <span class="r"><span>Rust · egui/windows 自绘</span><span>离线运行 · 无需运行库</span></span>
+</div>
+
+</body>
+</html>

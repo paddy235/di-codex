@@ -1,0 +1,34 @@
+# ===== 构建产物 =====
+/target/
+**/*.rs.bk
+
+# ===== 本地数据库 / 导出（含角色数据，按需重建）=====
+data/*.db
+data/*.db-shm
+data/*.db-wal
+*.sqlite
+*.sqlite3
+
+# ===== 可执行与包 =====
+*.exe
+*.pdb
+*.dll
+*.msi
+*.zip
+
+# ===== 日志与临时文件 =====
+*.log
+*.tmp
+_thumbs.db
+
+# ===== 编辑器 / 系统 =====
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ===== 一次性探针脚本 =====
+/_*.py
+/_*.txt
+/_*.err
