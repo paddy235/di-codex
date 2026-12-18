@@ -79,8 +79,9 @@ impl Default for AssetsView {
             status: "未登录 · 展示的是模拟数据预览".into(),
             rebuild: false,
             open_cell: None,
-            cbg_ordersn: "20261217160440-10003-1081-760JUH".into(),
-            cbg_serverid: "233".into(),
+            // 内置一个样本（区服 203 的法师号），开箱就能点「藏宝阁」试真实数据。
+            cbg_ordersn: "20261217153944-10003-900-YOLNBGD".into(),
+            cbg_serverid: "203".into(),
             cbg_status: String::new(),
             boot_open_cell: None,
             boot_fetch_cbg: false,

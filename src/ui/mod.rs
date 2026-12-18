@@ -197,14 +197,13 @@ impl CodexApp {
 
     /// 由更新程序重启拉起时（`--updated=1`）：状态栏给一句“已更新到 vX”。
     pub fn notice_updated(&mut self) {
+        let vers = crate::update::local_versions();
+        let n = crate::update::read_asset_versions().len();
         self.status = format!(
-            "已更新到 v{} · 数据 {} · 图标资源 {}",
+            "已更新到 v{} · 数据 {} · 图标资源 {} 块",
             env!("CARGO_PKG_VERSION"),
-            crate::data::seed::seed_version(),
-            crate::update::local_versions()
-                .get("assets")
-                .cloned()
-                .unwrap_or_else(|| "未记录".into())
+            crate::update::short_ver(vers.get("data").cloned().unwrap_or_default()),
+            n
         );
     }
 
@@ -654,21 +653,26 @@ impl CodexApp {
                 }
                 widgets::tool_item(ui, "⚙", "数据来源", 5);
                 widgets::tool_item(ui, "↻", "更新日志", 3);
-                // 检查更新：右侧徽标显示有新版可装 / 正在检查。
+                // 检查更新：后台自检发现新版时，图标右上角加一个呼吸亮点，
+                // 右侧文字直接写「有新版本」/「检查中」。
                 let up_right = if self.updater.busy() {
                     "检查中".to_string()
                 } else if self.updater.has_update {
-                    "有新版".to_string()
+                    "有新版本".to_string()
+                } else if self.updater.phase == crate::update::Phase::UpToDate {
+                    "已是最新".to_string()
                 } else {
                     concat!("v", env!("CARGO_PKG_VERSION")).to_string()
                 };
-                if widgets::tool_item_ex(
+                let up_badge = self.updater.has_update && !self.updater.busy();
+                if widgets::tool_item_badge(
                     ui,
                     "⟳",
                     "检查更新",
                     &up_right,
                     self.updater.open,
                     true,
+                    up_badge,
                 ) {
                     self.updater.open = true;
                     if self.updater.manifest.is_none() && !self.updater.busy() {

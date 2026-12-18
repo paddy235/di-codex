@@ -15,3 +15,7 @@ stderr.txt
 # 外部脚本生成的临时图标目录
 /assets/cbg/
 
+
+# 自更新资产单独放在 di-codex-update 仓库
+/_updates/
+/_e2e/

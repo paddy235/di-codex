@@ -1,36 +1,44 @@
 # -*- coding: utf-8 -*-
-"""发布 di-codex 自更新包：exe / data / assets 三块各自独立成 zip，外加 update.json。
+"""发布 di-codex 自更新包（exe / data / assets 分块），并生成 update.json。
 
-设计约定（与 `src/update/mod.rs` 一一对应）：
+与程序端（`src/update/mod.rs`）的约定：
 
-* 每个 zip 的条目路径都是**相对发布根目录**的完整路径：
-    exe.zip      -> di-codex.exe
-    data.zip     -> data/seed.json
-    assets.zip   -> assets/...（含 assets/VERSION）
-  程序解包到 stage/<组件>/ 后按同样相对路径合并回安装目录，所以条目路径
-  不能省略 data/、assets/ 前缀。
+* 包内条目路径一律是**相对安装根目录**的完整路径：
+    exe  -> di-codex.exe
+    data -> data/seed.json
+    assets/<块> -> assets/<块>/...
+  程序解包到 stage 后按同样相对路径合并回安装根，所以前缀不能省。
 
-* `assets/VERSION` 是图标资源的版本号，程序读它和清单比；
-  本工具默认按内容摘要生成，也可以 `--assets-version=` 手填。
+* `assets/VERSION` 记录每个资源块的版本，一行一条 `块名 版本`。
+  程序据此逐块比较，只下载变了的块。
 
-* `update.json` 里的 sha256 是**压缩包文件本身**的摘要，程序下载后先校验再解。
+* 资源按**子目录**拆块：`assets/icons`、`assets/legendgear`、`assets/cbg/prop`…
+  单目录超过 `--split-mb`（默认 40MB）再按文件名哈希平分成 N 块，
+  避免出现 150MB 的单块（如 cbg/essence）。
+
+* 清单里的 `sha256` 是**压缩包本身**的摘要，程序先校验再解包。
 
 用法：
     python tools/make_update.py 0.9.0
-    python tools/make_update.py 0.9.0 --no-assets          # 只发 exe + data
-    python tools/make_update.py 0.9.0 --assets-version 2026.12.18.1
-    python tools/make_update.py 0.9.0 --base-url https://example.com/di-codex/
+    python tools/make_update.py 0.9.0 --assets-only
+    python tools/make_update.py 0.9.0 --base-url https://example.com/di-codex-update/
+    python tools/make_update.py 0.9.0 --keep 2 --prune     # 只保留最近 2 代大包
+
+发布到更新仓库（资源仓库，和代码仓库分开）：
+    python tools/make_update.py 0.9.0 --publish ../di-codex-update --keep 2 --prune
 """
 import argparse
 import hashlib
-import io
 import json
 import os
+import shutil
 import sys
+import time
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
+DEFAULT_SPLIT_MB = 40.0
 
 
 def sha256_file(path):
@@ -41,185 +49,225 @@ def sha256_file(path):
     return h.hexdigest()
 
 
-def content_version(assets_dir):
-    """图标资源版本：按 (相对路径, 大小, sha256) 排序后取摘要前 12 位。
+def short(v):
+    return v[:12]
 
-    只关心内容变没变，所以不含时间戳、也排除 VERSION 文件自身。
-    """
-    items = []
+
+def group_of(rel):
+    """`assets/cbg/prop/x.png` -> `assets/cbg/prop`。"""
+    d = os.path.dirname(rel).replace("\\", "/")
+    return d or "assets"
+
+
+def split_oversized(entries, split_mb):
+    """把单个块里体积过大的部分再按文件名哈希拆开，保证每块 < split_mb。"""
+    total = sum(os.path.getsize(p) for _, p in entries)
+    if total <= split_mb * 1024 * 1024 or len(entries) < 2:
+        return {"": entries}
+    parts = min(8, max(2, int(total / (split_mb * 1024 * 1024)) + 1))
+    buckets = {i: [] for i in range(parts)}
+    for arc, src in entries:
+        h = hashlib.sha1(arc.encode("utf-8")).digest()
+        buckets[h[0] % parts].append((arc, src))
+    out = {}
+    for i, v in buckets.items():
+        if v:
+            out["part%d" % (i + 1)] = v
+    return out
+
+
+def collect_asset_groups(assets_dir, split_mb):
+    """-> {块名: [(arc, src)]}，块名是相对 `assets/` 的目录路径。"""
+    groups = {}
     for dirpath, _dirs, files in os.walk(assets_dir):
         for f in files:
-            if f == "VERSION" and os.path.dirname(dirpath) == os.path.dirname(assets_dir):
+            if f == "VERSION" and os.path.abspath(dirpath) == os.path.abspath(assets_dir):
                 continue
             full = os.path.join(dirpath, f)
             rel = os.path.relpath(full, assets_dir).replace("\\", "/")
-            if rel == "VERSION":
-                continue
-            items.append((rel, os.path.getsize(full), sha256_file(full)))
-    items.sort()
+            d = os.path.dirname(rel).replace("\\", "/")
+            groups.setdefault(d, []).append(("assets/" + rel, full))
+
+    out = {}
+    for d, entries in groups.items():
+        sub = split_oversized(entries, split_mb)
+        for suffix, ents in sub.items():
+            name = d if not suffix else (d + "/" + suffix)
+            out[name] = ents
+    return out
+
+
+def group_version(entries):
+    """块版本 = 块内 (路径, 大小, sha256) 排序后的摘要前 12 位。"""
+    items = sorted(
+        (arc, os.path.getsize(src), sha256_file(src)) for arc, src in entries
+    )
     h = hashlib.sha256()
-    for rel, size, digest in items:
-        h.update(b"%s\0%d\0%s\n" % (rel.encode("utf-8"), size, digest.encode("ascii")))
-    return h.hexdigest()[:12], len(items)
-
-
-def seed_version():
-    """数据版本 = data/seed.json 的内容摘要前 12 位。
-
-    与程序 `src/update/mod.rs::data_version()` 完全一致：不用 JSON 里的
-    `seed_version` 字段（它由数据生成器维护，出现过内容改了版本号没动的情况）。
-    """
-    p = os.path.join(DIST, "data", "seed.json")
-    return sha256_file(p)[:12]
+    for arc, size, digest in items:
+        h.update(b"%s\0%d\0%s\n" % (arc.encode("utf-8"), size, digest.encode("ascii")))
+    return short(h.hexdigest())
 
 
 def write_zip(out_path, entries):
-    """entries: [(archive_path, source_path)]，按字典序写，保证可复现。"""
     if os.path.exists(out_path):
         os.remove(out_path)
     with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for arc, src in sorted(entries):
-            # 统一用 / 分隔，否则 Windows 下解包路径会歪
             z.write(src, arc.replace("\\", "/"))
     return os.path.getsize(out_path)
 
 
-def collect_assets():
-    assets = os.path.join(DIST, "assets")
-    out = []
-    for dirpath, _dirs, files in os.walk(assets):
-        for f in files:
-            full = os.path.join(dirpath, f)
-            rel = os.path.relpath(full, DIST).replace("\\", "/")
-            out.append((rel, full))
-    return out
+def pkg_version():
+    with open(os.path.join(ROOT, "Cargo.toml"), "r", encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("version"):
+                return line.split("=", 1)[1].strip().strip('"')
+    return ""
+
+
+def prune_old(out_dir, version, keep):
+    """只保留最近 keep 代的大包（资源包），文本类数据包全留。
+
+    判断“代”用包名里的版本号；`--prune` 才真的删。
+    """
+    names = [n for n in os.listdir(out_dir) if n.endswith(".zip")]
+    versions = sorted({n.split("-")[1] for n in names if n.startswith("di-codex-")},
+                      key=lambda v: [int(x) if x.isdigit() else x for x in v.replace(".", " ").split()])
+    drop = set(versions[:-keep]) if keep > 0 else set()
+    removed, kept = [], []
+    for n in names:
+        try:
+            v = n.split("-")[1]
+        except IndexError:
+            continue
+        # 文本类（数据、exe）体积小，全留；只清资源包
+        if v in drop and "-assets-" in n:
+            removed.append(n)
+        else:
+            kept.append(n)
+    return removed, kept
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("version", help="程序版本号，必须与 exe 实际编译版本一致")
+    ap.add_argument("version")
     ap.add_argument("--no-exe", action="store_true")
     ap.add_argument("--no-data", action="store_true")
     ap.add_argument("--no-assets", action="store_true")
-    ap.add_argument("--assets-version", default="")
-    ap.add_argument("--data-version", default="")
-    ap.add_argument("--base-url", default="", help="update.json 里的包地址前缀")
-    ap.add_argument("--out", default="", help="输出目录，默认仓库根 _updates/<version>")
-    ap.add_argument("--no-notes", action="store_true", help="不读 docs/release-v<版本>.md")
+    ap.add_argument("--assets-only", action="store_true", help="只发资源块")
+    ap.add_argument("--base-url", default="", help="包地址前缀（更新仓库的 raw 根）")
+    ap.add_argument("--out", default="", help="输出目录，默认 _updates/<版本>")
+    ap.add_argument("--publish", default="", help="直接写进这个更新仓库目录")
+    ap.add_argument("--split-mb", type=float, default=DEFAULT_SPLIT_MB)
+    ap.add_argument("--keep", type=int, default=2, help="资源包保留最近几代")
+    ap.add_argument("--prune", action="store_true", help="真的删除超出 keep 的旧资源包")
+    ap.add_argument("--notes", default="", help="清单里带的更新说明（markdown）")
     args = ap.parse_args()
 
     ver = args.version
-    if not os.path.isdir(DIST):
-        raise SystemExit("没有 dist 目录，先跑 tools/build.ps1")
-    exe = os.path.join(DIST, "di-codex.exe")
-    if not os.path.exists(exe):
-        raise SystemExit("dist/di-codex.exe 不存在")
+    if args.assets_only:
+        args.no_exe = args.no_data = True
 
-    # 校验 exe 的真实版本，防止发出去的清单说是 0.9.0、包里却是 0.8.0
-    cargo_toml = os.path.join(ROOT, "Cargo.toml")
-    with open(cargo_toml, "r", encoding="utf-8") as f:
-        for line in f:
-            if line.startswith("version"):
-                pkg_ver = line.split("=", 1)[1].strip().strip('"')
-                break
-        else:
-            pkg_ver = ""
-    if args.no_exe is False and pkg_ver != ver:
-        print("!! Cargo.toml 版本是 %s，与发布版本 %s 不一致（--no-exe 可跳过）" % (pkg_ver, ver))
+    if not args.no_exe and pkg_version() != ver:
+        print("!! Cargo.toml 是 %s，与发布版本 %s 不一致" % (pkg_version(), ver))
         return 2
 
-    out_dir = args.out or os.path.join(ROOT, "_updates", ver)
+    out_dir = args.publish or args.out or os.path.join(ROOT, "_updates", ver)
     os.makedirs(out_dir, exist_ok=True)
 
-    # 先把 data 的版本算出来：包名和清单都要用它
-    dver = args.data_version or seed_version()
+    components = {}
+    asset_groups = {}
 
-    comps = {}
-
+    # ---- exe ----
     if not args.no_exe:
+        exe = os.path.join(DIST, "di-codex.exe")
+        if not os.path.exists(exe):
+            raise SystemExit("dist/di-codex.exe 不存在，先跑 tools/build.ps1")
         name = "di-codex-%s-exe.zip" % ver
-        path = os.path.join(out_dir, name)
-        size = write_zip(path, [("di-codex.exe", exe)])
-        comps["exe"] = {
-            "version": ver,
-            "url": name,
-            "sha256": sha256_file(path),
-            "size": size,
-            "kind": "zip",
-            "notes": "程序本体（下载后替换 di-codex.exe，需重启）",
+        size = write_zip(os.path.join(out_dir, name), [("di-codex.exe", exe)])
+        components["exe"] = {
+            "version": ver, "url": name, "sha256": sha256_file(os.path.join(out_dir, name)),
+            "size": size, "kind": "zip", "scheme": "semver",
+            "notes": "程序本体（需重启）",
         }
 
+    # ---- data ----
     if not args.no_data:
         seed = os.path.join(DIST, "data", "seed.json")
         if not os.path.exists(seed):
             raise SystemExit("dist/data/seed.json 不存在")
+        dver = short(sha256_file(seed))
         name = "di-codex-%s-data-%s.zip" % (ver, dver)
-        path = os.path.join(out_dir, name)
-        size = write_zip(path, [("data/seed.json", seed)])
-        comps["data"] = {
-            "version": dver,
-            "url": name,
-            "sha256": sha256_file(path),
-            "size": size,
-            "kind": "zip",
-            # 内容指纹：只比“同不同”，没有大小关系
-            "scheme": "hash",
-            "notes": "图鉴数据；exe 按 seed_version 自动重建数据库（不动历史记录以外的用户数据）",
+        size = write_zip(os.path.join(out_dir, name), [("data/seed.json", seed)])
+        components["data"] = {
+            "version": dver, "url": name, "sha256": sha256_file(os.path.join(out_dir, name)),
+            "size": size, "kind": "zip", "scheme": "hash",
+            "notes": "图鉴数据（纯文本，全部历史都保留在更新仓库里）",
         }
 
-    assets_ver = ""
+    # ---- assets（按目录分块）----
     if not args.no_assets:
         assets_dir = os.path.join(DIST, "assets")
         if not os.path.isdir(assets_dir):
             raise SystemExit("dist/assets 不存在")
-        auto_ver, n = content_version(assets_dir)
-        assets_ver = args.assets_version or auto_ver
-        # 版本文件写回 dist/assets/VERSION，打包进去后程序读得到
-        with open(os.path.join(assets_dir, "VERSION"), "w", encoding="ascii") as f:
-            f.write(assets_ver + "\n")
-        entries = collect_assets()
-        name = "di-codex-%s-assets-%s.zip" % (ver, assets_ver[:8])
-        path = os.path.join(out_dir, name)
-        size = write_zip(path, entries)
-        comps["assets"] = {
-            "version": assets_ver,
-            "url": name,
-            "sha256": sha256_file(path),
-            "size": size,
-            "kind": "zip",
-            "scheme": "hash",
-            "notes": "图标资源（%d 个文件），替换 assets/ 下的同名文件" % n,
-        }
+        groups = collect_asset_groups(assets_dir, args.split_mb)
+        vers = {}
+        for gname, entries in sorted(groups.items()):
+            gver = group_version(entries)
+            vers[gname] = gver
+            safe = gname.replace("/", "_") or "_root"
+            name = "assets-%s-%s.zip" % (safe, gver[:8])
+            path = os.path.join(out_dir, name)
+            size = write_zip(path, entries)
+            asset_groups[gname] = {
+                "version": gver, "url": name,
+                "sha256": sha256_file(path), "size": size,
+                "kind": "zip", "scheme": "hash",
+                "notes": "%d 个文件" % len(entries),
+            }
+        # VERSION 文件写回 dist，打包发布 zip 时跟着走
+        with open(os.path.join(assets_dir, "VERSION"), "w", encoding="ascii", newline="\n") as f:
+            for k in sorted(vers):
+                f.write("%s %s\n" % (k, vers[k]))
+        print("资源块 %d 个，合计 %.1f MB" % (
+            len(asset_groups), sum(v["size"] for v in asset_groups.values()) / 1024 / 1024))
 
-    notes = ""
-    if not args.no_notes:
-        md = os.path.join(ROOT, "docs", "release-v%s.md" % ver)
-        if os.path.exists(md):
-            with open(md, "r", encoding="utf-8") as f:
-                notes = f.read().strip()
-
+    # ---- 清单 ----
     manifest = {
         "app": "di-codex",
         "version": ver,
-        "released": "",
-        "notes": notes[:8000],
-        "base_url": args.base_url,
-        "components": comps,
+        "released": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "notes": args.notes[:8000],
+        "components": components,
+        "asset_groups": asset_groups,
     }
-    if not args.base_url:
-        manifest.pop("base_url")
-
+    if args.base_url:
+        manifest["base_url"] = args.base_url
     mpath = os.path.join(out_dir, "update.json")
     with open(mpath, "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
+    # 更新仓库里的历史清单（方便回滚 / 查旧版）
+    hist = os.path.join(out_dir, "history")
+    os.makedirs(hist, exist_ok=True)
+    shutil.copyfile(mpath, os.path.join(hist, "update-%s.json" % ver))
+
     print("输出目录:", out_dir)
-    for k, v in comps.items():
-        print("  %-7s v%-14s %8.1f KB  %s" % (k, v["version"], v["size"] / 1024, v["url"]))
+    for k, v in components.items():
+        print("  %-6s v%-14s %8.1f KB  %s" % (k, v["version"], v["size"] / 1024, v["url"]))
+    print("  资源块  %-14s %8.1f MB  %d 个" % (
+        "", sum(v["size"] for v in asset_groups.values()) / 1024 / 1024, len(asset_groups)))
     print("  清单    :", mpath)
-    if not args.base_url:
-        print("  提示    : 未指定 --base-url，程序会按 update.json 所在目录解析相对地址")
+
+    if args.prune or args.keep:
+        removed, kept = prune_old(out_dir, ver, args.keep)
+        if removed and args.prune:
+            for n in removed:
+                os.remove(os.path.join(out_dir, n))
+            print("  已清理旧资源包 %d 个（保留最近 %d 代）" % (len(removed), args.keep))
+        elif removed:
+            print("  可清理（加 --prune 生效）: %s" % ", ".join(removed[:5]))
     return 0
 
 

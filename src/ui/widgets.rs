@@ -117,6 +117,21 @@ pub fn nav_item(ui: &mut Ui, c: &Category, on: bool, _idx: usize) -> bool {
 
 /// 工具区一行。返回是否被点击（可点项才返回 true）。
 pub fn tool_item_ex(ui: &mut Ui, glyph: &str, name: &str, right: &str, on: bool, clickable: bool) -> bool {
+    tool_item_badge(ui, glyph, name, right, on, clickable, false)
+}
+
+/// 同 `tool_item_ex`，但图标右上角可以带一个**高亮小圆点**（有新版本时用）。
+///
+/// 圆点带一圈缓慢呼吸的光晕：静态截图里也明显，动起来又不刺眼。
+pub fn tool_item_badge(
+    ui: &mut Ui,
+    glyph: &str,
+    name: &str,
+    right: &str,
+    on: bool,
+    clickable: bool,
+    badge: bool,
+) -> bool {
     let h = 26.0;
     let sense = if clickable { Sense::click() } else { Sense::hover() };
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), h), sense);
@@ -155,12 +170,25 @@ pub fn tool_item_ex(ui: &mut Ui, glyph: &str, name: &str, right: &str, on: bool,
         FontId::proportional(9.0),
         theme::GOLD,
     );
+    // 有新版：图标右上角一个亮点 + 呼吸光晕
+    if badge {
+        let t = ui.input(|i| i.time) as f32;
+        let pulse = 0.5 + 0.5 * (t * 2.6).sin(); // 0..1
+        let c = egui::pos2(g.right() - 1.5, g.top() + 1.5);
+        let halo = Color32::from_rgba_unmultiplied(0xff, 0x6a, 0x3d, (90.0 * (1.0 - pulse)) as u8);
+        ui.painter().circle_filled(c, 3.0 + 2.4 * (1.0 - pulse), halo);
+        ui.painter().circle_filled(c, 2.6, Color32::from_rgb(0xff, 0x7a, 0x45));
+        ui.painter()
+            .circle_stroke(c, 2.6, Stroke::new(1.0, Color32::from_rgb(0xff, 0xd9, 0xb0)));
+    }
     ui.painter().text(
         egui::pos2(rect.left() + 38.0, rect.center().y),
         egui::Align2::LEFT_CENTER,
         name,
         FontId::proportional(12.5),
-        if on {
+        if badge {
+            theme::GOLD2
+        } else if on {
             theme::GOLD2
         } else {
             Color32::from_rgb(0xa3, 0x96, 0x7d)
@@ -171,10 +199,18 @@ pub fn tool_item_ex(ui: &mut Ui, glyph: &str, name: &str, right: &str, on: bool,
         egui::Align2::RIGHT_CENTER,
         right,
         FontId::proportional(10.0),
-        theme::DIM2,
+        if badge {
+            Color32::from_rgb(0xff, 0xa0, 0x6a)
+        } else {
+            theme::DIM2
+        },
     );
     if clickable && resp.hovered() {
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+    }
+    if badge {
+        // 呼吸动画需要持续重绘，否则圆点会停在某一帧
+        ui.ctx().request_repaint_after(std::time::Duration::from_millis(50));
     }
     clickable && resp.clicked()
 }
