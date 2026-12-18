@@ -28,11 +28,17 @@ $cargoBin = Split-Path $cargo
 $env:PATH = "$cargoBin;$env:PATH"
 
 # --- 定位 C 编译器（rusqlite bundled 需要）---
+# 查找顺序：$env:ZIG_PATH → PATH 上的 zig → 常见安装位置。
+# 没有 zig 时会退回 PATH 上的 gcc.exe（装了 MSYS2 / MinGW 即可）。
 $zig = Find-File @(
-    "D:\work\rust\zig\zig-x86_64-windows-0.17.1\zig.exe",
-    "D:\work\rust\zig\zig-windows-x86_64-0.14.1\zig.exe",
+    $env:ZIG_PATH,
+    "$env:LOCALAPPDATA\rust-bootstrap\zig\zig.exe",
     "$env:USERPROFILE\zig\zig.exe"
 )
+if (-not $zig) {
+    $onPath = Get-Command zig.exe -ErrorAction SilentlyContinue
+    if ($onPath) { $zig = $onPath.Source }
+}
 
 if ($zig) {
     Write-Host "[build] C 编译器: $zig (zig cc)" -ForegroundColor DarkGray
@@ -88,10 +94,10 @@ if ($zig) {
 }
 
 # --- dlltool ---
-# rustc 在 Windows GNU 目标下用 dlltool 生成导入库。本机实测：
+# rustc 在 Windows GNU 目标下用 dlltool 生成导入库。实测：
 #   * rustup 自带 self-contained\dlltool.exe 能跑 --version，但真正生成导入库时
 #     报 `CreateProcess` 失败（缺依赖 DLL），**不能用**；
-#   * D:\work\rust\dllshim\dlltool.exe（zig dlltool 的转发 shim）能正常产出 .lib。
+#   * 经 zig dlltool 转发的 shim 能正常产出 .lib（下文现场编译）。
 # 所以优先用 zig dlltool，其次用已有 shim，最后才退回 rustup 的那份。
 $binShim = Join-Path $root 'target\.ccshim'
 New-Item -ItemType Directory -Force -Path $binShim | Out-Null
@@ -119,7 +125,7 @@ if ($zigDlltool) {
         if ($stamp -eq $zigDlltool -and (Test-Path $shimExe)) { $needBuild = $false }
     }
     if ($needBuild) {
-        $known = Find-File @('D:\work\rust\dllshim\dlltool.exe')
+        $known = Find-File @("$env:LOCALAPPDATA\rust-bootstrap\dlltool.exe")
         if ($known) {
             Copy-Item $known $shimExe -Force
         } else {

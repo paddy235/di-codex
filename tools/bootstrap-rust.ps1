@@ -1,13 +1,18 @@
 # 无管理员权限自举 Rust 工具链（便携 MinGW-w64 + GNU toolchain）
-# 产物：D:\work\rust\mingw64  /  %USERPROFILE%\.cargo
+# 产物：$RUST_BOOTSTRAP_DIR\mingw64  /  %USERPROFILE%\.cargo
+#   默认目录：%LOCALAPPDATA%\rust-bootstrap
+#   可用环境变量 RUST_BOOTSTRAP_DIR 覆盖（指向已有的工具链目录）
 $ErrorActionPreference = 'Continue'
-$log = "D:\work\rust\bootstrap.log"
-New-Item -ItemType Directory -Force -Path "D:\work\rust" | Out-Null
+$bootstrapDir = if ($env:RUST_BOOTSTRAP_DIR) { $env:RUST_BOOTSTRAP_DIR }
+                else { Join-Path $env:LOCALAPPDATA 'rust-bootstrap' }
+$log = Join-Path $bootstrapDir 'bootstrap.log'
+New-Item -ItemType Directory -Force -Path $bootstrapDir | Out-Null
 function Log($m) { $t = Get-Date -Format 'HH:mm:ss'; "$t $m" | Tee-Object -FilePath $log -Append }
 Log "=== bootstrap start ==="
 
-$proxy = "socks5h://127.0.0.1:1080"
-$mingwDir = "D:\work\rust\mingw64"
+# 代理默认留空（直连）；国内网络可设 HTTPS_PROXY=socks5h://127.0.0.1:1080
+$proxy = if ($env:HTTPS_PROXY) { $env:HTTPS_PROXY } else { $env:HTTP_PROXY }
+$mingwDir = Join-Path $bootstrapDir 'mingw64'
 
 function Get-File($url, $out, $useProxy) {
     $args = @('-fL', '--retry', '3', '--connect-timeout', '20', '-o', $out, $url)
@@ -29,16 +34,16 @@ if (-not (Test-Path "$mingwDir\bin\gcc.exe")) {
     if (-not $asset) { $asset = $rel.assets | Where-Object { $_.name -match '\.zip$' -and $_.name -match 'x86_64' } | Select-Object -First 1 }
     if ($asset) {
         Log "asset: $($asset.name) ($([math]::Round($asset.size/1MB,1)) MB)"
-        $zip = "D:\work\rust\mingw.zip"
+        $zip = "$(Join-Path $bootstrapDir 'mingw.zip')"
         if (Get-File $asset.browser_download_url $zip $true) {
             Log "extracting..."
-            Expand-Archive -Path $zip -DestinationPath "D:\work\rust\mingw-extract" -Force
-            $inner = Get-ChildItem "D:\work\rust\mingw-extract" -Directory | Select-Object -First 1
+            Expand-Archive -Path $zip -DestinationPath "$(Join-Path $bootstrapDir 'mingw-extract')" -Force
+            $inner = Get-ChildItem "$(Join-Path $bootstrapDir 'mingw-extract')" -Directory | Select-Object -First 1
             if ($inner -and (Test-Path "$($inner.FullName)\bin\gcc.exe")) {
                 Move-Item $inner.FullName $mingwDir -Force
                 Log "mingw installed: $mingwDir"
             } else { Log "ERROR: unexpected mingw layout" }
-            Remove-Item $zip, "D:\work\rust\mingw-extract" -Recurse -Force -ErrorAction SilentlyContinue
+            Remove-Item $zip, "$(Join-Path $bootstrapDir 'mingw-extract')" -Recurse -Force -ErrorAction SilentlyContinue
         }
     } else { Log "ERROR: no mingw zip asset found" }
 } else { Log "mingw already present" }
@@ -47,7 +52,7 @@ if (-not (Test-Path "$env:USERPROFILE\.cargo\bin\rustup.exe")) {
     Log "--- fetching rustup-init (tuna mirror) ---"
     $env:RUSTUP_DIST_SERVER = "https://mirrors.tuna.tsinghua.edu.cn/rustup"
     $env:RUSTUP_UPDATE_ROOT = "https://mirrors.tuna.tsinghua.edu.cn/rustup/rustup"
-    $init = "D:\work\rust\rustup-init.exe"
+    $init = "$(Join-Path $bootstrapDir 'rustup-init.exe')"
     if (Get-File "https://mirrors.tuna.tsinghua.edu.cn/rustup/rustup/dist/x86_64-pc-windows-gnu/rustup-init.exe" $init $false) {
         Log "installing rust (gnu toolchain, minimal)..."
         $env:CARGO_HOME = "$env:USERPROFILE\.cargo"

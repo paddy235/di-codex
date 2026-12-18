@@ -1,5 +1,6 @@
 //! 主界面：顶栏 / 左分类导航 / 中卡片网格 / 右详情 / 底部状态栏。
 
+mod dummy_ground;
 mod fonts;
 mod theme;
 mod widgets;
@@ -9,6 +10,13 @@ use eframe::egui::{
     self, Align, Color32, CornerRadius, FontId, Layout, RichText, ScrollArea, Stroke, Vec2,
 };
 
+/// 顶层页面。图鉴与木桩训练场并列。
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Page {
+    Codex,
+    DummyGround,
+}
+
 pub struct CodexApp {
     codex: Codex,
     categories: Vec<Category>,
@@ -17,6 +25,8 @@ pub struct CodexApp {
     entries: Vec<Entry>,
     selected: usize,
     status: String,
+    page: Page,
+    ground: dummy_ground::DummyGround,
 }
 
 impl CodexApp {
@@ -47,11 +57,13 @@ impl CodexApp {
         Self {
             codex,
             categories,
-            active_category,
+            active_category: active,
             search: String::new(),
             entries,
             selected: 0,
             status,
+            page: Page::Codex,
+            ground: dummy_ground::DummyGround::default(),
         }
     }
 
@@ -109,9 +121,41 @@ impl CodexApp {
                                 .color(theme::DIM2),
                         );
                         ui.add_space(8.0);
-                        for (i, t) in ["收藏", "属性对比", "套装搭配", "图鉴"].iter().enumerate() {
-                            let on = i == 3;
-                            widgets::tab_button(ui, t, on);
+
+                        // 页面切换：木桩训练场 / 图鉴
+                        for (label, page) in [
+                            ("木桩训练场", Page::DummyGround),
+                            ("图鉴", Page::Codex),
+                        ] {
+                            let on = self.page == page;
+                            let w = label.chars().count() as f32 * 12.5 + 22.0;
+                            let (rect, resp) = ui.allocate_exact_size(
+                                Vec2::new(w, 26.0),
+                                egui::Sense::click(),
+                            );
+                            if on {
+                                ui.painter().rect_filled(
+                                    rect,
+                                    CornerRadius::same(4),
+                                    Color32::from_rgb(0x1c, 0x16, 0x10),
+                                );
+                                ui.painter().rect_stroke(
+                                    rect,
+                                    CornerRadius::same(4),
+                                    Stroke::new(1.0, theme::LINE2),
+                                    egui::StrokeKind::Inside,
+                                );
+                            }
+                            ui.painter().text(
+                                rect.center(),
+                                egui::Align2::CENTER_CENTER,
+                                label,
+                                FontId::proportional(12.0),
+                                if on { theme::GOLD2 } else { theme::DIM },
+                            );
+                            if resp.clicked() {
+                                self.page = page;
+                            }
                         }
                     });
                 });
@@ -378,8 +422,19 @@ impl eframe::App for CodexApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.top_bar(ctx);
         self.status_bar(ctx);
-        self.nav(ctx);
-        self.detail(ctx);
-        self.main_area(ctx);
+        match self.page {
+            Page::Codex => {
+                self.nav(ctx);
+                self.detail(ctx);
+                self.main_area(ctx);
+            }
+            Page::DummyGround => {
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::NONE.fill(theme::BG).inner_margin(egui::Margin::same(12)))
+                    .show(ctx, |ui| {
+                        self.ground.ui(ui);
+                    });
+            }
+        }
     }
 }

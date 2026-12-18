@@ -8,8 +8,8 @@ license = "MIT"
 repository = "https://gitee.com/paddy235/di-codex"
 
 [dependencies]
-eframe = { version = "0.29", default-features = false, features = ["default_fonts", "wgpu"] }
-egui = "0.29"
+eframe = { version = "0.32", default-features = false, features = ["default_fonts", "wgpu"] }
+egui = "0.32"
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
