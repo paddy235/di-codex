@@ -1,6 +1,7 @@
 //! 主界面：顶栏 / 左分类导航 / 中卡片网格 / 右详情 / 底部状态栏。
 
 mod assets;
+mod cbgstyle;
 mod fonts;
 mod icons;
 pub mod theme;
@@ -188,11 +189,22 @@ impl CodexApp {
     pub fn apply_boot_update(&mut self) {
         self.updater.open = true;
         self.updater.has_update = false;
-        // --update-apply=1：发现新版直接下载安装（自检/无人值守用）。
-        if std::env::args().any(|a| a == "--update-apply=1") {
-            self.updater.auto_apply_once = true;
-        }
         self.updater.start_check(false);
+    }
+
+    /// 启动参数 `--update-apply=1`：发现新版直接下载安装（自检/无人值守用）。
+    ///
+    /// 注意这一项要**独立**生效（不依赖 `--update`）：只写 `--update-apply=1`
+    /// 也应该触发检查并自动更新，否则静默自检发现版本后还得等用户点。
+    pub fn enable_update_auto_apply(&mut self) {
+        self.updater.auto_apply_once = true;
+        // 检查是静默做的，但升级过程要能看到进度，所以窗口打开
+        self.updater.open = true;
+        // 若启动自检还没开始，立刻补一次（auto_apply_once 会在结果回来时触发安装）；
+        // 已经在查则什么都不做，等这次结果即可。
+        if !self.updater.busy() {
+            self.updater.start_check(false);
+        }
     }
 
     /// 由更新程序重启拉起时（`--updated=1`）：状态栏给一句“已更新到 vX”。
@@ -746,35 +758,151 @@ impl CodexApp {
                 ScrollArea::vertical()
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
-                        ui.add_space(12.0);
-
-                        // 卡片宽度固定在一个舒适区间；列数随窗口自适应，
-                        // 剩余宽度留白而不是把卡片拉宽。
-                        const CARD_W: f32 = 196.0;
-                        const GAP: f32 = 10.0;
-                        const PAD: f32 = 14.0;
-                        let avail = (ui.available_width() - PAD * 2.0).max(CARD_W);
-                        let cols = (((avail + GAP) / (CARD_W + GAP)).floor() as usize).max(1);
-
-                        for (row, chunk) in entries.chunks(cols).enumerate() {
-                            ui.horizontal(|ui| {
-                                ui.add_space(PAD);
-                                for (j, e) in chunk.iter().enumerate() {
-                                    let idx = row * cols + j;
-                                    if widgets::entry_card(ui, e, CARD_W, idx == sel) {
-                                        clicked = Some(idx);
-                                    }
-                                }
-                            });
-                            ui.add_space(GAP);
-                        }
-                        ui.add_space(PAD);
+                        ui.add_space(10.0);
+                        let cat = self.active_category.clone();
+                        clicked = self.cbg_grid(ui, &cat, &entries, sel);
+                        ui.add_space(14.0);
                     });
 
                 if let Some(i) = clicked {
                     self.selected = i;
                 }
             });
+    }
+
+    /// 把当前分类的条目按藏宝阁的分档排版铺开。
+    ///
+    /// 分组规则对齐藏宝阁商品详情页：
+    ///   * 宝石 → 五星 / 四星 / 三星 / 二星（最高5星）/ 一星
+    ///   * 符文 → 金色 / 蓝色 / 白色
+    ///   * 套装 → 按套装名（一套一档）
+    ///   * 职业 → 按职业名
+    ///   * 其它 → 按稀有度（传奇 / 套装 / …）
+    ///
+    /// 每组一个小标题 + 一排藏宝阁格子；空组不显示（与藏宝阁"无"的处理不同，
+    /// 图鉴里没必要留空档）。
+    fn cbg_grid(
+        &mut self,
+        ui: &mut egui::Ui,
+        cat: &str,
+        entries: &[Entry],
+        sel: usize,
+    ) -> Option<usize> {
+        if entries.is_empty() {
+            ui.add_space(30.0);
+            ui.horizontal(|ui| {
+                ui.add_space(20.0);
+                ui.label(RichText::new("没有匹配的条目").size(12.0).color(theme::DIM));
+            });
+            return None;
+        }
+
+        // 分组顺序 + 组名
+        let group_key = |e: &Entry| -> (i32, String) {
+            match cat {
+                "gem" => {
+                    let s = e.stars.clamp(1, 5);
+                    (6 - s, format!("{s}星"))
+                }
+                "rune" => {
+                    let (rank, name) = if e.subtitle.contains("金色") {
+                        (0, "金色符文")
+                    } else if e.subtitle.contains("蓝色") {
+                        (1, "蓝色符文")
+                    } else {
+                        (2, "白色符文")
+                    };
+                    (rank, name.to_string())
+                }
+                "set" => {
+                    if e.set_name.is_empty() {
+                        (99, "套装".to_string())
+                    } else {
+                        (0, e.set_name.clone())
+                    }
+                }
+                "class" => {
+                    let n = e.subtitle.split(" · ").next().unwrap_or("职业");
+                    (0, n.to_string())
+                }
+                "legend" => {
+                    let n = crate::data::legend_slot_zh(&e.slot).to_string();
+                    (crate::data::legend_slot_rank(&e.slot) as i32, n)
+                }
+                "pet" => (0, "使魔".to_string()),
+                "char" => (0, "人物".to_string()),
+                _ => (0, cat.to_string()),
+            }
+        };
+
+        // 保持 entries 原顺序（稀有度/星级已排过），只做稳定分组
+        let mut order: Vec<(i32, String)> = Vec::new();
+        for e in entries {
+            let k = group_key(e);
+            if !order.iter().any(|(_, n)| n == &k.1) {
+                order.push(k);
+            }
+        }
+        order.sort_by(|a, b| a.0.cmp(&b.0));
+
+        let mut clicked = None;
+        // 竖长条框只给装备用（藏宝阁的装备格子就是 1:2）；
+        // 宝石/符文/宠物/职业在藏宝阁里都是正方格，图标更清楚。
+        let tall = matches!(cat, "set" | "legend");
+        let max_w = if tall { 96.0 } else { 92.0 };
+
+        // 宠物在种子数据里没有图标名，按 `assets/cbg/pet/` 的顺序分配真实宠物图，
+        // 避免四条宠物共用同一张占位图（分配是稳定的：同一条目永远同一张）。
+        let pet_icons: Vec<String> = if cat == "pet" {
+            self.icons
+                .cbg_names
+                .iter()
+                .filter(|n| n.starts_with("pet/"))
+                .cloned()
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let entries: Vec<Entry> = if pet_icons.is_empty() {
+            entries.to_vec()
+        } else {
+            entries
+                .iter()
+                .enumerate()
+                .map(|(i, e)| {
+                    let mut e = e.clone();
+                    e.icon_file = pet_icons[i % pet_icons.len()].clone();
+                    e
+                })
+                .collect()
+        };
+        let entries = &entries[..];
+
+        ui.horizontal(|ui| {
+            ui.add_space(14.0);
+            ui.vertical(|ui| {
+                ui.set_max_width(ui.available_width() - 8.0);
+                for (_, name) in &order {
+                    let items: Vec<(usize, Entry)> = entries
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, e)| &group_key(e).1 == name)
+                        .map(|(i, e)| (i, e.clone()))
+                        .collect();
+                    if items.is_empty() {
+                        continue;
+                    }
+                    cbgstyle::section_title(ui, name, Some(&format!("{} 件", items.len())));
+                    if let Some(i) =
+                        cbgstyle::grid(ui, &items, &mut self.icons, sel, tall, max_w)
+                    {
+                        clicked = Some(i);
+                    }
+                    ui.add_space(4.0);
+                }
+            });
+        });
+        clicked
     }
 
     /// 中栏顶部的八件总览：图标 + 部位名，点击跳到该件的卡片。
@@ -1186,24 +1314,33 @@ impl CodexApp {
                     return;
                 };
 
-                // 头部
+                // 头部：藏宝阁的详情头是「大图标 + 名字（等级/品质色）」+ 副标题
                 egui::Frame::none()
+                    .fill(Color32::from_rgb(0x0f, 0x0c, 0x08))
                     .inner_margin(egui::Margin::symmetric(13.0, 11.0))
                     .stroke(Stroke::new(1.0, theme::LINE))
                     .show(ui, |ui| {
                         ui.horizontal(|ui| {
-                            widgets::portrait(ui, &e, 58.0);
+                            widgets::portrait(ui, &e, 62.0);
+                            ui.add_space(10.0);
                             ui.vertical(|ui| {
                                 ui.label(
                                     RichText::new(&e.name)
-                                        .size(14.5)
+                                        .size(15.0)
                                         .strong()
-                                        .color(Color32::from_rgb(0xf2, 0xe6, 0xce)),
+                                        .color(title_color(&e)),
                                 );
                                 ui.add_space(3.0);
+                                if e.stars > 0 {
+                                    ui.label(
+                                        RichText::new(format!("★ ×{}", e.stars))
+                                            .size(9.5)
+                                            .color(Color32::from_rgb(0xff, 0xd4, 0x79)),
+                                    );
+                                }
                                 ui.label(
                                     RichText::new(&e.subtitle)
-                                        .size(10.5)
+                                        .size(10.0)
                                         .color(theme::DIM2),
                                 );
                             });
@@ -1663,6 +1800,31 @@ impl CodexApp {
         if resp.clicked() {
             self.upgrade_tier = idx;
         }
+    }
+}
+
+/// 详情页标题配色：藏宝阁按品质上色（橙装橙、套装绿、宝石按星级）。
+fn title_color(e: &Entry) -> Color32 {
+    match e.category.as_str() {
+        "legend" => Color32::from_rgb(0xfe, 0x9a, 0x39),
+        "set" => Color32::from_rgb(0x8f, 0xdc, 0xa4),
+        "gem" => match e.stars {
+            5 => Color32::from_rgb(0xff, 0xc8, 0x66),
+            4 => Color32::from_rgb(0xc3, 0xad, 0xea),
+            3 => Color32::from_rgb(0x8f, 0xc8, 0xff),
+            _ => Color32::from_rgb(0xf0, 0x9a, 0x9a),
+        },
+        "rune" => {
+            if e.subtitle.contains("金色") {
+                Color32::from_rgb(0xf2, 0xc0, 0x7a)
+            } else if e.subtitle.contains("蓝色") {
+                Color32::from_rgb(0x9f, 0xdc, 0xec)
+            } else {
+                Color32::from_rgb(0xd8, 0xd2, 0xc4)
+            }
+        }
+        "pet" => Color32::from_rgb(0xc3, 0xad, 0xea),
+        _ => Color32::from_rgb(0xf2, 0xe6, 0xce),
     }
 }
 

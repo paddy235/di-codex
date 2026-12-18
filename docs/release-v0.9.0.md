@@ -18,17 +18,23 @@
 **用户数据不受影响**：`data/codex.db` 不在任何升级包里，替换前还会把同名文件备份到
 `_update_backup/<时间戳>/`，出问题可以手工回滚。
 
-## 二、图标资源按目录拆块
+## 二、图标资源按目录拆块（单块上限 6 MB）
 
-原来整包 215 MB / 6082 个文件，每次更新哪怕只改了 3 张图也要整包重下。现在按子目录拆成
-19 块，单块超过 40 MB 再按文件名哈希平分成几块：
+原来整包 215 MB / 6082 个文件，每次更新哪怕只改了 3 张图也要整包重下。现在按子目录拆块，
+单块超过 **6 MB** 时用**贪心装箱**（按名字哈希排序后依次塞，超限就开新桶）继续切分。
+
+为什么是 6 MB 而不是更大：**Gitee 的 raw 对超过约 10 MB 的单文件强制要求登录**
+（返回 `large file require login for access`），匿名取不到。要让 Gitee 能当主源，
+每个包必须落在 10 MB 以内，6 MB 留了余量。
+
+最终切成 **48 块，最大 7.9 MB**：
 
 ```
-cbg/essence/part1..4   121 MB  → 拆成 4 块，最大 33 MB
-cbg/inventory           36 MB
-legendgear              28 MB
-icons                   12 MB
-cbg/shizhuang          6.4 MB
+cbg/essence/part1..21   155.7 MB
+cbg/inventory/part1..7   36.2 MB
+legendgear/part1..5      28.2 MB
+icons/part1..2           12.0 MB
+cbg/shizhuang/part1..2    6.8 MB
 cbg/prop / pet / avatarbox / head / others / wingReforge
 gems2 / gems / classface / runes / setgear
 ```
@@ -40,16 +46,21 @@ gems2 / gems / classface / runes / setgear
 
 ## 三、多镜像自动探测
 
-更新源不再是一个写死的地址，程序按顺序探测候选镜像，**第一个能取到合法清单的就用它**：
+更新源不再是一个写死的地址，程序按顺序探测候选镜像，**第一个能取到合法清单的就用它**。
+顺序是「国内优先，GitHub 兜底」：
 
-1. `raw.githubusercontent.com`（GitHub 源站）
-2. `ghproxy.net`（GitHub 加速）
+1. `gitee.com`（**主源**，国内直连，和代码仓库同一套账号）
+2. `cdn.jsdelivr.net`（GitHub CDN 镜像）
 3. `raw.gitmirror.com`（GitHub 镜像）
-4. `cdn.jsdelivr.net`（jsDelivr CDN）
-5. `gitee.com`（国内兜底）
+4. `ghproxy.net`（GitHub 加速）
+5. `raw.githubusercontent.com`（**源站兜底**，国内经常不通）
 
-实测三个镜像里前两个不通（GitHub 报 12002 无法连接、加速镜像超时），程序自动降级到第三个
-并正常完成更新，界面「镜像探测」里能看到每个地址的成败与原因。
+实测：三个镜像里前两个不通时（GitHub 报 12002 无法连接、加速镜像超时），程序自动降级
+到可用那个并正常完成更新；换成默认配置时 Gitee 主源一次命中。界面「镜像探测」里能看到
+每个地址的成败与原因。
+
+更新资产放在**独立仓库** [`di-codex-update`](https://gitee.com/paddy235/di-codex-update)，
+与代码仓库分开，避免 215 MB 的资源包压进代码历史。
 
 也可以在 `update-config.json` 里写 `mirrors` 数组自定义顺序，或用 `manifest_url` 固定一个地址；
 环境变量 `DI_CODEX_UPDATE_URL`、启动参数 `--update-url=` 可临时覆盖。
@@ -73,8 +84,7 @@ exe 在运行时锁着自己，所以流程是：
 
 ## 六、发布仓库只留最近两代
 
-更新资产放在**独立仓库**（`di-codex-update`）里，与代码仓库分开，避免几百 MB 的图标包
-压进代码历史。发布工具的 `--keep 2 --prune` 只保留最近两代**资源包**：
+发布工具的 `--keep 2 --prune` 只保留最近两代**资源包**：
 
 - 文本类（`seed.json` 数据包、exe 包，都是几百 KB ~ 3.5 MB）**全量保留**，方便回滚到任意历史数据
 - 图片类资源包只留最近 2 代，更早的删掉
@@ -90,6 +100,19 @@ exe 在运行时锁着自己，所以流程是：
 ```
 
 调试用环境变量：`DI_CODEX_UPDATE_NO_RESTART=1` 只做替换不重启（自检时避免进程反复重启）。
+
+注意 `--update-apply=1` **独立生效**（不需要同时给 `--update`）：它会让程序自己打开更新窗、
+检查并按计划安装，适合无人值守验证。
+
+## 实测记录（本机，真实 Gitee 源）
+
+| 场景 | 结果 |
+|---|---|
+| 仅 bump `runes` 一块 | 只下载 633 KB（整包 215 MB），重启后复查“已是最新” |
+| data 旧 + assets 全缺 | data + 48 块全部装上，assets 6082 文件 / 251.2 MB，重启后复查通过 |
+| 前两个镜像不通 | 自动降级到第三个可用镜像完成检查 |
+| 默认配置（无参数） | Gitee 主源一次命中 |
+| exe 包升级 | 下载 → 校验 → `di-codex.new.exe` → 隐藏脚本替换 → 新进程带 `--updated=1` 起来 |
 
 ## 界面截图
 

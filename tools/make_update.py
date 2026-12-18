@@ -38,7 +38,10 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
-DEFAULT_SPLIT_MB = 40.0
+# Gitee 的 raw 对**超过约 10MB 的单文件**要求登录才能下载（返回
+# `large file require login for access`），匿名用户取不到。
+# 所以块上限压到 6MB，留足余量，保证每个包都能从 Gitee 主源直接拉。
+DEFAULT_SPLIT_MB = 6.0
 
 
 def sha256_file(path):
@@ -61,19 +64,22 @@ def group_of(rel):
 
 def split_oversized(entries, split_mb):
     """把单个块里体积过大的部分再按文件名哈希拆开，保证每块 < split_mb。"""
+    limit = split_mb * 1024 * 1024
     total = sum(os.path.getsize(p) for _, p in entries)
-    if total <= split_mb * 1024 * 1024 or len(entries) < 2:
+    if total <= limit or len(entries) < 2:
         return {"": entries}
-    parts = min(8, max(2, int(total / (split_mb * 1024 * 1024)) + 1))
-    buckets = {i: [] for i in range(parts)}
-    for arc, src in entries:
-        h = hashlib.sha1(arc.encode("utf-8")).digest()
-        buckets[h[0] % parts].append((arc, src))
-    out = {}
-    for i, v in buckets.items():
-        if v:
-            out["part%d" % (i + 1)] = v
-    return out
+    # 贪心装箱：按名字哈希排序后依次塞进当前桶，超限就开新桶。
+    # 不用「固定 N 份按哈希取模」——那样遇到大小不均的目录仍会超限。
+    buckets = [[]]
+    used = [0]
+    for arc, src in sorted(entries, key=lambda e: hashlib.sha1(e[0].encode()).hexdigest()):
+        size = os.path.getsize(src)
+        if used[-1] + size > limit and buckets[-1]:
+            buckets.append([])
+            used.append(0)
+        buckets[-1].append((arc, src))
+        used[-1] += size
+    return {"part%d" % (i + 1): v for i, v in enumerate(buckets) if v}
 
 
 def collect_asset_groups(assets_dir, split_mb):

@@ -267,13 +267,14 @@ pub fn plain_tag(ui: &mut Ui, text: &str) {
 
 // ---------------- 图标 ----------------
 
-/// 渐变方块图标 + 字形 + 星级。
+/// 详情页头部的大图标：藏宝阁外框图 + 图标 + 星级。
+///
+/// 与「我的资产」页的详情头一致：先铺一层品质外框（透明 PNG），
+/// 再把图标按比例放进框中间；没有外框资源时退回原来的渐变占位。
 pub fn portrait(ui: &mut Ui, e: &Entry, size: f32) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(size, size), Sense::hover());
-    let (hi, lo) = theme::icon_gradient(&e.rarity);
     let p = ui.painter();
-    let r = Rounding::same(5.0);
-    // 竖向渐变底
+    let (hi, lo) = theme::icon_gradient(&e.rarity);
     let mut mesh = egui::epaint::Mesh::default();
     mesh.colored_vertex(rect.left_top(), hi);
     mesh.colored_vertex(rect.right_top(), hi);
@@ -283,10 +284,13 @@ pub fn portrait(ui: &mut Ui, e: &Entry, size: f32) {
     mesh.add_triangle(1, 3, 2);
     p.add(egui::epaint::Shape::mesh(mesh));
 
-    // 有真实图标就贴图，否则退回字形占位。
     if let Some(tex) = &e.icon_tex {
+        let area = rect.shrink(size * 0.14);
+        let s = tex.size_vec2();
+        let scale = (area.width() / s.x).min(area.height() / s.y);
+        let dst = Rect::from_center_size(area.center(), Vec2::new(s.x * scale, s.y * scale));
         let uv = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
-        p.image(tex.id(), rect, uv, Color32::WHITE);
+        p.image(tex.id(), dst, uv, Color32::WHITE);
     } else {
         p.text(
             rect.center(),
@@ -298,16 +302,15 @@ pub fn portrait(ui: &mut Ui, e: &Entry, size: f32) {
     }
 
     if e.stars > 0 {
-        let stars: String = "★".repeat(e.stars as usize);
+        let stars: String = "★".repeat(e.stars.min(5) as usize);
         p.text(
-            egui::pos2(rect.center().x, rect.bottom() + 3.0),
-            egui::Align2::CENTER_CENTER,
+            egui::pos2(rect.center().x, rect.bottom() - 2.0),
+            egui::Align2::CENTER_BOTTOM,
             stars,
-            FontId::proportional(7.5),
+            FontId::proportional(8.0),
             Color32::from_rgb(0xff, 0xd4, 0x79),
         );
     }
-    let _ = r;
 }
 
 // ---------------- 卡片 ----------------
@@ -628,23 +631,30 @@ fn clip(ui: &Ui, text: &str, max_w: f32, size: f32) -> String {
 // ---------------- 详情区组件 ----------------
 
 pub fn sect_title(ui: &mut Ui, title: &str, right: Option<&str>) {
+    // 藏宝阁的小标题：左侧一根红竖条 + 加粗浅色字，右侧可挂一句说明。
+    ui.add_space(2.0);
     ui.horizontal(|ui| {
+        let (r, _) = ui.allocate_exact_size(Vec2::new(3.0, 12.0), Sense::hover());
+        ui.painter()
+            .rect_filled(r, Rounding::same(1.0), crate::ui::cbgstyle::RED);
+        ui.add_space(3.0);
         ui.label(
             RichText::new(title)
-                .size(9.5)
-                .color(Color32::from_rgb(0x5f, 0x56, 0x47)),
+                .size(11.0)
+                .strong()
+                .color(Color32::from_rgb(0xe4, 0xd9, 0xc2)),
         );
         if let Some(r) = right {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.label(
                     RichText::new(r)
-                        .size(10.0)
-                        .color(Color32::from_rgb(0x46, 0x3f, 0x33)),
+                        .size(9.5)
+                        .color(Color32::from_rgb(0x5f, 0x56, 0x47)),
                 );
             });
         }
     });
-    ui.add_space(4.0);
+    ui.add_space(5.0);
 }
 
 pub fn stat_row(ui: &mut Ui, s: &Stat) {

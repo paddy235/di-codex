@@ -32,6 +32,7 @@ fn main() -> eframe::Result<()> {
     //   --updated=1                            由更新程序重启拉起（用于提示“已更新”）
     let mut boot_assets: Option<String> = None;
     let mut boot_update = false;
+    let mut boot_update_apply = false;
     let mut update_url: Option<String> = None;
     let mut boot_updated = false;
     for a in std::env::args().skip(1) {
@@ -52,6 +53,9 @@ fn main() -> eframe::Result<()> {
         } else if a == "--assets" {
             boot_assets = Some(String::new());
         } else if a == "--update" {
+            boot_update = true;
+        } else if a == "--update-apply=1" {
+            boot_update_apply = true;
             boot_update = true;
         } else if let Some(v) = a.strip_prefix("--update-url=") {
             update_url = Some(v.to_string());
@@ -78,6 +82,9 @@ fn main() -> eframe::Result<()> {
             app.apply_boot_legend(boot_cat.clone(), boot_class.clone(), boot_lslot.clone());
             if boot_update {
                 app.apply_boot_update();
+            }
+            if boot_update_apply {
+                app.enable_update_auto_apply();
             }
             if boot_updated {
                 app.notice_updated();

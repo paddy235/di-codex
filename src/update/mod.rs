@@ -282,10 +282,9 @@ fn default_true() -> bool {
 /// 程序逐个探测，第一个能取到合法清单的就用；全都失败才报“检查失败”，
 /// 完全不影响离线使用。
 pub const DEFAULT_MIRRORS: &[&str] = &[
-    // 主源：Gitee（国内直连）
+    // 主源：Gitee（国内直连）。注意 Gitee 仓库默认分支是 master。
     "https://gitee.com/paddy235/di-codex-update/raw/master/update.json",
-    "https://gitee.com/paddy235/di-codex-update/raw/main/update.json",
-    // 国内 CDN / GitHub 加速镜像
+    // 国内 CDN / GitHub 加速镜像（GitHub 侧分支是 main）
     "https://cdn.jsdelivr.net/gh/paddy235/di-codex-update@main/update.json",
     "https://raw.gitmirror.com/paddy235/di-codex-update/main/update.json",
     "https://ghproxy.net/https://raw.githubusercontent.com/paddy235/di-codex-update/main/update.json",
@@ -555,7 +554,14 @@ impl Updater {
         };
         ["exe", "data", "assets"]
             .into_iter()
-            .filter(|k| needs_update(k, m, &self.local))
+            .filter(|k| {
+                // 资源可能只有分块（清单里没有 assets 整包），
+                // 这时只要还有块要更新，assets 也算“要更新”。
+                if *k == "assets" && self.asset_groups.iter().any(|g| g.new) {
+                    return true;
+                }
+                needs_update(k, m, &self.local)
+            })
             .map(|s| s.to_string())
             .collect()
     }
@@ -1025,14 +1031,15 @@ fn apply_components(
 
     // 下载 + 校验 + 解包到各自 staging 目录。
     for name in &job.comps {
+        // assets 走了分块：清单里通常没有独立的 assets 整包，
+        // 这里不能当错误处理，直接跳过（块在下面单独下）。
+        if name == "assets" && !job.groups.is_empty() {
+            continue;
+        }
         let c = manifest
             .components
             .get(name)
             .ok_or_else(|| format!("清单里没有 {name} 组件"))?;
-        // assets 整包只在清单没有分块时才用（老清单兼容）
-        if name == "assets" && !job.groups.is_empty() {
-            continue;
-        }
         fetch_and_extract(base, name, c, &stage_root, tx, &mut done, total)?;
     }
 
