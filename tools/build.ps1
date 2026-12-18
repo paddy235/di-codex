@@ -129,7 +129,8 @@ $srcAssets = Join-Path $root 'assets'
 if (Test-Path $srcAssets) {
     $dstAssets = Join-Path $dist 'assets'
     New-Item -ItemType Directory -Force -Path $dstAssets | Out-Null
-    robocopy $srcAssets $dstAssets /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
+    # /MIR 会连带镜像外部脚本的临时目录（assets\cbg 有 200+MB），必须排除
+    robocopy $srcAssets $dstAssets /MIR /XD (Join-Path $srcAssets 'cbg') /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "复制 assets 失败 (robocopy exit $LASTEXITCODE)" }
     $n = (Get-ChildItem $dstAssets -Recurse -File | Measure-Object).Count
     Write-Host "[build] 图标已同步: dist\assets ($n 个文件)" -ForegroundColor DarkGray

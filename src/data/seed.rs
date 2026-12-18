@@ -116,6 +116,25 @@ const ADDED_COLUMNS: &[(&str, &str)] = &[
 /// 导致传奇页大量卡片退化成占位图）。
 const SEED_VERSION: &str = "5";
 
+/// 当前**磁盘上** `data/seed.json` 的版本指纹（SHA-256 前 12 位）。
+///
+/// 为什么不用 JSON 里的 `seed_version` 字段：
+///
+/// * 那个字段是给“结构变更”用的标记，由数据生成器维护，实测出现过
+///   内容改了但版本号没动的情况，靠它判断会漏更新；
+/// * 自更新允许只换 `data/`（exe 不动），这时编译期常量还是老值，
+///   只有磁盘上的内容变了 —— 内容指纹天然覆盖这种情况。
+///
+/// 指纹变了就说明数据变了，`seed_if_empty` 会重建表。
+pub fn seed_version() -> String {
+    if let Some(p) = seed_json_path() {
+        if let Ok(hex) = crate::update::file_sha256(&p) {
+            return hex.chars().take(12).collect();
+        }
+    }
+    SEED_VERSION.to_string()
+}
+
 pub fn migrate(conn: &Connection) -> SqlResult<()> {
     conn.execute_batch(SCHEMA)?;
     for (name, decl) in ADDED_COLUMNS {
@@ -262,7 +281,9 @@ pub fn seed_if_empty(conn: &Connection) -> SqlResult<()> {
     let cur: Option<String> = conn
         .query_row("SELECT value FROM \"meta\" WHERE key='seed_version'", [], |r| r.get(0))
         .ok();
-    let same_version = cur.as_deref() == Some(SEED_VERSION);
+    // 以磁盘上 seed.json 的版本为准：只换 data/ 的自更新不会改编译期常量。
+    let want_version = seed_version();
+    let same_version = cur.as_deref() == Some(want_version.as_str());
     if n > 0 && same_version {
         return Ok(());
     }
@@ -271,7 +292,7 @@ pub fn seed_if_empty(conn: &Connection) -> SqlResult<()> {
         eprintln!(
             "[di-codex] 种子数据版本 {} -> {}，重建数据表",
             cur.as_deref().unwrap_or("(未知)"),
-            SEED_VERSION
+            want_version
         );
         conn.execute_batch(
             "DELETE FROM entry_stat; DELETE FROM entry; \
@@ -355,7 +376,7 @@ pub fn seed_if_empty(conn: &Connection) -> SqlResult<()> {
     // 版本标记必须在同一批数据写完之后单独写，避免半途失败留下"已升级"的假象。
     conn.execute(
         "INSERT OR REPLACE INTO \"meta\"(key,value) VALUES('seed_version', ?1)",
-        params![SEED_VERSION],
+        params![want_version],
     )?;
 
     // 宝石升级总表整段存成 JSON（结构简单、只读，没必要拆多张表）。

@@ -1,0 +1,34 @@
+{
+  "app": "di-codex",
+  "version": "0.9.0",
+  "released": "",
+  "notes": "",
+  "components": {
+    "exe": {
+      "version": "0.9.0",
+      "url": "di-codex-0.9.0-exe.zip",
+      "sha256": "f63ed89239efedbcd7e1afc8152493cfe6b5222077f5fc552dc7e43979a59c2c",
+      "size": 3584210,
+      "kind": "zip",
+      "notes": "程序本体（下载后替换 di-codex.exe，需重启）"
+    },
+    "data": {
+      "version": "9ba27705afc8",
+      "url": "di-codex-0.9.0-data-9ba27705afc8.zip",
+      "sha256": "48a2a285b0fc8433481569f79e6b07b3bbf79d76217e3dd2ae6d6db653aad079",
+      "size": 169764,
+      "kind": "zip",
+      "scheme": "hash",
+      "notes": "图鉴数据；exe 按 seed_version 自动重建数据库（不动历史记录以外的用户数据）"
+    },
+    "assets": {
+      "version": "b97d733a1091",
+      "url": "di-codex-0.9.0-assets-b97d733a.zip",
+      "sha256": "18549193b061722a3b986d92a874c84114cae8986ebf7df366e655988c0c311c",
+      "size": 225312444,
+      "kind": "zip",
+      "scheme": "hash",
+      "notes": "图标资源（6081 个文件），替换 assets/ 下的同名文件"
+    }
+  }
+}

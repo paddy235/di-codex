@@ -9,6 +9,7 @@
 #![cfg_attr(all(not(debug_assertions), not(feature = "console")), windows_subsystem = "windows")]
 
 mod data;
+mod update;
 mod ui;
 
 use eframe::egui;
@@ -25,6 +26,14 @@ fn main() -> eframe::Result<()> {
     let mut boot_lslot = None;
     let mut boot_cat = None;
     let mut boot_gem_upgrade = false;
+    //   --assets[=login]                       直接进「我的资产」页（login=顺带模拟登录）
+    //   --update                               打开「检查更新」窗并立即检查
+    //   --update-url=<url>                     临时覆盖更新清单地址
+    //   --updated=1                            由更新程序重启拉起（用于提示“已更新”）
+    let mut boot_assets: Option<String> = None;
+    let mut boot_update = false;
+    let mut update_url: Option<String> = None;
+    let mut boot_updated = false;
     for a in std::env::args().skip(1) {
         if let Some(v) = a.strip_prefix("--set=") {
             boot_set = Some(v.to_string());
@@ -38,6 +47,16 @@ fn main() -> eframe::Result<()> {
             boot_cat = Some(v.to_string());
         } else if a == "--gem=upgrade" {
             boot_gem_upgrade = true;
+        } else if let Some(v) = a.strip_prefix("--assets=") {
+            boot_assets = Some(v.to_string());
+        } else if a == "--assets" {
+            boot_assets = Some(String::new());
+        } else if a == "--update" {
+            boot_update = true;
+        } else if let Some(v) = a.strip_prefix("--update-url=") {
+            update_url = Some(v.to_string());
+        } else if a == "--updated=1" {
+            boot_updated = true;
         }
     }
 
@@ -54,11 +73,20 @@ fn main() -> eframe::Result<()> {
         "di-codex",
         options,
         Box::new(move |cc| {
-            let mut app = ui::CodexApp::new(cc);
+            let mut app = ui::CodexApp::new(cc, update_url.clone());
             app.apply_boot_filter(boot_set.clone(), boot_slot.clone());
             app.apply_boot_legend(boot_cat.clone(), boot_class.clone(), boot_lslot.clone());
+            if boot_update {
+                app.apply_boot_update();
+            }
+            if boot_updated {
+                app.notice_updated();
+            }
             if boot_gem_upgrade {
                 app.apply_boot_gem_upgrade();
+            }
+            if let Some(mode) = boot_assets.clone() {
+                app.apply_boot_assets(&mode);
             }
             Ok(Box::new(app))
         }),

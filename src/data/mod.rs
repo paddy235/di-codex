@@ -605,3 +605,7 @@ fn slot_rank(subtitle: &str) -> usize {
 pub fn slot_rank_pub(subtitle: &str) -> usize {
     slot_rank(subtitle)
 }
+
+/// 角色资产（藏宝阁风格）数据模型 + 模拟数据。
+pub mod assets;
+pub mod cbg;

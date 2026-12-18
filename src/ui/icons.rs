@@ -46,6 +46,31 @@ pub fn icon_dirs() -> Vec<PathBuf> {
     out
 }
 
+/// 藏宝阁风格资源：`assets/cbg/<子目录>/<文件名>`。
+///
+/// 这些图的**目录名有语义**（外框在 `others/`、货币在 `prop/`、宠物在 `pet/`），
+/// 而且不同子目录可能出现同名文件，所以索引键保留「子目录/文件名」。
+pub fn cbg_dirs() -> Vec<(PathBuf, String)> {
+    let mut out = Vec::new();
+    if let Some(root) = assets_root() {
+        let cbg = root.join("cbg");
+        if cbg.is_dir() {
+            if let Ok(rd) = std::fs::read_dir(&cbg) {
+                for e in rd.flatten() {
+                    let p = e.path();
+                    if p.is_dir() {
+                        if let Some(n) = p.file_name().and_then(|s| s.to_str()) {
+                            let key = n.to_string();
+                            out.push((p.clone(), key));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
 /// 已加载的图标纹理缓存（按文件名）。
 #[derive(Default)]
 pub struct IconCache {
@@ -55,6 +80,9 @@ pub struct IconCache {
     pub names: Vec<String>,
     /// 文件名 → 所在目录，避免每次探测。
     locate: HashMap<String, PathBuf>,
+    /// 藏宝阁资源：键是「子目录/文件名」，与 `names` 分开，避免污染图鉴的图标猜测。
+    pub cbg_names: Vec<String>,
+    cbg_locate: HashMap<String, PathBuf>,
 }
 
 impl IconCache {
@@ -77,16 +105,49 @@ impl IconCache {
         }
         names.sort();
         names.dedup();
+
+        // 藏宝阁资源（含子目录语义），键为 "子目录/文件名"
+        let mut cbg_names = Vec::new();
+        let mut cbg_locate = HashMap::new();
+        for (dir, sub) in cbg_dirs() {
+            if let Ok(rd) = std::fs::read_dir(&dir) {
+                for e in rd.flatten() {
+                    let p = e.path();
+                    if p.extension().and_then(|s| s.to_str()) != Some("png") {
+                        continue;
+                    }
+                    let Some(n) = p.file_name().and_then(|s| s.to_str()) else {
+                        continue;
+                    };
+                    let key = if sub.is_empty() {
+                        n.to_string()
+                    } else {
+                        format!("{sub}/{n}")
+                    };
+                    cbg_names.push(key.clone());
+                    cbg_locate.insert(key, dir.clone());
+                }
+            }
+        }
+        cbg_names.sort();
+
         Self {
             map: HashMap::new(),
             dirs,
             names,
             locate,
+            cbg_names,
+            cbg_locate,
         }
     }
 
     pub fn is_empty(&self) -> bool {
         self.names.is_empty()
+    }
+
+    /// 藏宝阁资源是否可用（决定资产页是否画真图）。
+    pub fn has_cbg(&self) -> bool {
+        !self.cbg_names.is_empty()
     }
 
     /// 取纹理；首次访问时从磁盘解码。
@@ -99,12 +160,14 @@ impl IconCache {
     }
 
     fn load(&self, ctx: &egui::Context, file: &str) -> Option<TextureHandle> {
-        let path = match self.locate.get(file) {
-            Some(d) => d.join(file),
-            None => {
-                // 回退：逐个目录探测
-                self.dirs.iter().map(|d| d.join(file)).find(|p| p.is_file())?
-            }
+        // 藏宝阁资源用「子目录/文件名」做键，先查它（带 `/` 的键只可能来自这里）
+        let path = if let Some(d) = self.cbg_locate.get(file) {
+            d.join(file.split('/').last().unwrap_or(file))
+        } else if let Some(d) = self.locate.get(file) {
+            d.join(file)
+        } else {
+            // 回退：逐个目录探测
+            self.dirs.iter().map(|d| d.join(file)).find(|p| p.is_file())?
         };
         let img = image::open(&path).ok()?.to_rgba8();
         let (w, h) = img.dimensions();

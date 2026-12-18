@@ -407,16 +407,19 @@ dependencies = [
 
 [[package]]
 name = "di-codex"
-version = "0.7.0"
+version = "0.9.0"
 dependencies = [
+ "crc32fast",
  "eframe",
  "egui",
  "egui-wgpu",
+ "flate2",
  "image",
  "rusqlite",
  "serde",
  "serde_json",
  "wgpu",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]

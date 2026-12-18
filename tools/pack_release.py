@@ -19,6 +19,9 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# 打包目录里不该出现在发布包中的资源子目录：
+#   cbg/  外部脚本生成的临时抓图目录（206 MB，与图鉴无关）
+EXCLUDE_DIRS = {"cbg"}
 
 
 def main():
@@ -40,6 +43,9 @@ def main():
         z.write(exe, "di-codex.exe")
         z.write(seed, "data/seed.json")
         for dirpath, _dirs, files in os.walk(assets):
+            rel_dir = os.path.relpath(dirpath, assets).replace("\\", "/")
+            if rel_dir.split("/")[0] in EXCLUDE_DIRS:
+                continue
             for f in sorted(files):
                 full = os.path.join(dirpath, f)
                 rel = os.path.relpath(full, dist).replace("\\", "/")

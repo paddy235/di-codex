@@ -4,7 +4,7 @@
   {
    "id": 1,
    "name": "苦行者的遗泽",
-   "iconCount": 7,
+   "iconCount": 8,
    "pieces": [
     {
      "slot": "项链",
@@ -12,7 +12,7 @@
     },
     {
      "slot": "腰带",
-     "file": null
+     "file": "苦行者的遗泽_腰带.png"
     },
     {
      "slot": "鞋",
@@ -550,7 +550,7 @@
   {
    "id": 26,
    "name": "破空霹雳",
-   "iconCount": 7,
+   "iconCount": 8,
    "pieces": [
     {
      "slot": "项链",
@@ -570,7 +570,7 @@
     },
     {
      "slot": "戒指",
-     "file": null
+     "file": "破空霹雳_戒指_1.png"
     },
     {
      "slot": "戒指",
@@ -589,7 +589,7 @@
   {
    "id": 27,
    "name": "鲜血偿还",
-   "iconCount": 6,
+   "iconCount": 8,
    "pieces": [
     {
      "slot": "项链",
@@ -617,11 +617,11 @@
     },
     {
      "slot": "手镯",
-     "file": null
+     "file": "鲜血偿还_手镯_1.png"
     },
     {
      "slot": "手镯",
-     "file": null
+     "file": "鲜血偿还_手镯_2.png"
     }
    ]
   },
@@ -667,7 +667,7 @@
   {
    "id": 29,
    "name": "虚荣之获",
-   "iconCount": 7,
+   "iconCount": 8,
    "pieces": [
     {
      "slot": "项链",
@@ -683,7 +683,7 @@
     },
     {
      "slot": "手套",
-     "file": null
+     "file": "虚荣之获_手套.png"
     },
     {
      "slot": "戒指",

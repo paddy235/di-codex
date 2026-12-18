@@ -32,8 +32,11 @@ def main():
     check("传奇宝石 == 99", cats.get("gem", 0) == 99, cats.get("gem"))
     check("绿装套装 == 144 (18x8)", cats.get("set", 0) == 144, cats.get("set"))
 
+    # 现在 seed_version 存的是磁盘上 seed.json 的 SHA-256 前 12 位（内容指纹），
+    # 不再是编译期常量；只要求它是一个非空指纹即可。
     ver = q("SELECT value FROM meta WHERE key='seed_version'")
-    check("seed_version == 5", ver and ver[0][0] == "5", ver)
+    v = ver[0][0] if ver else ""
+    check("seed_version 为内容指纹", len(v) == 12 and v.isalnum(), v)
 
     cols = [r[1] for r in q("PRAGMA table_info(entry)")]
     check("新增列 slot/classes", "slot" in cols and "classes" in cols)

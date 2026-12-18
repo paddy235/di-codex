@@ -28,7 +28,9 @@ print("categories:", cats)
 chk("legend 1928", cats.get("legend") == 1928, cats.get("legend"))
 chk("gem 99", cats.get("gem") == 99, cats.get("gem"))
 chk("set 144", cats.get("set") == 144, cats.get("set"))
-chk("seed_version 5", q("SELECT value FROM meta WHERE key='seed_version'")[0][0] == "5")
+# seed_version 现在是 seed.json 的内容指纹（SHA-256 前 12 位）
+_v = q("SELECT value FROM meta WHERE key='seed_version'")[0][0]
+chk("seed_version 为内容指纹", len(_v) == 12 and _v.isalnum(), _v)
 
 slots = dict(q("SELECT slot, COUNT(*) FROM entry WHERE category='legend' GROUP BY slot"))
 chk("6 legendary slots", len(slots) == 6, sorted(slots))

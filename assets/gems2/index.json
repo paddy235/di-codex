@@ -60,7 +60,7 @@
   "gemId": 115,
   "itemId": 5514,
   "file": "0115_狼嚎之语.png",
-  "iconName": "gui_img_legendarygem_12",
+  "iconName": "gui_img_legendarygem_12_zhCN",
   "hasEffect": true
  },
  {
@@ -76,7 +76,7 @@
   "gemId": 117,
   "itemId": 5516,
   "file": "0117_腐蚀之源.png",
-  "iconName": "gui_img_legendarygem_14",
+  "iconName": "gui_img_legendarygem_14_zhCN",
   "hasEffect": true
  },
  {
@@ -108,7 +108,7 @@
   "gemId": 123,
   "itemId": 5522,
   "file": "0123_斗志翡翠.png",
-  "iconName": "gui_img_legendarygem_20",
+  "iconName": "gui_img_legendarygem_20_zhCN",
   "hasEffect": true
  },
  {
@@ -172,7 +172,7 @@
   "gemId": 145,
   "itemId": 5545,
   "file": "0145_心火石.png",
-  "iconName": "gui_img_legendarygem_45",
+  "iconName": "gui_img_legendarygem_45_zhCN",
   "hasEffect": true
  },
  {
@@ -220,7 +220,7 @@
   "gemId": 155,
   "itemId": 5555,
   "file": "0155_星火碎片.png",
-  "iconName": "gui_img_legendarygem_55",
+  "iconName": "gui_img_legendarygem_55_zhCN",
   "hasEffect": true
  },
  {
@@ -531,7 +531,7 @@
   "gemId": 109,
   "itemId": 5508,
   "file": "0109_饥饿者.png",
-  "iconName": "gui_img_legendarygem_7",
+  "iconName": "gui_img_legendarygem_7_zhCN",
   "hasEffect": true
  },
  {
@@ -622,7 +622,7 @@
   "gemId": 142,
   "itemId": 5540,
   "file": "0142_毁灭之石.png",
-  "iconName": "gui_img_legendarygem_40",
+  "iconName": "gui_img_legendarygem_40_zhCN",
   "hasEffect": true
  },
  {
@@ -986,7 +986,7 @@
   "gemId": 213,
   "itemId": 5813,
   "file": "0213_甘美之疾.png",
-  "iconName": "gui_img_buff_legendarygem_5813",
+  "iconName": "gui_img_legendarygem_5813",
   "hasEffect": true
  },
  {
@@ -999,7 +999,7 @@
   "gemId": 106,
   "itemId": 5505,
   "file": "0106_黑蔷薇.png",
-  "iconName": "gui_img_legendarygem_4",
+  "iconName": "gui_img_legendarygem_4_zhCN",
   "hasEffect": true
  },
  {
@@ -1025,7 +1025,7 @@
   "gemId": 113,
   "itemId": 5512,
   "file": "0113_连锁宝石.png",
-  "iconName": "gui_img_legendarygem_26",
+  "iconName": "gui_img_legendarygem_26_zhCN",
   "hasEffect": true
  },
  {
@@ -1116,7 +1116,7 @@
   "gemId": 135,
   "itemId": 5534,
   "file": "0135_降服之痛.png",
-  "iconName": "gui_img_legendarygem_28",
+  "iconName": "gui_img_legendarygem_28_zhCN",
   "hasEffect": true
  },
  {

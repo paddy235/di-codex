@@ -1,13 +1,14 @@
 //! 主界面：顶栏 / 左分类导航 / 中卡片网格 / 右详情 / 底部状态栏。
 
+mod assets;
 mod fonts;
 mod icons;
-mod theme;
+pub mod theme;
 mod widgets;
 
 use crate::data::{self, Category, Codex, Entry};
 use eframe::egui::{
-    self, Align, Color32, Rounding, FontId, Layout, RichText, ScrollArea, Sense, Stroke, Vec2,
+    self, Align, Color32, FontId, Layout, RichText, Rounding, ScrollArea, Sense, Stroke, Vec2,
 };
 use std::collections::HashMap;
 
@@ -54,6 +55,10 @@ pub struct CodexApp {
     loadout_set: Option<String>,
     /// 「套装搭配」页：模拟已凑齐的件数（用于高亮哪几档生效）。
     loadout_worn: i32,
+    /// 「我的资产」页状态（登录 / 区服 / 角色 / 页签）。
+    assets: assets::AssetsView,
+    /// 自我更新（检查 / 下载 / 替换 / 重启）。
+    updater: crate::update::Updater,
 }
 
 /// 顶栏页签。图鉴是主功能，其余是并列的独立页面。
@@ -63,10 +68,12 @@ pub enum Page {
     Codex,
     /// 套装搭配：按套装看 8 部位件与 2/4/6 档效果
     Loadout,
+    /// 我的资产：藏宝阁风格的角色资产页
+    Assets,
 }
 
 impl CodexApp {
-    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+    pub fn new(cc: &eframe::CreationContext<'_>, update_url: Option<String>) -> Self {
         fonts::install(&cc.egui_ctx);
         theme::install(&cc.egui_ctx);
 
@@ -125,6 +132,11 @@ impl CodexApp {
             page: Page::Codex,
             loadout_set: None,
             loadout_worn: 6,
+            assets: assets::AssetsView {
+                names: assets::AssetsView::scan_assets(),
+                ..Default::default()
+            },
+            updater: crate::update::Updater::new(update_url.as_deref()),
         }
     }
 
@@ -170,6 +182,78 @@ impl CodexApp {
     /// 启动参数注入：直接进「宝石升级」说明页（`--gem=upgrade`，自检/截图用）。
     pub fn apply_boot_gem_upgrade(&mut self) {
         self.show_gem_upgrade = true;
+    }
+
+    /// 启动参数注入：直接打开「检查更新」窗并立即检查（`--update`）。
+    pub fn apply_boot_update(&mut self) {
+        self.updater.open = true;
+        self.updater.has_update = false;
+        // --update-apply=1：发现新版直接下载安装（自检/无人值守用）。
+        if std::env::args().any(|a| a == "--update-apply=1") {
+            self.updater.auto_apply_once = true;
+        }
+        self.updater.start_check(false);
+    }
+
+    /// 由更新程序重启拉起时（`--updated=1`）：状态栏给一句“已更新到 vX”。
+    pub fn notice_updated(&mut self) {
+        self.status = format!(
+            "已更新到 v{} · 数据 {} · 图标资源 {}",
+            env!("CARGO_PKG_VERSION"),
+            crate::data::seed::seed_version(),
+            crate::update::local_versions()
+                .get("assets")
+                .cloned()
+                .unwrap_or_else(|| "未记录".into())
+        );
+    }
+
+    /// 启动参数注入：直接进「我的资产」页（`--assets` / `--assets=login`）。
+    ///
+    /// `login` 会顺手调用一次模拟登录，方便截图与自检时跳过手点。
+    /// `tab=<下标>` / `role=<下标>` / `server=<下标>` 用于定位某个页签。
+    pub fn apply_boot_assets(&mut self, mode: &str) {
+        self.page = Page::Assets;
+        let mut parts = mode.split(',').map(|s| s.trim().to_string());
+        let first = parts.next().unwrap_or_default();
+        if first == "login" {
+            self.assets.email = "zpqs@163.com".into();
+            self.assets.do_login();
+        } else if first == "dialog" {
+            self.assets.login_open = true;
+        }
+        for p in parts {
+            if let Some(v) = p.strip_prefix("tab=") {
+                if let Ok(i) = v.parse::<usize>() {
+                    self.assets.tab_idx = i;
+                }
+            } else if let Some(v) = p.strip_prefix("role=") {
+                if let Ok(i) = v.parse::<usize>() {
+                    self.assets.role_idx = i;
+                    self.assets.rebuild = true;
+                }
+            } else if let Some(v) = p.strip_prefix("server=") {
+                if let Ok(i) = v.parse::<usize>() {
+                    self.assets.server_idx = i;
+                    self.assets.role_idx = 0;
+                    self.assets.rebuild = true;
+                }
+            } else if let Some(v) = p.strip_prefix("cell=") {
+                // 打开某个格子的详情（自检详情面板用）：cell=<块序号>.<格子序号>
+                // 页签由 `tab=` 指定，避免两个参数互相覆盖。
+                let mut it = v.split('.');
+                let block: usize = it.next().and_then(|s| s.parse().ok()).unwrap_or(0);
+                let cell: usize = it.next().and_then(|s| s.parse().ok()).unwrap_or(0);
+                self.assets.boot_open_cell = Some((block, cell));
+            } else if let Some(v) = p.strip_prefix("cbg=") {
+                // 自检真实数据：cbg=<区服ID>:<商品号>
+                if let Some((sid, sn)) = v.split_once(':') {
+                    self.assets.cbg_serverid = sid.to_string();
+                    self.assets.cbg_ordersn = sn.to_string();
+                    self.assets.boot_fetch_cbg = true;
+                }
+            }
+        }
     }
 
     /// 启动参数注入：直接进某分类 / 进传奇页并预选「职业 + 部位」。
@@ -311,21 +395,82 @@ impl CodexApp {
                                 .color(theme::DIM2),
                         );
                         ui.add_space(8.0);
+                        // 登录按钮：右侧最外层。未登录是红底「登录」，登录后显示账号。
+                        let (label, logged) = if self.assets.logged_in {
+                            let who = self
+                                .assets
+                                .account
+                                .as_ref()
+                                .map(|a| a.email.clone())
+                                .unwrap_or_else(|| "已登录".into());
+                            (format!("◉ {who}"), true)
+                        } else {
+                            ("登录".to_string(), false)
+                        };
+                        let gal = ui.fonts(|f| {
+                            f.layout_no_wrap(
+                                label.clone(),
+                                FontId::proportional(11.0),
+                                theme::TEXT,
+                            )
+                        });
+                        let lw = (gal.size().x + 20.0).max(58.0);
+                        let (rect, resp) =
+                            ui.allocate_exact_size(Vec2::new(lw, 24.0), Sense::click());
+                        let bg = if logged {
+                            if resp.hovered() {
+                                Color32::from_rgb(0x24, 0x1c, 0x12)
+                            } else {
+                                Color32::from_rgb(0x18, 0x14, 0x0d)
+                            }
+                        } else if resp.hovered() {
+                            Color32::from_rgb(0xd0, 0x50, 0x4e)
+                        } else {
+                            Color32::from_rgb(0xc0, 0x44, 0x42)
+                        };
+                        ui.painter().rect_filled(rect, Rounding::same(4.0), bg);
+                        ui.painter().rect_stroke(
+                            rect,
+                            Rounding::same(4.0),
+                            Stroke::new(
+                                1.0,
+                                if logged {
+                                    theme::LINE
+                                } else {
+                                    Color32::from_rgb(0xe0, 0x7a, 0x6a)
+                                },
+                            ),
+                        );
+                        ui.painter().text(
+                            rect.center(),
+                            egui::Align2::CENTER_CENTER,
+                            &label,
+                            FontId::proportional(11.0),
+                            if logged { theme::GOLD2 } else { Color32::WHITE },
+                        );
+                        if resp.clicked() {
+                            if self.assets.logged_in {
+                                self.page = Page::Assets;
+                            } else {
+                                self.assets.login_open = true;
+                            }
+                        }
+                        ui.add_space(8.0);
                         // 右到左布局，所以这里按**倒序**排列显示顺序：
-                        //   图鉴 · 套装搭配 · 属性对比 · 收藏
-                        // 只有「图鉴」和「套装搭配」是真页面，另外两个是后续规划，
-                        // 置灰并给出提示，不做成能点却没反应的假按钮。
+                        //   图鉴 · 我的资产 · 套装搭配 · 属性对比
+                        // 「属性对比」是后续规划，置灰并给出提示，不做成能点却没反应的假按钮。
                         let tabs: [(&str, Option<Page>); 4] = [
-                            ("图鉴", Some(Page::Codex)),
-                            ("套装搭配", Some(Page::Loadout)),
                             ("属性对比", None),
-                            ("收藏", None),
+                            ("套装搭配", Some(Page::Loadout)),
+                            ("我的资产", Some(Page::Assets)),
+                            ("图鉴", Some(Page::Codex)),
                         ];
                         for (label, target) in tabs {
                             let on = matches!(
                                 (target, self.page),
                                 (Some(Page::Codex), Page::Codex)
                                     | (Some(Page::Loadout), Page::Loadout)
+                                    | (Some(Page::Assets), Page::Assets)
                             );
                             let clicked = widgets::tab_button(ui, label, on);
                             match target {
@@ -509,6 +654,27 @@ impl CodexApp {
                 }
                 widgets::tool_item(ui, "⚙", "数据来源", 5);
                 widgets::tool_item(ui, "↻", "更新日志", 3);
+                // 检查更新：右侧徽标显示有新版可装 / 正在检查。
+                let up_right = if self.updater.busy() {
+                    "检查中".to_string()
+                } else if self.updater.has_update {
+                    "有新版".to_string()
+                } else {
+                    concat!("v", env!("CARGO_PKG_VERSION")).to_string()
+                };
+                if widgets::tool_item_ex(
+                    ui,
+                    "⟳",
+                    "检查更新",
+                    &up_right,
+                    self.updater.open,
+                    true,
+                ) {
+                    self.updater.open = true;
+                    if self.updater.manifest.is_none() && !self.updater.busy() {
+                        self.updater.start_check(false);
+                    }
+                }
 
                 if let Some(code) = clicked {
                     self.active_category = code;
@@ -1133,12 +1299,20 @@ impl eframe::App for CodexApp {
             self.pending_reload = false;
             self.reload(ctx);
         }
+        // 启动后静默探一次更新（只读清单，不下载），有新版本才弹窗。
+        self.updater.maybe_check_on_start();
+        self.updater.poll(ctx);
         self.top_bar(ctx);
         self.status_bar(ctx);
+        assets::login_window(&mut self.assets, ctx);
+        crate::update::window(&mut self.updater, ctx);
         match self.page {
             Page::Loadout => {
                 // 搭配页不需要左侧分类导航和右侧详情，全宽铺开更好读
                 self.loadout_page(ctx);
+            }
+            Page::Assets => {
+                assets::show(&mut self.assets, ctx);
             }
             Page::Codex => {
                 self.nav(ctx);

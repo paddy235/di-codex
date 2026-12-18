@@ -1,7 +1,7 @@
 {
  "count": 1976,
- "icons": 1869,
- "failed": 107,
+ "icons": 1941,
+ "failed": 35,
  "classes": [
   {
    "key": "barbarian",
@@ -1251,7 +1251,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "暗影飞刀会撕裂敌人的护甲，使其{$1}秒内受到的暴击伤害提高{($2)*100}{%}。",
-   "icon": null,
+   "icon": "demonhunter_offhand_44450.png",
    "iconFrame": "gui_img_danshounu_L_t07_009_s.png",
    "sourceFrame": "gui_img_danshounu_L_t07_009.png"
   },
@@ -5676,7 +5676,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "可进行精华传承",
-   "icon": null,
+   "icon": "barbarian_legs_63109.png",
    "iconFrame": "gui_img_barbarian_tui_t07_003_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_003.png"
   },
@@ -6204,7 +6204,7 @@
    "kind": "legend_old",
    "effectName": "噬寒漩涡",
    "effect": "黑洞现在变为召唤噬寒漩涡跟随友方，持续吸附敌人造成伤害，命中寒冷敌人使漩涡延长并扩大范围。",
-   "icon": null,
+   "icon": "sorceress_offhand_48148.png",
    "iconFrame": "gui_img_faqiu_t07_007_s.png",
    "sourceFrame": "gui_img_faqiu_t07_007.png"
   },
@@ -6492,7 +6492,7 @@
    "kind": "legend_old",
    "effectName": "弹射飞刀",
    "effect": "暗影飞刀现在使你的普攻变为发射会弹射的飞刀，每次命中为你叠加增伤效果。",
-   "icon": null,
+   "icon": "demonhunter_mainhand_31446.png",
    "iconFrame": "gui_img_danshounu_R_t07_009_s.png",
    "sourceFrame": "gui_img_danshounu_R_t07_009.png"
   },
@@ -7228,7 +7228,7 @@
    "kind": "legend_old",
    "effectName": "震荡盾击",
    "effect": "盾牌冲锋现在向前冲刺，击退沿途敌人，命中时还会获得护盾。格挡成功时减少此技能冷却时间。",
-   "icon": null,
+   "icon": "crusader_legs_2547.png",
    "iconFrame": "gui_img_barbarian_tui_t07_006_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_006.png"
   },
@@ -9069,7 +9069,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "爪击（变形术·狼）命中麻痹敌人时获得{($2)*100}{%}最大生命值的护盾（每次技能最多触发一次），最多叠加{$3}层，持续{$1}秒。",
-   "icon": null,
+   "icon": "druid_legs_2837.png",
    "iconFrame": "gui_img_barbarian_tui_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_009.png"
   },
@@ -9715,7 +9715,7 @@
    "kind": "legend_old",
    "effectName": "麻痹雷珠",
    "effect": "闪电新星现在向前发射闪电雷珠链接敌人，造成麻痹和昏迷效果。链接的敌人受到你的非持续伤害时会触发链接爆炸。",
-   "icon": null,
+   "icon": "sorceress_chest_1150.png",
    "iconFrame": "gui_img_m_barbarian_yifu_t07_009_s.png",
    "sourceFrame": "gui_img_m_barbarian_yifu_t07_009.png"
   },
@@ -9763,7 +9763,7 @@
    "kind": "legend_old",
    "effectName": "绝命狙射",
    "effect": "憎恨现在跃向空中狙击，造成基于目标损失血量的伤害，狙击期间自身无法被选中。",
-   "icon": null,
+   "icon": "demonhunter_chest_1450.png",
    "iconFrame": "gui_img_m_barbarian_yifu_t07_009_s.png",
    "sourceFrame": "gui_img_m_barbarian_yifu_t07_009.png"
   },
@@ -9987,7 +9987,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "金钟破命中的目标移动速度降低{($1)*100}{%}，且无法使用位移技能，持续{$2}秒。",
-   "icon": null,
+   "icon": "monk_legs_2350.png",
    "iconFrame": "gui_img_barbarian_tui_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_009.png"
   },
@@ -10067,7 +10067,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "使用邪矛后{$1}秒内，移速提高{($2)*100}{%}。",
-   "icon": null,
+   "icon": "necromancer_legs_2650.png",
    "iconFrame": "gui_img_barbarian_tui_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_009.png"
   },
@@ -10236,7 +10236,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "普通攻击命中时降低大地践踏{$1}秒冷却时间（每{$2}秒至多触发一次冷却缩减）。",
-   "icon": null,
+   "icon": "barbarian_head_3250.png",
    "iconFrame": "gui_img_barbarian_tou_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tou_t07_009.png"
   },
@@ -10316,7 +10316,7 @@
    "kind": "legend_old",
    "effectName": "天威降临",
    "effect": "天堂之拳获得天雷状态，期间对敌人造成受击效果时，会触发天雷造成范围伤害。",
-   "icon": null,
+   "icon": "crusader_head_3550.png",
    "iconFrame": "gui_img_barbarian_tou_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tou_t07_009.png"
   },
@@ -10460,7 +10460,7 @@
    "kind": "legend_old",
    "effectName": "贯穿射线",
    "effect": "瓦解射线现在发射一道贯穿雷电，触发雷霆万钧时还会在敌人头顶召唤一道天雷轰击。",
-   "icon": null,
+   "icon": "sorceress_shoulder_4150.png",
    "iconFrame": "gui_img_barbarian_jianjia_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_jianjia_t07_009.png"
   },
@@ -10540,7 +10540,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "使用狩猎之眼后，{$1}秒内普攻速度提高{($2)*100}{%}。",
-   "icon": null,
+   "icon": "demonhunter_shoulder_4450.png",
    "iconFrame": "gui_img_barbarian_jianjia_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_jianjia_t07_009.png"
   },
@@ -11749,7 +11749,7 @@
    "kind": "legend_old",
    "effectName": "炼魂法师",
    "effect": "亡者法师现在召唤一名炼魂法师，持续攻击敌人并汲取生命值。附近有任意目标死亡时，它会生成炼魂领域，对领域内敌人持续造成伤害。",
-   "icon": null,
+   "icon": "necromancer_offhand_47636.png",
    "iconFrame": "gui_img_necromancer_dun_t07_009_s.png",
    "sourceFrame": "gui_img_necromancer_dun_t07_009.png"
   },
@@ -13102,7 +13102,7 @@
    "kind": "legend_old",
    "effectName": "血蝠脉冲",
    "effect": "索魂链现在消耗生命值释放多个往返蝙蝠，对路径上的敌人造成伤害并回复生命。",
-   "icon": null,
+   "icon": "bloodknight_chest_1730.png",
    "iconFrame": "gui_img_m_barbarian_yifu_t07_009_s.png",
    "sourceFrame": "gui_img_m_barbarian_yifu_t07_009.png"
   },
@@ -13719,7 +13719,7 @@
    "kind": "legend_old",
    "effectName": "血人形态",
    "effect": "蚀灵狂魔现在使你进入煞气形态，持续消耗生命值并持续对附近敌人造成伤害和减速效果。期间无法普攻，但也不会受到来自普攻的伤害。",
-   "icon": null,
+   "icon": "bloodknight_shoulder_4730.png",
    "iconFrame": "gui_img_barbarian_jianjia_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_jianjia_t07_009.png"
   },
@@ -13927,7 +13927,7 @@
    "kind": "legend_old",
    "effectName": "原初共鸣",
    "effect": "原初降临使原初恶魔进入共鸣状态，你每次使用普通攻击时，原初恶魔扩散出共鸣波，造成范围伤害。",
-   "icon": null,
+   "icon": "warlock_offhand_39211.png",
    "iconFrame": "gui_img_emotoulu_t05_009_s.png",
    "sourceFrame": "gui_img_emotoulu_t05_009.png"
   },
@@ -15328,7 +15328,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "移动{1}米会给暴风刃舞技能充能{$1}点，至多{$2}点，每点能量使伤害提高{($3*100)}{%}，下次使用暴风刃舞时会消耗全部能量，至多提高{($4*100)}{%}的伤害。",
-   "icon": null,
+   "icon": "tempest_head_37037.png",
    "iconFrame": "gui_img_barbarian_tou_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tou_t07_009.png"
   },
@@ -15392,7 +15392,7 @@
    "kind": "legend_old",
    "effectName": "幻影替身",
    "effect": "移形换影现在朝选定方向冲锋并在原地留下替身，同时获得短暂加速和隐身效果。",
-   "icon": null,
+   "icon": "tempest_legs_37337.png",
    "iconFrame": "gui_img_barbarian_tui_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_009.png"
   },
@@ -15465,7 +15465,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "可进行精华传承",
-   "icon": null,
+   "icon": "barbarian_legs_63108.png",
    "iconFrame": "gui_img_barbarian_tui_t07_003_g1_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_003_g1.png"
   },
@@ -15577,7 +15577,7 @@
    "kind": "legend_old",
    "effectName": "惊霆一闪",
    "effect": "爪击（变形术·狼）现在使你跃向目标区域造成范围闪电伤害。每次触发雷霆万钧时恢复自然能量。",
-   "icon": null,
+   "icon": "druid_offhand_38237.png",
    "iconFrame": "gui_img_druid_quantao_t07_009_s.png",
    "sourceFrame": "gui_img_druid_quantao_t07_009.png"
   },
@@ -15737,7 +15737,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "原初恶魔最大生命值降低{($1)*100}{%}，复活的冷却时间降低{($2)*100}{%}。",
-   "icon": null,
+   "icon": "warlock_shoulder_39437.png",
    "iconFrame": "gui_img_barbarian_jianjia_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_jianjia_t07_009.png"
   },
@@ -17803,7 +17803,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "精魂引爆每引爆一个精魂，{$1}秒内该技能伤害提高{($2)*100}{%}，至多提高{($3)*100}{%}。",
-   "icon": null,
+   "icon": "necromancer_chest_1636.png",
    "iconFrame": "gui_img_m_barbarian_yifu_t07_009_s.png",
    "sourceFrame": "gui_img_m_barbarian_yifu_t07_009.png"
   },
@@ -18592,7 +18592,7 @@
    "kind": "legend_old",
    "effectName": "角鹿乱撞",
    "effect": "角鹿踏跃现在使你变为角鹿持续向前冲锋，命中敌人时造成伤害并击退。冲锋开始时自身短暂获得霸体。",
-   "icon": null,
+   "icon": "druid_legs_2831.png",
    "iconFrame": "gui_img_druid_tui_t07_002_s.png",
    "sourceFrame": "gui_img_druid_tui_t07_002.png"
   },
@@ -21460,7 +21460,7 @@
    "kind": "legend_old",
    "effectName": "剧毒浓雾",
    "effect": "烟雾弹变为向指定范围投放剧毒烟雾造成伤害，使敌人失去视野且无法使用位移技能，同时每受到你数次普攻伤害额外触发单体伤害。",
-   "icon": null,
+   "icon": "demonhunter_legs_2447.png",
    "iconFrame": "gui_img_barbarian_tui_t07_006_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_006.png"
   },
@@ -22381,7 +22381,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "变形术·狼期间，移动时闪避率提高{(B109254,1,missRateAdditionVal)*100}{%}。",
-   "icon": null,
+   "icon": "druid_chest_1837.png",
    "iconFrame": "gui_img_m_barbarian_yifu_t07_009_s.png",
    "sourceFrame": "gui_img_m_barbarian_yifu_t07_009.png"
   },
@@ -22653,7 +22653,7 @@
    "kind": "legend_old",
    "effectName": "电能暴涨",
    "effect": "狩猎时刻（变形术·狼）现在使你电能暴涨，期间每次触发雷霆万钧时在目标处降下落雷。",
-   "icon": null,
+   "icon": "druid_shoulder_4837.png",
    "iconFrame": "gui_img_barbarian_jianjia_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_jianjia_t07_009.png"
   },
@@ -22806,7 +22806,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "可进行精华传承",
-   "icon": null,
+   "icon": "barbarian_legs_63107.png",
    "iconFrame": "gui_img_barbarian_tui_t07_003_b2_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_003_b2.png"
   },
@@ -23039,7 +23039,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "金轮阵状态期间，自身获得的护盾和治疗效果提升{($7)*100}{%}。",
-   "icon": null,
+   "icon": "monk_chest_1350.png",
    "iconFrame": "gui_img_m_barbarian_yifu_t07_009_s.png",
    "sourceFrame": "gui_img_m_barbarian_yifu_t07_009.png"
   },
@@ -23183,7 +23183,7 @@
    "kind": "legend_old",
    "effectName": "盾击践踏",
    "effect": "大地践踏现在变为对周围敌人造成伤害并根据命中数量获得护盾，对敌人施加受击时会自动释放。",
-   "icon": null,
+   "icon": "barbarian_legs_2250.png",
    "iconFrame": "gui_img_barbarian_tui_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_009.png"
   },
@@ -23231,7 +23231,7 @@
    "kind": "legend_old",
    "effectName": "战马护佑",
    "effect": "战马拖行变为骑上战马，期间使用位移技能使自身伤害提高。可以再次使用跃下战马，造成范围伤害，且使自身受到伤害降低。",
-   "icon": null,
+   "icon": "crusader_legs_2550.png",
    "iconFrame": "gui_img_barbarian_tui_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_009.png"
   },
@@ -23263,7 +23263,7 @@
    "kind": "legend_old",
    "effectName": "无畏收割",
    "effect": "无畏挑击现在通过汲取生命获取充能，充满能后使用会朝向选定方向冲锋，对敌人造成伤害。",
-   "icon": null,
+   "icon": "bloodknight_mainhand_36731.png",
    "iconFrame": "gui_img_danshoumao_t07_009_s.png",
    "sourceFrame": "gui_img_danshoumao_t07_009.png"
   },
@@ -23311,7 +23311,7 @@
    "kind": "legend_old",
    "effectName": "雷霆怒涌",
    "effect": "时间延缓现在使你获得雷霆怒涌状态数秒，期间你的雷电技能暴击率和暴伤提高，每次触发雷霆万钧还会提高移速。",
-   "icon": null,
+   "icon": "sorceress_head_3150.png",
    "iconFrame": "gui_img_barbarian_tou_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tou_t07_009.png"
   },
@@ -23391,7 +23391,7 @@
    "kind": "legend_old",
    "effectName": "狩猎之道",
    "effect": "狩猎之眼现在使你获得狩猎之道，普攻伤害会追加额外伤害并附带标记，降低目标获得的护盾和治疗效果。",
-   "icon": null,
+   "icon": "demonhunter_head_3450.png",
    "iconFrame": "gui_img_barbarian_tou_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tou_t07_009.png"
   },
@@ -23487,7 +23487,7 @@
    "kind": "legend_old",
    "effectName": "落钟共鸣",
    "effect": "金钟破在指定位置落下大钟，造成范围伤害和昏迷。大钟可以被自身的普攻命中中引发共鸣，造成范围伤害。",
-   "icon": null,
+   "icon": "monk_shoulder_4350.png",
    "iconFrame": "gui_img_barbarian_jianjia_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_jianjia_t07_009.png"
   },
@@ -23535,7 +23535,7 @@
    "kind": "legend_old",
    "effectName": "精魂附身",
    "effect": "精魂引爆现在在自身或者召唤物位置生成精魂领域，持续造成伤害并自动引爆场内的精魂。",
-   "icon": null,
+   "icon": "necromancer_shoulder_4650.png",
    "iconFrame": "gui_img_barbarian_jianjia_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_jianjia_t07_009.png"
   },
@@ -23615,7 +23615,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "使用蝠声掠影后移动速度提高{($2*100)}{%}，持续{$1}秒。",
-   "icon": null,
+   "icon": "bloodknight_legs_2727.png",
    "iconFrame": "gui_img_barbarian_tui_t07_006_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_006.png"
   },
@@ -24175,7 +24175,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "精魂引爆命中恐惧状态中的敌人时恢复你{($1)*100}{%}的最大生命值，每{$2}秒至多触发一次。",
-   "icon": null,
+   "icon": "necromancer_mainhand_29634.png",
    "iconFrame": "gui_img_liandao_t07_007_s.png",
    "sourceFrame": "gui_img_liandao_t07_007.png"
   },
@@ -24789,7 +24789,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "波动拳每命中一个目标，攻速提升{($1)*100}{%}，最多叠加{$2}层，持续{$3}秒。",
-   "icon": null,
+   "icon": "monk_mainhand_35334.png",
    "iconFrame": "gui_img_quantao_R_t07_009_s.png",
    "sourceFrame": "gui_img_quantao_R_t07_009.png"
   },
@@ -25269,7 +25269,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "蚀灵狂魔状态期间，你的技能伤害提高{(B107290,1,buffSpecialArgs0)*100}{%}。",
-   "icon": null,
+   "icon": "bloodknight_head_3730.png",
    "iconFrame": "gui_img_barbarian_tou_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tou_t07_009.png"
   },
@@ -26439,7 +26439,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "移形换影能够在硬控和受击期间使用，使用后解除控制和受击并霸体{$1}秒。{6}秒内至多触发一次。",
-   "icon": null,
+   "icon": "tempest_chest_37237.png",
    "iconFrame": "gui_img_m_barbarian_yifu_t07_009_s.png",
    "sourceFrame": "gui_img_m_barbarian_yifu_t07_009.png"
   },
@@ -26487,7 +26487,7 @@
    "kind": "legend_old",
    "effectName": "暴风刃杀",
    "effect": "暴风刃舞现在收回所有的幻象，每个幻象斩击沿途的敌人造成伤害，且收回时幻象的距离越远，斩击的伤害越高。",
-   "icon": null,
+   "icon": "tempest_offhand_37537.png",
    "iconFrame": "gui_img_lianren_L_t07_009_s.png",
    "sourceFrame": "gui_img_lianren_L_t07_009.png"
   },
@@ -26567,7 +26567,7 @@
    "kind": "legend_old",
    "effectName": "掣电之狼",
    "effect": "变形术·狼现在使你变身为掣电之狼，造成闪电伤害的暴击率提高，持续对周围敌人施加麻痹效果。",
-   "icon": null,
+   "icon": "druid_mainhand_38137.png",
    "iconFrame": "gui_img_druid_fazhang_t07_009_s.png",
    "sourceFrame": "gui_img_druid_fazhang_t07_009.png"
   },
@@ -26647,7 +26647,7 @@
    "kind": "legend_old",
    "effectName": "虫群寄生",
    "effect": "腐化虫群使虫群寄生自己或召唤物，持续生成腐虫攻击敌人。若期间目标死亡，会在死亡位置产生一次爆炸。",
-   "icon": null,
+   "icon": "warlock_head_39337.png",
    "iconFrame": "gui_img_barbarian_tou_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tou_t07_009.png"
   },
@@ -26695,7 +26695,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "受血之契约影响的敌人受到来自你的伤害提高{($2)*100}{%}，持续{$1}秒。",
-   "icon": null,
+   "icon": "warlock_legs_39637.png",
    "iconFrame": "gui_img_barbarian_tui_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_009.png"
   },
@@ -27024,7 +27024,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "可进行精华传承",
-   "icon": null,
+   "icon": "barbarian_shoulder_63121.png",
    "iconFrame": "gui_img_barbarian_jianjia_t07_003_g2_s.png",
    "sourceFrame": "gui_img_barbarian_jianjia_t07_003_g2.png"
   },
@@ -27778,7 +27778,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "瓦解射线伤害的{($1)*100}{%}会转化成护盾，至多叠加至{20%}最大生命值，持续3秒。",
-   "icon": null,
+   "icon": "sorceress_mainhand_33135.png",
    "iconFrame": "gui_img_fazhang_t07_009_s.png",
    "sourceFrame": "gui_img_fazhang_t07_009.png"
   },
@@ -27922,7 +27922,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "天堂之拳造成伤害时，使目标在{$1}秒内无法使用位移技能。",
-   "icon": null,
+   "icon": "crusader_offhand_47550.png",
    "iconFrame": "gui_img_dun_t07_009_s.png",
    "sourceFrame": "gui_img_dun_t07_009.png"
   },
@@ -28155,7 +28155,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "可进行精华传承",
-   "icon": null,
+   "icon": "barbarian_legs_63106.png",
    "iconFrame": "gui_img_barbarian_tui_t07_003_g2_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_003_g2.png"
   },
@@ -29044,7 +29044,7 @@
    "kind": "legend_old",
    "effectName": "苍白石魔",
    "effect": "号令石魔现在召唤一只苍白石魔，周围敌人死亡时石魔会获得骨甲强化，降低受到的伤害并恢复生命。石魔的第三次攻击还会生成地刺击飞敌人。",
-   "icon": null,
+   "icon": "necromancer_mainhand_29633.png",
    "iconFrame": "gui_img_liandao_t07_006_s.png",
    "sourceFrame": "gui_img_liandao_t07_006.png"
   },
@@ -29619,7 +29619,7 @@
    "kind": "legend_old",
    "effectName": "幻拳分身",
    "effect": "幻身击现在使自身进入幻影拳状态，期间自身普通攻击速度提高，且每次使用普攻时会产生一个幻影模仿自身的普攻进行一次普攻。",
-   "icon": null,
+   "icon": "monk_legs_2347.png",
    "iconFrame": "gui_img_barbarian_tui_t07_006_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_006.png"
   },
@@ -29651,7 +29651,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "亡者之甲期间受到的伤害降低{(B106197,1,hurtDecreaseAAdditionVal)*100}{%}。",
-   "icon": null,
+   "icon": "necromancer_legs_2647.png",
    "iconFrame": "gui_img_barbarian_tui_t07_006_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_006.png"
   },
@@ -30220,7 +30220,7 @@
    "kind": "legend_old",
    "effectName": "自爆丧尸",
    "effect": "亡者战士现在可号令丧尸冲向指定地点自爆，造成范围恐惧和易伤效果。",
-   "icon": null,
+   "icon": "necromancer_head_3660.png",
    "iconFrame": "gui_img_barbarian_tou_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tou_t07_009.png"
   },
@@ -30277,7 +30277,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "可进行精华传承",
-   "icon": null,
+   "icon": "barbarian_chest_63071.png",
    "iconFrame": "gui_img_m_barbarian_yifu_t07_003_g2_s.png",
    "sourceFrame": "gui_img_m_barbarian_yifu_t07_003_g2.png"
   },
@@ -30293,7 +30293,7 @@
    "kind": "legend_old",
    "effectName": "奔雷突袭",
    "effect": "奔袭（变形术·狼）现在消耗自然能量持续狂奔，期间免疫受击，每移动数米释放一次闪电链。",
-   "icon": null,
+   "icon": "druid_head_3837.png",
    "iconFrame": "gui_img_barbarian_tou_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tou_t07_009.png"
   },
@@ -30437,7 +30437,7 @@
    "kind": "legend_old",
    "effectName": "禁锢落矛",
    "effect": "锁链长矛现在变为获得落矛状态，期间对敌人施加受击时会落下长矛造成范围伤害并禁锢禁位移。",
-   "icon": null,
+   "icon": "barbarian_chest_1250.png",
    "iconFrame": "gui_img_m_barbarian_yifu_t07_009_s.png",
    "sourceFrame": "gui_img_m_barbarian_yifu_t07_009.png"
   },
@@ -30453,7 +30453,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "使用天罚之剑时，获得相当自身最大生命值{($1)*100}{%}的护盾，持续{$3}秒，此效果每{$2}秒触发1次。",
-   "icon": null,
+   "icon": "crusader_chest_1550.png",
    "iconFrame": "gui_img_m_barbarian_yifu_t07_009_s.png",
    "sourceFrame": "gui_img_m_barbarian_yifu_t07_009.png"
   },
@@ -30542,7 +30542,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "敌方目标血量越低，瓦解射线的伤害越高，最多提高{($3)*100}{%}。",
-   "icon": null,
+   "icon": "sorceress_legs_2150.png",
    "iconFrame": "gui_img_barbarian_tui_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_009.png"
   },
@@ -30574,7 +30574,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "目标每损失{($1)*100}{%}的生命，憎恨对其暴击率提高{($2)*100}{%}，至多提高至{($3)*100}{%}。",
-   "icon": null,
+   "icon": "demonhunter_legs_2450.png",
    "iconFrame": "gui_img_barbarian_tui_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_009.png"
   },
@@ -30622,7 +30622,7 @@
    "kind": "legend_old",
    "effectName": "金轮护阵",
    "effect": "金轮阵获得金轮状态，期间造成的伤害提高，且普通攻击命中敌人时获得护盾。",
-   "icon": null,
+   "icon": "monk_head_3350.png",
    "iconFrame": "gui_img_barbarian_tou_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tou_t07_009.png"
   },
@@ -30702,7 +30702,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "斗者之怒状态期间，自身获得的治疗和护盾量提升{(B102192,1,buffSpecialArgs0)*100}{%}。",
-   "icon": null,
+   "icon": "barbarian_shoulder_4250.png",
    "iconFrame": "gui_img_barbarian_jianjia_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_jianjia_t07_009.png"
   },
@@ -30718,7 +30718,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "每次使用战马拖行时使其他技能的冷却时间降低{$1}秒，此效果每{$2}秒最多触发1次。",
-   "icon": null,
+   "icon": "crusader_shoulder_4550.png",
    "iconFrame": "gui_img_barbarian_jianjia_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_jianjia_t07_009.png"
   },
@@ -30990,7 +30990,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "狂斧在普通攻击动作期间变为霸体。",
-   "icon": null,
+   "icon": "barbarian_mainhand_26229.png",
    "iconFrame": "gui_img_danshouchui_t07_009_s.png",
    "sourceFrame": "gui_img_danshouchui_t07_009.png"
   },
@@ -31079,7 +31079,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "可进行精华传承",
-   "icon": null,
+   "icon": "barbarian_legs_63110.png",
    "iconFrame": "gui_img_barbarian_tui_t07_003_b1_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_003_b1.png"
   },
@@ -31319,7 +31319,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "使用暴风刃舞时每消耗一个幻象提高{($2*100)}{%}的暴击率，最多叠加至{($3*100)}{%}，持续{$1}秒。",
-   "icon": null,
+   "icon": "tempest_legs_37334.png",
    "iconFrame": "gui_img_barbarian_tui_t07_006_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_006.png"
   },
@@ -31351,7 +31351,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "蚀灵狂魔状态期间，血量越低造成的伤害越高，至多提高{(B107291,1,buffSpecialArgs2)*100}{%}。",
-   "icon": null,
+   "icon": "bloodknight_legs_2730.png",
    "iconFrame": "gui_img_barbarian_tui_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_tui_t07_009.png"
   },
@@ -31623,7 +31623,7 @@
    "kind": "legend_old",
    "effectName": "暗影灵动",
    "effect": "暗影箭将你的普通攻击替换为穿透射击，每三次攻击后会向指定方向闪现一段距离。",
-   "icon": null,
+   "icon": "warlock_legs_39611.png",
    "iconFrame": "gui_img_warlock_tui_t05_009_s.png",
    "sourceFrame": "gui_img_warlock_tui_t05_009.png"
   },
@@ -31799,7 +31799,7 @@
    "kind": "legend_old",
    "effectName": "雾影幻象",
    "effect": "雾影步现在使你潜入雾中，期间无法选中但也无法造成伤害。潜行期间每移动数米就留下一个飞刀幻象。潜行期间可以再次使用技能闪烁至选定敌人的身后造成伤害并眩晕目标。",
-   "icon": null,
+   "icon": "tempest_shoulder_37137.png",
    "iconFrame": "gui_img_barbarian_jianjia_t07_009_s.png",
    "sourceFrame": "gui_img_barbarian_jianjia_t07_009.png"
   },
@@ -31815,7 +31815,7 @@
    "kind": "legend_old",
    "effectName": "",
    "effect": "雾影步状态期间，暴击率提高{(B108173,1,buffSpecialArgs0)*100}{%}。",
-   "icon": null,
+   "icon": "tempest_mainhand_37437.png",
    "iconFrame": "gui_img_lianren_R_t07_009_s.png",
    "sourceFrame": "gui_img_lianren_R_t07_009.png"
   },
@@ -31895,7 +31895,7 @@
    "kind": "legend_old",
    "effectName": "血色诱惑",
    "effect": "血之契约对敌人施加诱惑之血。召唤物会优先攻击该目标，且在其附近获得移速和伤害加成。",
-   "icon": null,
+   "icon": "warlock_chest_39537.png",
    "iconFrame": "gui_img_m_barbarian_yifu_t07_009_s.png",
    "sourceFrame": "gui_img_m_barbarian_yifu_t07_009.png"
   },
@@ -32080,7 +32080,7 @@
    "kind": "legend_old",
    "effectName": "狂暴巨斧",
    "effect": "斗者之怒现在变为获得狂暴巨斧状态，期间普攻变为使用巨斧劈击地面击退敌人造成范围伤害，并使敌人获得的治疗和护盾效果减少。",
-   "icon": null,
+   "icon": "barbarian_offhand_42232.png",
    "iconFrame": "gui_img_danshoufu_t07_009_s.png",
    "sourceFrame": "gui_img_danshoufu_t07_009.png"
   }
