@@ -1,5 +1,9 @@
 //! 木桩训练场 —— 伤害模拟引擎（PvP / PvE 双场景）。
 //!
+//! **2026-12-19 新增**：`formula` 子模块 —— 从客户端 `formula.py` 逆向还原的
+//! 完整伤害公式引擎（双类增伤 A/M、护甲穿透、暴击双套字段、CD 驱动攻速）。
+//! 老的 `simulate` 保留做对比，新界面请用 `formula::simulate`。
+//!
 //! # 数据来源（不臆造）
 //!
 //! 所有「实测」输入都来自 `hero.db` 的 `hero_stat` 表快照：
@@ -27,6 +31,10 @@
 //!
 //! `[假设]` 的项：基础暴伤、PvP 韧性减免、技能覆盖率 —— 游戏未在
 //! 客户端表里给出单一常量，界面全部可调，并明确标出。
+
+pub mod formula;
+pub mod skills;
+pub mod calibration;
 
 /// 数值来源，界面按此上色。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

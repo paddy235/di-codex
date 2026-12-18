@@ -1,0 +1,129 @@
+{
+ "_source": "客户端 data.skill_data_trans 导出 + 实测标定",
+ "_generated": "2026-12-19",
+ "exclude_keywords": [
+  "护盾",
+  "回血",
+  "治疗",
+  "护甲值",
+  "抗性",
+  "减伤",
+  "回复",
+  "加成",
+  "移速",
+  "加速",
+  "buff",
+  "Buff",
+  "护盾值",
+  "上限"
+ ],
+ "coef_semantics": {
+  "coefRate": "真正参与伤害计算的系数（乘在面板伤害上）",
+  "baseCoef": "技能等级基准值，独立字段，与 coefRate 无固定比例",
+  "baseCoef_note": "实测 9273 组里只有 38.2% 满足 base=coef×50，故不可互换",
+  "hitLevel": "命中段标识（1=首段，98/99/100+ 为衍生段）",
+  "cd": "冷却秒数，覆盖率 67.3%"
+ },
+ "calibration_necromancer": {
+  "duration_sec": 3304.493345975876,
+  "total_dmg": 29049519303.0,
+  "dps": 8790915.0,
+  "dpm": 527454885.0,
+  "by_skill": {
+   "6002": {
+    "name": "骷髅法师",
+    "dmg": 26990717996.0,
+    "share": 0.9291,
+    "kind": "召唤物"
+   },
+   "6003": {
+    "name": "石魔",
+    "dmg": 1541703763.0,
+    "share": 0.0531,
+    "kind": "召唤物"
+   },
+   "unknown_-1": {
+    "name": "未分类",
+    "dmg": 254180792.0,
+    "share": 0.0087
+   },
+   "unknown_-3": {
+    "name": "未分类",
+    "dmg": 223663020.0,
+    "share": 0.0077
+   },
+   "6012": {
+    "name": "亡者之墙",
+    "dmg": 39140158.0,
+    "share": 0.0013,
+    "kind": "本体"
+   },
+   "6010": {
+    "name": "尖矛",
+    "dmg": 113574.0,
+    "share": 4e-05,
+    "kind": "本体"
+   }
+  }
+ },
+ "dummy": {
+  "normal": {
+   "protoid": 10041,
+   "max_hp": 17998200,
+   "scale": 1.0
+  },
+  "boss": {
+   "protoid": 10093,
+   "max_hp": 17998200,
+   "scale": 1.3,
+   "control_immune": true
+  }
+ },
+ "achievement_tiers": [
+  {
+   "name": "盖世无双",
+   "need_dps": 5000000,
+   "points": 50
+  },
+  {
+   "name": "武艺超群",
+   "need_dps": 3000000,
+   "points": 40
+  },
+  {
+   "name": "出类拔萃",
+   "need_dps": 1000000,
+   "points": 30
+  },
+  {
+   "name": "好身手",
+   "need_dps": 500000,
+   "points": 20
+  },
+  {
+   "name": "有点疼",
+   "need_dps": 100000,
+   "points": 10
+  }
+ ],
+ "panel_defaults": {
+  "damage": 36840.09,
+  "base_damage": 9796.8,
+  "crit_rate_pve": 0.04,
+  "crit_hurt_pve": 0.0,
+  "crit_rate_pvp": 0.86,
+  "crit_hurt_pvp": 0.485,
+  "hurt_increase_a": 0.095,
+  "armor": 5204.1,
+  "rend_armor": 5598.1,
+  "block_rate": 0.06,
+  "attack_speed": 1.0
+ },
+ "unknowns": [
+  "召唤物伤害公式（baseCoefPercentFromMaster 运行时值未取到）",
+  "hitCount 真实段数（hitLevel 是标识不是次数）",
+  "skillCalcArmor 的 K 常量（默认按 4000 估）",
+  "hurtType 完整枚举",
+  "技能形态对 CD 的影响（引导/蓄力）"
+ ]
+}

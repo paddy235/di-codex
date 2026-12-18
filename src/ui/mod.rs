@@ -1,6 +1,7 @@
 //! 主界面：顶栏 / 左分类导航 / 中卡片网格 / 右详情 / 底部状态栏。
 
 mod dummy_ground;
+mod calc;
 mod fonts;
 mod theme;
 mod widgets;
@@ -15,6 +16,8 @@ use eframe::egui::{
 pub enum Page {
     Codex,
     DummyGround,
+    /// 2026-12-19 新增：脱离客户端的木桩 DPS 计算器（公式逆向版）
+    Calc,
 }
 
 pub struct CodexApp {
@@ -27,6 +30,7 @@ pub struct CodexApp {
     status: String,
     page: Page,
     ground: dummy_ground::DummyGround,
+    calc: calc::CalcPage,
 }
 
 impl CodexApp {
@@ -64,6 +68,7 @@ impl CodexApp {
             status,
             page: Page::Codex,
             ground: dummy_ground::DummyGround::default(),
+            calc: calc::CalcPage::default(),
         }
     }
 
@@ -124,6 +129,7 @@ impl CodexApp {
 
                         // 页面切换：木桩训练场 / 图鉴
                         for (label, page) in [
+                            ("伤害计算器", Page::Calc),
                             ("木桩训练场", Page::DummyGround),
                             ("图鉴", Page::Codex),
                         ] {
@@ -433,6 +439,13 @@ impl eframe::App for CodexApp {
                     .frame(egui::Frame::NONE.fill(theme::BG).inner_margin(egui::Margin::same(12)))
                     .show(ctx, |ui| {
                         self.ground.ui(ui);
+                    });
+            }
+            Page::Calc => {
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::NONE.fill(theme::BG).inner_margin(egui::Margin::same(12)))
+                    .show(ctx, |ui| {
+                        self.calc.ui(ui);
                     });
             }
         }

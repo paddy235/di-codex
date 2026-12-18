@@ -1,0 +1,52 @@
+{
+ "_source": "客户端 data.skill_data_trans + 死灵法师实测标定（2026-12-18）",
+ "_note": "k = 实测DPS / 公式DPS，用于把计算器结果拉回实测量级。这是标定值，不是公式推导值。",
+ "calibration": {
+  "necromancer": {
+   "duration_sec": 3304.493345975876,
+   "total_dps": 8646310.5,
+   "skills": {
+    "6002": {
+     "name": "骷髅法师",
+     "coefRate_sum": null,
+     "calc_dps": 1286.6,
+     "real_dps": 8167883.9,
+     "k": 6348.4714,
+     "kind": "召唤物"
+    },
+    "6003": {
+     "name": "号令石魔-出场砸地",
+     "coefRate_sum": null,
+     "calc_dps": 49125.0,
+     "real_dps": 466547.7,
+     "k": 9.4971,
+     "kind": "召唤物"
+    },
+    "6012": {
+     "name": "亡者之墙-法术场伤害",
+     "coefRate_sum": null,
+     "calc_dps": 16136.0,
+     "real_dps": 11844.5,
+     "k": 0.734,
+     "kind": "本体"
+    },
+    "6010": {
+     "name": "尖矛",
+     "coefRate_sum": null,
+     "calc_dps": 113193.8,
+     "real_dps": 34.4,
+     "k": 0.0003,
+     "kind": "本体"
+    }
+   }
+  }
+ },
+ "kind_hint": {
+  "summon": [
+   6001,
+   6002,
+   6003
+  ],
+  "note": "召唤物按 CD 算会差几千倍，必须用 k 标定或单独建模"
+ }
+}
