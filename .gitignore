@@ -33,3 +33,6 @@ desktop.ini
 /_*.py
 /_*.txt
 /_*.err
+
+# ===== demo 临时截图 =====
+web/_*.png

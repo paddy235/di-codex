@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>暗黑不朽 · 木桩训练场</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background:#0b0906;
+  font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+  color:#c9b898;
+  overflow:hidden;
+  user-select:none;
+}
+#app { display:flex; height:100vh; }
+
+/* ============ 左侧：训练场舞台 ============ */
+#stage-wrap {
+  flex:1; position:relative;
+  background:
+    radial-gradient(ellipse at 50% 38%, #3a2a18 0%, #1a1208 45%, #080604 100%);
+  overflow:hidden;
+}
+#stage { width:100%; height:100%; display:block; }
+
+/* 顶部标题 */
+#title {
+  position:absolute; top:14px; left:50%; transform:translateX(-50%);
+  text-align:center; pointer-events:none;
+}
+#title h1 {
+  font-size:17px; letter-spacing:5px; color:#e8c87a;
+  text-shadow:0 0 18px rgba(232,200,122,.55), 0 2px 4px #000;
+  font-weight:600;
+}
+#title .sub { font-size:10px; color:#7a6a52; letter-spacing:2px; margin-top:3px; }
+
+/* 计时条 */
+#timerbar {
+  position:absolute; top:64px; left:50%; transform:translateX(-50%);
+  display:flex; gap:7px;
+}
+.tbtn {
+  padding:6px 15px; font-size:11.5px; cursor:pointer;
+  background:linear-gradient(180deg,#241b10,#15100a);
+  border:1px solid #4a3a24; color:#8a7659;
+  border-radius:3px; transition:.15s; letter-spacing:1px;
+}
+.tbtn:hover { border-color:#8a6a3a; color:#c9a870; }
+.tbtn.on {
+  background:linear-gradient(180deg,#4a2f14,#2a1a0c);
+  border-color:#c8963e; color:#f0d090;
+  box-shadow:0 0 12px rgba(200,150,62,.35);
+}
+.tbtn:disabled { opacity:.35; cursor:not-allowed; }
+
+/* 倒数显示 */
+#countdown {
+  position:absolute; top:105px; left:50%; transform:translateX(-50%);
+  font-size:15px; color:#e8c87a; letter-spacing:3px;
+  text-shadow:0 0 10px rgba(232,200,122,.5);
+  font-variant-numeric:tabular-nums;
+}
+
+/* 开始按钮 */
+#startbtn {
+  position:absolute; bottom:26px; left:50%; transform:translateX(-50%);
+  padding:11px 52px; font-size:13.5px; letter-spacing:4px; cursor:pointer;
+  background:linear-gradient(180deg,#5a3512,#2d1a08);
+  border:1px solid #c8963e; color:#f5d99a; border-radius:4px;
+  box-shadow:0 0 20px rgba(200,150,62,.4), inset 0 1px 0 rgba(255,220,150,.25);
+  transition:.2s;
+}
+#startbtn:hover { box-shadow:0 0 30px rgba(200,150,62,.65); }
+#startbtn:disabled { opacity:.4; cursor:not-allowed; box-shadow:none; }
+
+/* 木桩信息浮层 */
+#dummytip {
+  position:absolute; left:50%; transform:translateX(-50%);
+  font-size:11px; color:#9a8a70; text-align:center;
+  pointer-events:none; transition:.2s;
+}
+
+/* ============ 右侧：控制面板 ============ */
+#panel {
+  width:376px; background:#100d09;
+  border-left:1px solid #2e2416;
+  display:flex; flex-direction:column;
+  overflow-y:auto;
+}
+#panel::-webkit-scrollbar { width:6px; }
+#panel::-webkit-scrollbar-thumb { background:#3a2e1c; border-radius:3px; }
+#panel::-webkit-scrollbar-track { background:#0a0806; }
+
+.sec { border-bottom:1px solid #1e1811; padding:12px 14px; }
+.sec h3 {
+  font-size:11px; color:#a8863e; letter-spacing:2px;
+  font-weight:500; margin-bottom:9px;
+  display:flex; align-items:center; gap:6px;
+}
+.sec h3::before {
+  content:''; width:3px; height:11px; background:#c8963e; border-radius:1px;
+}
+.sec h3 .tag {
+  font-size:8.5px; padding:1px 5px; border-radius:2px;
+  background:#2a2012; color:#8a7659; margin-left:auto; font-weight:400;
+}
+
+/* 职业选择 */
+#careers { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.cbtn {
+  padding:8px 2px; text-align:center; cursor:pointer;
+  background:linear-gradient(180deg,#1a1409,#0e0b06);
+  border:1px solid #332818; border-radius:3px;
+  transition:.15s; position:relative; overflow:hidden;
+}
+.cbtn:hover { border-color:#6a5030; }
+.cbtn.on { border-color:#c8963e; box-shadow:0 0 14px rgba(200,150,62,.3); }
+.cbtn .g { font-size:15px; font-weight:700; line-height:1.2; }
+.cbtn .n { font-size:9.5px; color:#7a6a52; margin-top:2px; }
+.cbtn.on .n { color:#c9a870; }
+
+/* 木桩选择 */
+#dummies { display:flex; gap:6px; }
+.dbtn {
+  flex:1; padding:9px 6px; cursor:pointer;
+  background:linear-gradient(180deg,#1a1409,#0e0b06);
+  border:1px solid #332818; border-radius:3px; transition:.15s;
+}
+.dbtn:hover { border-color:#6a5030; }
+.dbtn.on { border-color:#c8963e; box-shadow:0 0 12px rgba(200,150,62,.28); }
+.dbtn .t { font-size:11.5px; color:#c9b898; }
+.dbtn.on .t { color:#f0d090; }
+.dbtn .d { font-size:8.5px; color:#6a5a44; margin-top:3px; line-height:1.4; }
+
+/* 参数行 */
+.row { display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+.row label { font-size:10.5px; color:#8a7659; width:86px; flex-shrink:0; }
+.row input[type=range] {
+  flex:1; height:3px; -webkit-appearance:none;
+  background:#2a2114; border-radius:2px; outline:none;
+}
+.row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none; width:11px; height:11px; border-radius:50%;
+  background:#c8963e; cursor:pointer; box-shadow:0 0 6px rgba(200,150,62,.6);
+}
+.row .v {
+  font-size:10px; color:#c9a870; width:56px; text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+
+/* 技能列表 */
+#skills { max-height:184px; overflow-y:auto; }
+#skills::-webkit-scrollbar { width:5px; }
+#skills::-webkit-scrollbar-thumb { background:#332818; border-radius:2px; }
+.sk {
+  display:flex; align-items:center; gap:6px; padding:4px 5px;
+  font-size:10px; border-radius:2px; cursor:pointer; transition:.1s;
+}
+.sk:hover { background:#1a1409; }
+.sk.on { background:#1e1608; }
+.sk .chk {
+  width:11px; height:11px; border:1px solid #4a3a24; border-radius:2px;
+  flex-shrink:0; position:relative;
+}
+.sk.on .chk { background:#c8963e; border-color:#c8963e; }
+.sk.on .chk::after {
+  content:'✓'; position:absolute; inset:0; font-size:9px; color:#100d09;
+  text-align:center; line-height:11px; font-weight:700;
+}
+.sk .nm { flex:1; color:#a89880; overflow:hidden;
+  text-overflow:ellipsis; white-space:nowrap; }
+.sk.on .nm { color:#ddd0b8; }
+.sk .cf { color:#6a5a44; font-size:9px; font-variant-numeric:tabular-nums; }
+.sk .cd { color:#5a4a34; font-size:9px; width:34px; text-align:right; }
+
+/* ============ 结果浮层 ============ */
+#result-overlay {
+  position:fixed; inset:0; display:none;
+  background:rgba(4,3,2,.72);
+  backdrop-filter:blur(3px);
+  z-index:100;
+  align-items:center; justify-content:center;
+}
+#result-overlay.show { display:flex; animation:fadein .22s ease; }
+@keyframes fadein { from{opacity:0} to{opacity:1} }
+
+#result-card {
+  width:520px; max-height:86vh; overflow-y:auto;
+  background:linear-gradient(180deg,#1c1610,#120e09);
+  border:1px solid #6b5028;
+  border-radius:6px;
+  box-shadow:0 0 46px rgba(200,150,62,.25), 0 18px 60px rgba(0,0,0,.85);
+  padding:0 0 16px;
+  animation:pop .26s cubic-bezier(.2,1.3,.5,1);
+}
+@keyframes pop { from{transform:scale(.9);opacity:0} to{transform:scale(1);opacity:1} }
+#result-card::-webkit-scrollbar { width:6px; }
+#result-card::-webkit-scrollbar-thumb { background:#4a3a1e; border-radius:3px; }
+
+.rc-head {
+  display:flex; align-items:center; gap:10px;
+  padding:13px 18px; border-bottom:1px solid #2e2416;
+  background:linear-gradient(180deg,rgba(200,150,62,.10),transparent);
+}
+.rc-title { font-size:13px; letter-spacing:4px; color:#e8c87a; font-weight:600; }
+.rc-dur {
+  font-size:9.5px; color:#8a7659; padding:2px 7px;
+  background:#241b10; border-radius:3px; margin-left:auto;
+}
+.rc-close {
+  font-size:13px; color:#6a5a44; cursor:pointer; padding:2px 6px;
+  border-radius:3px; transition:.15s;
+}
+.rc-close:hover { background:#2e2416; color:#c9a870; }
+
+.rc-main { display:flex; gap:1px; background:#2e2416; margin:0 18px 14px; }
+.rc-item {
+  flex:1; padding:12px 8px; text-align:center; background:#16110b;
+}
+.rc-item.hl { background:#1b1309; }
+.rc-k { font-size:9px; color:#7a6a52; letter-spacing:1px; margin-bottom:5px; }
+.rc-v {
+  font-size:17px; color:#d8c8a8; font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+.rc-item.hl .rc-v {
+  font-size:20px; color:#ffd76e;
+  text-shadow:0 0 14px rgba(255,215,110,.4);
+}
+
+.rc-dist { padding:0 18px 4px; }
+.drow { display:flex; align-items:center; gap:7px; margin-bottom:5px; }
+.drow .n {
+  font-size:9.5px; color:#9a8a70; width:132px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.drow .bar { flex:1; height:7px; background:#1a1409; border-radius:2px; overflow:hidden; }
+.drow .bar i { display:block; height:100%; border-radius:2px; transition:width .5s ease; }
+.drow .p {
+  font-size:9px; color:#7a6a52; width:40px; text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+
+#achv {
+  margin:12px 18px 0; padding:8px 11px; border-radius:3px;
+  background:linear-gradient(90deg,rgba(200,150,62,.16),transparent);
+  border-left:2px solid #c8963e;
+  font-size:11.5px; color:#e8c87a;
+}
+#achv .desc { font-size:9px; color:#8a7659; margin-top:3px; }
+
+#cmp { display:none; }
+#cmp.show { display:block; }
+.rc-cmp-title {
+  font-size:9.5px; color:#6a5a44; margin:14px 18px 6px; letter-spacing:1px;
+}
+.cmpbox { display:flex; gap:8px; margin:0 18px; }
+.cmpcol {
+  flex:1; padding:8px; background:#0d0a06;
+  border:1px solid #241c10; border-radius:3px; text-align:center;
+}
+.cmpcol .h { font-size:9px; color:#6a5a44; margin-bottom:4px; }
+.cmpcol .d { font-size:13px; color:#c9a870; font-variant-numeric:tabular-nums; }
+.cmpdelta {
+  text-align:center; font-size:12px; margin-top:8px;
+  font-variant-numeric:tabular-nums;
+}
+.up { color:#5fb85f; }
+.down { color:#c05040; }
+
+/* 舞台底部：测试中提示 */
+#running-hint {
+  position:absolute; bottom:82px; left:50%; transform:translateX(-50%);
+  font-size:11px; color:#a8863e; letter-spacing:1px;
+  opacity:0; transition:.3s;
+}
+#running-hint.on { opacity:1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 训练场舞台 -->
+  <div id="stage-wrap">
+    <canvas id="stage"></canvas>
+    <div id="title">
+      <h1>木 桩 训 练 场</h1>
+      <div class="sub">TRAINING GROUND · 离线伤害模拟</div>
+    </div>
+    <div id="timerbar">
+      <div class="tbtn on" data-t="30">30 秒</div>
+      <div class="tbtn" data-t="60">60 秒</div>
+      <div class="tbtn" data-t="90">90 秒</div>
+      <div class="tbtn" data-t="120">120 秒</div>
+    </div>
+    <div id="countdown"></div>
+    <div id="dummytip"></div>
+    <div id="running-hint">攻击中 · 木桩正在承受伤害</div>
+    <button id="startbtn">开 始 测 试</button>
+  </div>
+
+  <!-- 控制面板 -->
+  <div id="panel">
+    <div class="sec">
+      <h3>职业<span class="tag" id="skcount">—</span></h3>
+      <div id="careers"></div>
+    </div>
+
+    <div class="sec">
+      <h3>木桩</h3>
+      <div id="dummies"></div>
+    </div>
+
+    <div class="sec">
+      <h3>角色面板 <span class="tag">可调</span></h3>
+      <div class="row">
+        <label>面板伤害</label>
+        <input type="range" id="p_dmg" min="5000" max="200000" step="100" value="36840">
+        <span class="v" id="v_dmg">36,840</span>
+      </div>
+      <div class="row">
+        <label>A 类增伤</label>
+        <input type="range" id="p_a" min="0" max="300" step="1" value="9.5">
+        <span class="v" id="v_a">9.5%</span>
+      </div>
+      <div class="row">
+        <label>M 类增伤</label>
+        <input type="range" id="p_m" min="0" max="200" step="1" value="0">
+        <span class="v" id="v_m">0%</span>
+      </div>
+      <div class="row">
+        <label>暴击率</label>
+        <input type="range" id="p_cr" min="0" max="100" step="0.5" value="4">
+        <span class="v" id="v_cr">4.0%</span>
+      </div>
+      <div class="row">
+        <label>暴击伤害</label>
+        <input type="range" id="p_cd" min="0" max="300" step="5" value="50">
+        <span class="v" id="v_cd">50%</span>
+      </div>
+      <div class="row">
+        <label>目标护甲</label>
+        <input type="range" id="p_ar" min="0" max="30000" step="100" value="5204">
+        <span class="v" id="v_ar">5,204</span>
+      </div>
+      <div class="row">
+        <label>破甲</label>
+        <input type="range" id="p_ra" min="0" max="30000" step="100" value="5598">
+        <span class="v" id="v_ra">5,598</span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>技能 <span class="tag" id="selcount">0</span></h3>
+      <div id="skills"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 测试结果浮层（居中出现，不占侧栏） -->
+<div id="result-overlay">
+  <div id="result-card">
+    <div class="rc-head">
+      <span class="rc-title">测 试 结 果</span>
+      <span class="rc-dur" id="resdur">—</span>
+      <span class="rc-close" id="rc-close">✕</span>
+    </div>
+
+    <div class="rc-main">
+      <div class="rc-item">
+        <div class="rc-k">总伤害</div>
+        <div class="rc-v" id="r_total">—</div>
+      </div>
+      <div class="rc-item hl">
+        <div class="rc-k">DPS</div>
+        <div class="rc-v" id="r_dps">—</div>
+      </div>
+      <div class="rc-item hl">
+        <div class="rc-k">DPM · 每分钟伤害</div>
+        <div class="rc-v" id="r_dpm">—</div>
+      </div>
+    </div>
+
+    <div class="rc-dist" id="r_dist"></div>
+    <div id="achv"></div>
+
+    <div id="cmp">
+      <div class="rc-cmp-title">对比：上次 → 本次</div>
+      <div class="cmpbox">
+        <div class="cmpcol">
+          <div class="h">上次</div>
+          <div class="d" id="cmp_old">—</div>
+        </div>
+        <div class="cmpcol">
+          <div class="h">本次</div>
+          <div class="d" id="cmp_new">—</div>
+        </div>
+      </div>
+      <div class="cmpdelta" id="cmp_delta"></div>
+    </div>
+  </div>
+</div>
+
+<script src="demo-data.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
