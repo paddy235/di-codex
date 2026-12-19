@@ -269,6 +269,79 @@ body {
 .up { color:#5fb85f; }
 .down { color:#c05040; }
 
+/* ============ 养成系统面板 ============ */
+#gear-tabs {
+  display:flex; gap:1px; background:#2e2416; margin-bottom:9px;
+}
+.gtab {
+  flex:1; padding:6px 2px; text-align:center; cursor:pointer;
+  background:#16110b; font-size:9.5px; color:#7a6a52;
+  transition:.15s; letter-spacing:.5px;
+}
+.gtab:hover { color:#a89070; }
+.gtab.on { background:#241a0e; color:#e8c87a; box-shadow:inset 0 -2px 0 #c8963e; }
+
+.gpane { display:none; }
+.gpane.on { display:block; }
+
+/* 宝石槽 */
+.gemgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+.gemcell {
+  position:relative; padding:6px 3px; text-align:center; cursor:pointer;
+  background:linear-gradient(180deg,#16110b,#0d0a06);
+  border:1px solid #2a2114; border-radius:3px; transition:.15s;
+  min-height:52px;
+}
+.gemcell:hover { border-color:#6a5030; }
+.gemcell.set { border-color:#8a6a30; background:linear-gradient(180deg,#241a0e,#15100a); }
+.gemcell .gi {
+  font-size:15px; line-height:1.1;
+  background:linear-gradient(180deg,#ffd76e,#c8963e);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.gemcell.set .gi { -webkit-text-fill-color:#ffd76e; }
+.gemcell .gl { font-size:8px; color:#6a5a44; margin-top:1px; }
+.gemcell .gs { font-size:7.5px; color:#c8963e; }
+
+/* 词条行 */
+.arow {
+  display:flex; align-items:center; gap:5px; margin-bottom:5px;
+}
+.arow .slot {
+  font-size:9px; color:#7a6a52; width:32px; flex-shrink:0;
+}
+.arow select {
+  flex:1; min-width:0; background:#16110b; color:#b8a888;
+  border:1px solid #2a2114; border-radius:2px;
+  font-size:9px; padding:3px 2px; outline:none;
+  font-family:inherit;
+}
+.arow select:focus { border-color:#8a6a30; }
+.arow .lv {
+  width:34px; background:#16110b; color:#c8963e;
+  border:1px solid #2a2114; border-radius:2px;
+  font-size:9px; padding:3px 2px; text-align:center;
+  font-family:inherit; outline:none;
+}
+
+/* 加成汇总 */
+#gear-summary {
+  margin-top:9px; padding:8px 9px; border-radius:3px;
+  background:#0d0a06; border:1px solid #241c10;
+}
+#gear-summary .h {
+  font-size:9px; color:#6a5a44; margin-bottom:5px; letter-spacing:1px;
+}
+#gear-summary .row2 {
+  display:flex; justify-content:space-between;
+  font-size:9.5px; color:#a89880; margin-bottom:3px;
+}
+#gear-summary .row2 b { color:#c9a870; font-weight:500; }
+#gear-summary .row2.total {
+  border-top:1px solid #241c10; margin-top:5px; padding-top:5px;
+  color:#e8c87a;
+}
+
 /* 舞台底部：测试中提示 */
 #running-hint {
   position:absolute; bottom:82px; left:50%; transform:translateX(-50%);
@@ -355,6 +428,55 @@ body {
       <div id="skills"></div>
     </div>
 
+    <div class="sec">
+      <h3>养成加成 <span class="tag">模型</span></h3>
+      <div id="gear-tabs">
+        <div class="gtab on" data-g="legend">传奇宝石</div>
+        <div class="gtab" data-g="normal">普通宝石</div>
+        <div class="gtab" data-g="rune">符文</div>
+        <div class="gtab" data-g="ench">附魔</div>
+        <div class="gtab" data-g="reforge">洗练</div>
+      </div>
+
+      <!-- 传奇宝石 -->
+      <div class="gpane on" id="pane-legend">
+        <div class="gemgrid" id="legend-grid"></div>
+        <div style="font-size:8.5px;color:#5a4a34;margin-top:6px;line-height:1.5;">
+          点击槽位选择宝石；等级 1-10、星级 1-5
+        </div>
+      </div>
+
+      <!-- 普通宝石 -->
+      <div class="gpane" id="pane-normal">
+        <div id="normal-list"></div>
+      </div>
+
+      <!-- 符文 -->
+      <div class="gpane" id="pane-rune">
+        <div id="rune-list"></div>
+      </div>
+
+      <!-- 附魔 -->
+      <div class="gpane" id="pane-ench">
+        <div id="ench-list"></div>
+      </div>
+
+      <!-- 洗练 -->
+      <div class="gpane" id="pane-reforge">
+        <div id="reforge-list"></div>
+      </div>
+
+      <div id="gear-summary">
+        <div class="h">加成汇总</div>
+        <div class="row2"><span>A 类增伤</span><b id="gs-a">0%</b></div>
+        <div class="row2"><span>暴击率</span><b id="gs-cr">0%</b></div>
+        <div class="row2"><span>暴击伤害</span><b id="gs-cd">0%</b></div>
+        <div class="row2"><span>护甲</span><b id="gs-ar">0</b></div>
+        <div class="row2"><span>急速 / 冷却</span><b id="gs-ha">0%</b></div>
+        <div class="row2 total"><span>等效 A 类合计</span><b id="gs-total">0%</b></div>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -403,6 +525,9 @@ body {
 </div>
 
 <script src="demo-data.js"></script>
+<script src="demo-cultivation.js"></script>
+<script src="demo-gear.js"></script>
+<script src="demo-gear-ui.js"></script>
 <script src="demo.js"></script>
 </body>
 </html>

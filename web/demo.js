@@ -63,13 +63,27 @@ function isSummon(s) {
 }
 
 function simulate(durationSec, opts) {
-  const p = S.panel;
+  // 把养成加成（宝石/符文/附魔/洗练）套到面板
+  let p = S.panel;
+  let gearAcc = null;
+  if (window.DI_GEAR) {
+    try {
+      const applied = window.DI_GEAR.applyCultivation(p);
+      p = applied.panel;
+      gearAcc = applied.acc;
+    } catch (e) { /* 养成模块未就绪时忽略 */ }
+  }
   const d = DUMMY[S.dummy];
   const skills = currentSkills().filter(s => S.enabled.has(s.id));
   let total = 0;
   const per = {};
   for (const s of skills) {
-    const dps = calcSkillDPS(s, p, opts);
+    let dps = calcSkillDPS(s, p, opts);
+    // 急速 / 冷却缩减 → 提高单位时间施放次数
+    if (gearAcc) {
+      const freqBonus = 1 + (gearAcc.haste || 0) + (gearAcc.cdr || 0) * 0.6;
+      dps *= freqBonus;
+    }
     // 首领木桩免疫控制：控制类增伤扣除（用名字粗判）
     let mult = 1;
     if (d.immune && /晕眩|控制|冰冻|定身/.test(s.name)) mult = 0.7;
@@ -77,7 +91,7 @@ function simulate(durationSec, opts) {
     per[s.name] = (per[s.name] || 0) + t;
     total += t;
   }
-  return { total, dps: total / durationSec, dpm: (total / durationSec) * 60, per, durationSec };
+  return { total, dps: total / durationSec, dpm: (total / durationSec) * 60, per, durationSec, gearAcc };
 }
 
 // ---------- 数据 ----------
@@ -565,6 +579,14 @@ function init() {
   S.enabled = new Set(currentSkills().map(s => s.id));
   buildCareers(); buildDummies(); buildSkills(); updateCounts();
   bindSliders(); bindTimer(); bindStart();
+  // 初始化养成面板（传奇宝石/普通宝石/符文/附魔/洗练）
+  if (window.initGear) window.initGear();
+  // 养成变化时清掉上次对比基准，避免误判
+  window.__onGearChanged = () => {
+    if (!S.running) {
+      document.getElementById('result-overlay').classList.remove('show');
+    }
+  };
   resize();
   window.addEventListener('resize', resize);
 

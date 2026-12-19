@@ -14,7 +14,7 @@ const OUT = path.join(__dirname, '..', 'web', '_verify.png');
 const os = require('os');
 const tmp = path.join(os.tmpdir(), '_di_verify');
 fs.mkdirSync(tmp, { recursive: true });
-for (const f of ['index.html', 'demo.js', 'demo-data.js']) {
+for (const f of ['index.html', 'demo.js', 'demo-data.js', 'demo-cultivation.js', 'demo-gear.js', 'demo-gear-ui.js']) {
   fs.copyFileSync(path.join(__dirname, '..', 'web', f), path.join(tmp, f));
 }
 
@@ -130,6 +130,16 @@ class CDP {
     checks.push(['canvas 存在', await probe(`!!document.getElementById('stage')`), true]);
     checks.push(['DI_DATA 已加载', await probe(`!!window.DI_DATA && Object.keys(window.DI_DATA).length`), 6]);
 
+    // 养成系统
+    checks.push(['养成数据 DI_CULT', await probe(`!!window.DI_CULT && window.DI_CULT.gems.length`), 105]);
+    checks.push(['养成模型 DI_GEAR', await probe(`!!window.DI_GEAR`), true]);
+    checks.push(['养成标签数', await probe(`document.querySelectorAll('.gtab').length`), 5]);
+    checks.push(['传奇宝石槽', await probe(`document.querySelectorAll('#legend-grid .gemcell').length`), 8]);
+    checks.push(['普通宝石行', await probe(`document.querySelectorAll('#normal-list .arow').length`), 6]);
+    checks.push(['符文槽', await probe(`document.querySelectorAll('#rune-list .arow').length`), 4]);
+    checks.push(['附魔行', await probe(`document.querySelectorAll('#ench-list .arow').length`), 6]);
+    checks.push(['洗练行', await probe(`document.querySelectorAll('#reforge-list .arow').length`), 6]);
+
     console.log('\n=== 初始状态 ===');
     for (const [n, v, exp] of checks) {
       const ok = exp === null ? v > 0 : v === exp;
@@ -191,6 +201,73 @@ class CDP {
     // 截图
     await probe(`document.querySelectorAll('.dbtn')[0].click(); 'ok'`);
     await sleep(200);
+
+    // ===== 养成系统验证 =====
+    console.log('\n=== 养成系统 ===');
+    // 记录无养成时的 DPM
+    await probe(`document.getElementById('p_dmg').value = 36840;
+      document.getElementById('p_dmg').dispatchEvent(new Event('input')); 'ok'`);
+    const baseDpm = await probe(`simulate(30, {summonBoost:true}).dpm`);
+    console.log('  空养成 DPM:', Math.round(baseDpm));
+
+    // 装一颗传奇宝石
+    await probe(`
+      DI_GEAR.C.legendGems[0] = { gemId: 101, level: 10, star: 5 };
+      DI_GEAR.C.legendGems[1] = { gemId: 102, level: 10, star: 5 };
+      updateGearSummary(); 'ok'
+    `);
+    const gemDpm = await probe(`simulate(30, {summonBoost:true}).dpm`);
+    console.log('  装 2 颗 10级5星宝石 DPM:', Math.round(gemDpm),
+                `(+${((gemDpm/baseDpm-1)*100).toFixed(1)}%)`);
+
+    // 加洗练词条
+    await probe(`
+      DI_GEAR.C.reforge[0] = { slot:'头盔', attrName:'造成伤害提高', value:10 };
+      DI_GEAR.C.reforge[1] = { slot:'胸甲', attrName:'暴击率提高', value:10 };
+      DI_GEAR.C.reforge[2] = { slot:'主手', attrName:'暴击伤害加成率', value:10 };
+      updateGearSummary(); 'ok'
+    `);
+    const reforgeDpm = await probe(`simulate(30, {summonBoost:true}).dpm`);
+    console.log('  加 3 条洗练 DPM:', Math.round(reforgeDpm),
+                `(+${((reforgeDpm/baseDpm-1)*100).toFixed(1)}%)`);
+
+    // 汇总面板显示
+    const gsA = await probe(`document.getElementById('gs-a').textContent`);
+    const gsCr = await probe(`document.getElementById('gs-cr').textContent`);
+    const gsCd = await probe(`document.getElementById('gs-cd').textContent`);
+    console.log('  汇总面板 A类/暴击率/暴伤:', gsA, '/', gsCr, '/', gsCd);
+
+    // 普通宝石等级影响
+    await probe(`
+      DI_GEAR.C.normalGems.forEach(g => g.level = 10);
+      updateGearSummary(); 'ok'
+    `);
+    const ngDpm = await probe(`simulate(30, {summonBoost:true}).dpm`);
+    console.log('  普通宝石全 10 级 DPM:', Math.round(ngDpm),
+                `(+${((ngDpm/baseDpm-1)*100).toFixed(1)}%)`);
+
+    // 符文
+    await probe(`
+      DI_GEAR.C.runes[0] = { runeId: 1, level: 10 };
+      DI_GEAR.C.runes[1] = { runeId: 2, level: 10 };
+      updateGearSummary(); 'ok'
+    `);
+    const runeDpm = await probe(`simulate(30, {summonBoost:true}).dpm`);
+    console.log('  加 2 个 10 级符文 DPM:', Math.round(runeDpm),
+                `(+${((runeDpm/baseDpm-1)*100).toFixed(1)}%)`);
+
+    // 附魔
+    await probe(`
+      DI_GEAR.C.enchants[0] = { slot:'头盔', attrName:'造成伤害提高', value:10 };
+      updateGearSummary(); 'ok'
+    `);
+    const enchDpm = await probe(`simulate(30, {summonBoost:true}).dpm`);
+    console.log('  加 1 条附魔 DPM:', Math.round(enchDpm),
+                `(+${((enchDpm/baseDpm-1)*100).toFixed(1)}%)`);
+
+    // 恢复默认用于截图
+    await probe(`DI_GEAR.defaultCultivation(); updateGearSummary(); 'ok'`);
+
     // 重新跑一次完整测试用于截图
     await probe(`
       document.getElementById('p_dmg').value = 36840;
