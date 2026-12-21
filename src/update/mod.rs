@@ -269,26 +269,30 @@ fn default_true() -> bool {
     true
 }
 
-/// 内置镜像清单，**顺序即优先级：国内可直连的在前，GitHub 只做兜底**。
+/// 内置镜像清单，**顺序即优先级**；每一项都在本机实测过。
 ///
-/// 更新资产单独放在一个仓库（`di-codex-update`）里，与代码库分开：
+/// 更新资产放在两个独立仓库（`di-codex-update`），与代码仓库分开：
 /// 这样发版不会把几百 MB 的图标包塞进代码历史，也方便各镜像站同步。
+/// * Gitee：`paddy235/di-codex-update`，默认分支 `master`
+/// * GitHub：`paddy235/di-codex-update`，默认分支 `main`
 ///
-/// 顺序设计（对应实测结果）：
-/// * Gitee 作为**主源**：国内直连、速度快，和代码仓库同一套账号体系；
-/// * 其后是国内 CDN/加速镜像（jsDelivr、gitmirror、ghproxy），互为备份；
-/// * GitHub 源站放最后：它是原始出处，但国内直连经常拿不到（实测报 12002）。
+/// 顺序依据 2026-12-21 实测（见知识库「gitee与github推送方法」）：
+/// * **Gitee 主源**：直连 0.5s，最稳；
+/// * **jsDelivr**：直连可用（~1s），走代理反而失败，是 GitHub 侧最好的国内镜像；
+/// * **ghproxy**：直连可用（~0.8s），同为 GitHub 加速；
+/// * **GitHub 源站**：直连超时/12002（本机系统代理是关闭的），只在前面全挂时兜底。
+///
+/// 已剔除 `raw.gitmirror.com`：实测直连与走代理都是 000（握手失败），留着只会白白超时。
 ///
 /// 程序逐个探测，第一个能取到合法清单的就用；全都失败才报“检查失败”，
 /// 完全不影响离线使用。
 pub const DEFAULT_MIRRORS: &[&str] = &[
-    // 主源：Gitee（国内直连）。注意 Gitee 仓库默认分支是 master。
+    // 主源：Gitee（国内直连）
     "https://gitee.com/paddy235/di-codex-update/raw/master/update.json",
-    // 国内 CDN / GitHub 加速镜像（GitHub 侧分支是 main）
+    // GitHub 资产的国内 CDN / 加速镜像（GitHub 侧分支是 main）
     "https://cdn.jsdelivr.net/gh/paddy235/di-codex-update@main/update.json",
-    "https://raw.gitmirror.com/paddy235/di-codex-update/main/update.json",
     "https://ghproxy.net/https://raw.githubusercontent.com/paddy235/di-codex-update/main/update.json",
-    // 源站兜底
+    // 源站兜底：国内直连通常不通，需要系统代理
     "https://raw.githubusercontent.com/paddy235/di-codex-update/main/update.json",
 ];
 
