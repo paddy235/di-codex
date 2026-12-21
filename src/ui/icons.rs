@@ -1,14 +1,15 @@
 //! 真实游戏图标加载。
 //!
-//! 图标从客户端资源里提取（BC7 解码 + 图集切图），落在 exe 同级 `assets/icons/`。
-//! 文件名保留游戏内的语义名（如 `gui_img_crusader_tui_s05_002.png`），
-//! 启动时按需加载成 egui 纹理并缓存。
+//! 图标从客户端资源里提取（BC7 解码 + 图集切图），按用途分目录落在 exe 同级
+//! `assets/` 下：`legendgear/`（传奇装备，文件名 `职业_部位_编号.png`）、
+//! `setgear/`（绿装，`套名_部位.png`）、`gems2/`（宝石）、`classface/`（头像）、
+//! `runes/`（符文）。启动时按需加载成 egui 纹理并缓存。
 
 use eframe::egui::{self, ColorImage, TextureHandle, TextureOptions};
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-/// 图标根目录（其下按类别分 `icons/`、`gems2/` 等子目录）。
+/// 图标根目录（其下按类别分 `legendgear/`、`gems2/` 等子目录）。
 /// 查找顺序：exe 同级 assets → 当前工作目录 assets → 源码目录 assets。
 fn assets_root() -> Option<PathBuf> {
     if let Ok(exe) = std::env::current_exe() {
@@ -33,10 +34,13 @@ fn assets_root() -> Option<PathBuf> {
 }
 
 /// 所有参与查找的图标子目录（按优先级）。
+///
+/// `icons/` 已移除：那 574 张是早期一次性抽的杂项图，17% 是解码残片（横向断层），
+/// 且数据库里 0 条 `icon_file` 指向它，留着只会白白多发 12 MB 资源块。
 pub fn icon_dirs() -> Vec<PathBuf> {
     let mut out = Vec::new();
     if let Some(root) = assets_root() {
-        for sub in ["icons", "gems2", "classface", "runes", "setgear", "legendgear", "legendarygems_named"] {
+        for sub in ["gems2", "classface", "runes", "setgear", "legendgear", "legendarygems_named"] {
             let d = root.join(sub);
             if d.is_dir() {
                 out.push(d);
@@ -45,6 +49,13 @@ pub fn icon_dirs() -> Vec<PathBuf> {
     }
     out
 }
+
+/// 允许参与「猜图标」的素材目录，只放装备类。
+///
+/// 宝石图、职业头像、符文杂图**都不参与**猜测：一件没有图的术士头盔顶着
+/// 「力量与统御」的宝石图、或者顶着某个职业头像，比留空更容易误导。
+/// 猜不到就返回 `None`，由 UI 画稀有度渐变 + 字形占位。
+pub const GUESS_DIRS: [&str; 2] = ["legendgear", "setgear"];
 
 /// 藏宝阁风格资源：`assets/cbg/<子目录>/<文件名>`。
 ///
@@ -78,6 +89,8 @@ pub struct IconCache {
     dirs: Vec<PathBuf>,
     /// 全部可用文件名，供随机分配 / 匹配用。
     pub names: Vec<String>,
+    /// 只含装备 / 外观类素材的文件名，供「猜图标」用（见 [`GUESS_DIRS`]）。
+    pub guess_names: Vec<String>,
     /// 文件名 → 所在目录，避免每次探测。
     locate: HashMap<String, PathBuf>,
     /// 藏宝阁资源：键是「子目录/文件名」，与 `names` 分开，避免污染图鉴的图标猜测。
@@ -105,6 +118,36 @@ impl IconCache {
         }
         names.sort();
         names.dedup();
+
+        // 猜测池：只收装备 / 外观类目录，宝石图与杂图不参与
+        let mut guess_names: Vec<String> = dirs
+            .iter()
+            .filter(|d| {
+                d.file_name()
+                    .and_then(|s| s.to_str())
+                    .map(|n| GUESS_DIRS.contains(&n))
+                    .unwrap_or(false)
+            })
+            .flat_map(|d| {
+                std::fs::read_dir(d)
+                    .map(|rd| {
+                        rd.flatten()
+                            .filter_map(|e| {
+                                let p = e.path();
+                                if p.extension().and_then(|s| s.to_str()) != Some("png") {
+                                    return None;
+                                }
+                                p.file_name()
+                                    .and_then(|s| s.to_str())
+                                    .map(|s| s.to_string())
+                            })
+                            .collect::<Vec<_>>()
+                    })
+                    .unwrap_or_default()
+            })
+            .collect();
+        guess_names.sort();
+        guess_names.dedup();
 
         // 藏宝阁资源（含子目录语义），键为 "子目录/文件名"
         let mut cbg_names = Vec::new();
@@ -135,6 +178,7 @@ impl IconCache {
             map: HashMap::new(),
             dirs,
             names,
+            guess_names,
             locate,
             cbg_names,
             cbg_locate,
@@ -185,28 +229,46 @@ impl IconCache {
 }
 
 /// 按关键词给条目挑一个合适的图标（职业 + 部位）。
-/// 找不到精确匹配时退化为同职业，再退化为任意一张。
+///
+/// 顺序：
+/// 1. 职业 + 部位都命中（如 `warlock_head_xxx.png`）；
+/// 2. 职业 + 部位中文名（绿装是 `套名_戒指.png` 这种中文命名）；
+/// 3. 同职业任意部位；
+/// 4. 都不命中 → `None`，由 UI 画稀有度渐变 + 字形占位。
+///
+/// **不再**有「随便挑一张」的兜底：从前那条会把字母序第一张图（`gems2/0101_力量与统御.png`）
+/// 塞给宠物、人物角色和没有图的术士装备，看起来像「图标接错了」，比留空更糟。
 pub fn pick_icon<'a>(names: &'a [String], class_code: &str, hint: &str) -> Option<&'a str> {
     let cls = match class_code {
         "barb" => "barbarian",
+        "barbarian" => "barbarian",
         "wiz" => "sorceress",
+        "sorceress" => "sorceress",
         "monk" => "monk",
         "dh" => "demonhunter",
+        "demonhunter" => "demonhunter",
         "necro" => "necromancer",
+        "necromancer" => "necromancer",
         "crus" => "crusader",
+        "crusader" => "crusader",
+        "bloodknight" => "bloodknight",
+        "tempest" => "tempest",
+        "druid" => "druid",
+        "warlock" => "warlock",
         _ => "",
     };
     let slot = match hint {
-        "头盔" | "头部" => "tou",
-        "胸甲" | "胸部" => "jianjia",
-        "腿甲" | "腿部" => "tui",
-        "手套" | "手部" => "shoutao",
-        "战靴" | "脚部" => "xie",
-        "肩甲" | "肩部" => "",
+        "头盔" | "头部" | "head" => "head",
+        "胸甲" | "胸部" | "chest" => "chest",
+        "腿甲" | "腿部" | "legs" | "pants" => "legs",
+        "手套" | "手部" | "hands" => "hands",
+        "战靴" | "脚部" | "feet" => "feet",
+        "肩甲" | "肩部" | "shoulder" => "shoulder",
+        "主手" | "mainhand" => "mainhand",
+        "副手" | "offhand" => "offhand",
+        // 下面这些部位在 legendgear 里没有对应文件，交给「同职业」那一步
         "戒指" => "",
         "项链" => "",
-        "主手" => "danshoujian",
-        "副手" => "dun",
         _ => "",
     };
 
@@ -222,12 +284,22 @@ pub fn pick_icon<'a>(names: &'a [String], class_code: &str, hint: &str) -> Optio
             return Some(n);
         }
     }
-    // 2) 职业
+    // 2) 职业 + 部位中文名（setgear 用中文命名，如「安格美特的焚身_戒指_1.png」）
+    if !cls.is_empty() && !hint.is_empty() {
+        if let Some(n) = names
+            .iter()
+            .find(|n| has(n, cls) && has(n, hint))
+            .map(|s| s.as_str())
+        {
+            return Some(n);
+        }
+    }
+    // 3) 职业
     if !cls.is_empty() {
         if let Some(n) = names.iter().find(|n| has(n, cls)).map(|s| s.as_str()) {
             return Some(n);
         }
     }
-    // 3) 任意
-    names.first().map(|s| s.as_str())
+    // 4) 没有可信候选：交给 UI 的占位，不猜
+    None
 }

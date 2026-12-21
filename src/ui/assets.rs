@@ -115,7 +115,6 @@ impl AssetsView {
             n.gems = list(&b.join("gems2"));
             n.runes = list(&b.join("runes"));
             n.faces = list(&b.join("classface"));
-            n.icons = list(&b.join("icons"));
             // cbg 资源：键带上子目录
             let cbg = b.join("cbg");
             if let Ok(rd) = std::fs::read_dir(&cbg) {

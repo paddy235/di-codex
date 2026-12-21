@@ -38,7 +38,7 @@ chk("slot total matches", sum(slots.values()) == 1928, sum(slots.values()))
 
 # every referenced icon must exist in the extracted assets dir
 names = set()
-for sub in ("icons", "gems2", "legendgear", "setgear", "classface", "runes"):
+for sub in ("gems2", "legendgear", "setgear", "classface", "runes"):
     p = os.path.join(d, "assets", sub)
     if os.path.isdir(p):
         names.update(os.listdir(p))

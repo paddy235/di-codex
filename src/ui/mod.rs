@@ -1844,14 +1844,15 @@ fn bind_icons(entries: &mut [Entry], cache: &mut icons::IconCache, ctx: &egui::C
         e.icon_tex = cache.get(ctx, &f).cloned();
     }
 
-    // 2) 其余条目按职业 + 部位关键词挑选。
+    // 2) 其余条目按职业 + 部位关键词挑选；只在装备/外观素材池里挑，
+    //    挑不到就留空，由 draw_icon 画稀有度渐变 + 字形占位。
     let pick_src: Vec<(usize, Option<String>)> = need_guess
         .into_iter()
         .map(|i| {
             let e = &entries[i];
             let hint = e.subtitle.split(" · ").nth(1).unwrap_or("").to_string();
             let cls = e.class_code().to_string();
-            let f = icons::pick_icon(&cache.names, &cls, &hint).map(|s| s.to_string());
+            let f = icons::pick_icon(&cache.guess_names, &cls, &hint).map(|s| s.to_string());
             (i, f)
         })
         .collect();
@@ -1882,7 +1883,7 @@ fn bind_icons_legacy(entries: &mut [Entry], cache: &mut icons::IconCache, ctx: &
                 .unwrap_or("")
                 .to_string();
             let cls = e.class_code();
-            let f = icons::pick_icon(&cache.names, cls, &hint).map(|s| s.to_string());
+            let f = icons::pick_icon(&cache.guess_names, cls, &hint).map(|s| s.to_string());
             (i, f)
         })
         .collect();

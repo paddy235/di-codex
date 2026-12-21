@@ -207,8 +207,6 @@ pub struct Names {
     pub runes: Vec<String>,
     /// `classface/` 下的 `职业_性别_编号.png`。
     pub faces: Vec<String>,
-    /// `icons/` 下的杂项（时装等）。
-    pub icons: Vec<String>,
     /// `cbg/` 下的 `子目录/文件名`（外框、货币、宠物…）。
     pub cbg: Vec<String>,
 }
@@ -910,8 +908,9 @@ pub fn mock_assets(brief: &RoleBrief, names: &Names) -> RoleAssets {
     };
 
     // ---- 时装 ----
-    // 本地 `assets/icons` 里那几张 shizhuang 图是**解码失败的残片**（横向断层），
-    // 不能用；时装图统一从藏宝阁 CDN 抓的 `cbg/shizhuang/` 取。
+    // 时装图统一从藏宝阁 CDN 抓的 `cbg/shizhuang/` 取。
+    // （早期的 `assets/icons/` 里也有几张 shizhuang 图，但都是解码失败的
+    //  横向断层残片，该目录已在 2026-12-21 整体删除。）
     let fashion_icons: Vec<String> = names
         .cbg
         .iter()

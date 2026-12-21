@@ -12,7 +12,7 @@
 * `assets/VERSION` 记录每个资源块的版本，一行一条 `块名 版本`。
   程序据此逐块比较，只下载变了的块。
 
-* 资源按**子目录**拆块：`assets/icons`、`assets/legendgear`、`assets/cbg/prop`…
+* 资源按**子目录**拆块：`assets/legendgear`、`assets/gems2`、`assets/cbg/prop`…
   单目录超过 `--split-mb`（默认 40MB）再按文件名哈希平分成 N 块，
   避免出现 150MB 的单块（如 cbg/essence）。
 

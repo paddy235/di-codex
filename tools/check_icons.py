@@ -11,7 +11,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = os.path.join(ROOT, "dist", "data", "codex.db")
-DIRS = ["assets", "assets/icons", "assets/legendgear", "assets/gems2",
+DIRS = ["assets", "assets/legendgear", "assets/gems2",
         "assets/setgear", "assets/classface", "assets/runes"]
 
 

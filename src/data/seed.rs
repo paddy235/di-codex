@@ -212,7 +212,7 @@ struct SeEntry {
     tags: Vec<String>,
     #[serde(default)]
     stats: Vec<SeStat>,
-    /// 真实图标文件名（assets/icons 或 assets/legendarygems_named 下）。
+    /// 真实图标文件名（assets/legendgear、assets/gems2 等目录下）。
     #[serde(default)]
     icon: String,
     /// 传奇装备的部位代码（head/shoulder/chest/legs/mainhand/offhand）。

@@ -121,7 +121,7 @@
 - **职业 20 条**：10 个职业 × 男/女，各带真实角色头像。
 - **修复图标色彩**：BC7 解码输出为 BGRA 字节序，此前按 RGBA 读取导致整批偏蓝；
   现已交换 R/B 通道并做反预乘 + alpha 二值化，透明区不再有白边。
-- 图标目录改为多目录查找（`icons/`、`gems2/`、`classface/`）。
+- 图标目录改为多目录查找（`gems2/`、`classface/`、`runes/`、`setgear/`、`legendgear/`）。
 
 ### v0.2.0
 
@@ -181,8 +181,9 @@ SELECT category, COUNT(*) FROM entry GROUP BY category ORDER BY 2 DESC;
 
 ### 图标来源
 
-`assets/icons/` 中的 574 张图标**来自本地暗黑不朽客户端的资源包**，为真实游戏素材，
-由本项目自行解码提取，处理链如下：
+图标全部**来自本地暗黑不朽客户端的资源包**，为真实游戏素材，由本项目自行解码提取，
+按用途分目录存放：`legendgear/`（传奇装备）、`setgear/`（绿装套装）、`gems2/`（传奇宝石）、
+`classface/`（职业头像）、`runes/`（符文）。处理链如下：
 
 1. 解析 `Package/*/*.mpkinfo` 资源索引（759,732 条）。
 2. 纹理为 `Package/XX/<guid>.6`，容器格式：`csize(u32) + "ZZZ4" + declared(u32) + LZ4`，
@@ -194,8 +195,9 @@ SELECT category, COUNT(*) FROM entry GROUP BY category ORDER BY 2 DESC;
 5. 图集坐标来自 `Package/UIScript/*_ui.plist`（Cocos2d 格式，含 `frame` 矩形与 `rotated` 标志）。
 6. 按 plist 矩形裁切 → PNG。
 
-图标文件名保留游戏内语义名（如 `gui_img_crusader_tui_s05_002.png` = 圣教军腿甲），
-程序按「职业关键词 + 部位关键词」匹配，匹配不到则退回稀有度渐变占位。
+图标文件名保留游戏内语义名（如 `crusader_legs_1137712.png` = 圣教军腿甲），
+程序按「职业关键词 + 部位关键词」匹配；**匹配不到就留空**，退回稀有度渐变 + 字形占位，
+不再「随便挑一张」——那条旧兜底会把宝石图塞给没有图的装备，比留空更误导。
 
 > 客户端资源版权归暴雪娱乐所有，此处仅作个人离线查表用途。
 
