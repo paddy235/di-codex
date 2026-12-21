@@ -1,0 +1,271 @@
+# 木桩测试 · 对外接口契约（供 AI / 自动化调用）
+#
+# 版本：v1
+# 日期：2026-12-19
+#
+# 设计目标：让外部程序（大模型 Agent、脚本、CI）能够：
+#   1. 读取当前配置（面板 / 技能 / 养成）
+#   2. 注入配置（改一个宝石、换一条洗练）
+#   3. 运行一次测试并拿到结构化结果
+#   4. 批量对比（A/B 两套配置谁更强）
+#   5. 接收「建议下一步测什么」的钩子
+#
+# 传输方式：
+#   - 浏览器内：window.DI_API.*（同步/异步函数）
+#   - 跨进程：HTTP POST 到本地 /api（可选，见 api-server 说明）
+#   - CLI：node tools/di-api-cli.js <command> [json]
+
+openapi: "3.0"
+info:
+  title: DI Dummy Ground Test API
+  version: "1.0"
+
+# ============================================================
+paths:
+
+  /state:
+    get:
+      summary: 读取完整状态（面板 + 技能 + 养成 + 上次结果）
+      responses:
+        "200":
+          schema: State
+
+  /state:
+    post:
+      summary: 整体覆盖状态
+      body: StatePatch
+
+  /config/panel:
+    post:
+      summary: 只改面板参数
+      body:
+        type: object
+        properties:
+          dmg: { type: number, desc: 面板伤害 }
+          a:   { type: number, desc: A 类增伤（小数，0.1 = 10%）}
+          m:   { type: number, desc: M 类增伤 }
+          cr:  { type: number, desc: 暴击率（0..1）}
+          cd:  { type: number, desc: 暴击伤害（0..3）}
+          armor: { type: number }
+          rend:  { type: number }
+
+  /config/career:
+    post:
+      summary: 切换职业
+      body:
+        type: object
+        properties:
+          career: { type: integer, desc: "1..6" }
+          skills: { type: array, items: integer, desc: "启用的 skillId 列表；省略=全选" }
+
+  /config/dummy:
+    post:
+      summary: 选择木桩
+      body:
+        type: object
+        properties:
+          dummy: { type: string, enum: [normal, boss] }
+
+  /config/duration:
+    post:
+      summary: 设置测试时长
+      body:
+        type: object
+        properties:
+          seconds: { type: integer, enum: [30, 60, 90, 120] }
+
+  /config/gear:
+    post:
+      summary: 覆盖养成配置（宝石/符文/附魔/洗练）
+      body: GearConfig
+
+  /gear/patch:
+    post:
+      summary: 增量修改养成（只传要改的部分）
+      body: GearPatch
+
+  /run:
+    post:
+      summary: 运行一次测试（同步等待结果）
+      body:
+        type: object
+        properties:
+          duration: { type: integer, desc: "可选，覆盖当前设置" }
+          fast: { type: boolean, desc: "true=跳过动画直接出结果（默认 true）" }
+      responses:
+        "200":
+          schema: TestResult
+
+  /compare:
+    post:
+      summary: A/B 对比：跑 A 配置 → 跑 B 配置 → 返回差异
+      body:
+        type: object
+        properties:
+          a: { $ref: "#/definitions/StatePatch" }
+          b: { $ref: "#/definitions/StatePatch" }
+          duration: { type: integer }
+      responses:
+        "200":
+          schema: CompareResult
+
+  /sweep:
+    post:
+      summary: 参数扫描（一个维度多档取值，返回曲线）
+      body:
+        type: object
+        properties:
+          path: { type: string, desc: "如 gear.legendGems[0].level" }
+          values: { type: array, items: {} }
+          duration: { type: integer }
+      responses:
+        "200":
+          schema: SweepResult
+
+  /history:
+    get:
+      summary: 读取测试历史（最近 N 次）
+      params:
+        - name: limit
+          type: integer
+          default: 20
+
+  /export:
+    get:
+      summary: 导出全部状态 + 历史为 JSON（供 AI 分析）
+      responses:
+        "200":
+          schema: ExportBundle
+
+  /import:
+    post:
+      summary: 导入之前导出的 bundle
+      body: ExportBundle
+
+  /suggest:
+    post:
+      summary: 【AI 钩子】把当前结果交给外部 suggester，返回建议的下一步
+      desc: >
+        工具本身不调大模型。这里只暴露一个「待调用」的钩子：
+        若外部注册了 window.DI_SUGGESTER（函数或 URL），
+        工具会把结果传过去，拿回建议并显示在界面上。
+      body:
+        type: object
+        properties:
+          lastResult: TestResult
+
+# ============================================================
+definitions:
+
+  State:
+    type: object
+    properties:
+      panel: Panel
+      career: integer
+      enabledSkills: array<integer>
+      dummy: string
+      duration: integer
+      gear: GearConfig
+      gearSummary: GearSummary
+      lastResult: TestResult
+      version: string
+
+  Panel:
+    type: object
+    properties:
+      dmg: number
+      a: number
+      m: number
+      cr: number
+      cd: number
+      armor: number
+      rend: number
+
+  GearConfig:
+    type: object
+    properties:
+      legendGems:
+        type: array
+        items:
+          type: object
+          properties:
+            gemId: integer
+            level: integer    # 1..10
+            star: integer     # 1..5
+      normalGems:
+        type: array
+        items:
+          type: object
+          properties:
+            color: integer    # 1..6
+            level: integer    # 1..10
+      runes:
+        type: array
+        items:
+          type: object
+          properties:
+            runeId: integer
+            level: integer    # 1..10
+      enchants:
+        type: array
+        items:
+          type: object
+          properties:
+            slot: string
+            attrName: string
+            value: integer
+      reforge:
+        type: array
+        items:
+          type: object
+          properties:
+            slot: string
+            attrName: string
+            value: integer
+
+  GearSummary:
+    type: object
+    properties:
+      hurtA: number
+      critRate: number
+      critHurt: number
+      armor: number
+      haste: number
+      cdr: number
+      detail: array<object>
+
+  TestResult:
+    type: object
+    properties:
+      total: number
+      dps: number
+      dpm: number
+      durationSec: number
+      perSkill: object      # {skillName: damage}
+      skillShare: object    # {skillName: 0..1}
+      achievement: object   # {name, need, points} 或 null
+      gearSummary: GearSummary
+      timestamp: string
+
+  CompareResult:
+    type: object
+    properties:
+      a: TestResult
+      b: TestResult
+      deltaDpm: number
+      deltaPct: number
+      winner: string        # "a" | "b" | "tie"
+
+  SweepResult:
+    type: object
+    properties:
+      path: string
+      points: array<object> # [{value, dpm, dps}]
+
+  ExportBundle:
+    type: object
+    properties:
+      version: string
+      exportedAt: string
+      state: State
+      history: array<TestResult>

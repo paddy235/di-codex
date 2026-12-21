@@ -604,3 +604,19 @@ function init() {
 }
 
 window.addEventListener('DOMContentLoaded', init);
+
+// ---------- 对外暴露（供 demo-api.js / 自动化调用）----------
+window.buildCareers = buildCareers;
+window.buildDummies = buildDummies;
+window.buildSkills = buildSkills;
+window.updateCounts = updateCounts;
+window.drawStage = drawStage;
+window.simulate = simulate;
+window.startTest = startTest;
+window.showResult = showResult;
+window.achievement = achievement;
+window.currentSkills = currentSkills;
+window.DEMO_STATE = S;
+window.DEMO_DATA = DATA;
+window.DEMO_DUMMY = DUMMY;
+window.fmtNum = fmtNum;
