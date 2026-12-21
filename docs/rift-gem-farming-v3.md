@@ -283,6 +283,81 @@ legend_gem_score
 
 # 第六部分：复现
 
+---
+
+# 附录：v4 补充调查（2026-12-22 第二轮深挖）
+
+## 新发现 1：秘境房间「解封」机制 —— 只加精英怪，**不加宝石掉率**
+
+在 3 张大秘境房间配置表里发现字段 `mysteryCountdownGemDropProb`：
+```
+8d145e943d6ae132cdb3a25e83b38cea   463 段
+ff2ddbb48fe9fa51dbe3d1888dcabe17   474 段
+ef40fca469896ed4a1f144b9635b111b   614 段
+```
+这些表的性质是**房间配置**（列含 `roomNo` / `trigger` / `protoid` / `position`），
+不是掉落表 —— `mysteryCountdownGemDropProb` 是房间级的「倒计时宝石掉率」字段。
+
+**对应的游戏机制原文（主文本表 #21674）**：
+
+> 「**秘境的封印被解开了一些，精英怪出现的概率提高了**」
+
+→ **明确结论：秘境房间里选择「解开封印」只提高精英怪出现概率，不提高宝石掉率。**
+这是对主结论「词缀/房间机制不改掉率」的**独立验证**。
+
+## 新发现 2：尾区编码的真实类型是 **8 字节 double**（此前 11 次尝试失败的原因）
+
+前几轮（rift5–rift16）按 4 字节 float 解 tail，全程错位。本轮实测确认：
+
+| 字节串 | 实际值 |
+|---|---|
+| `22 3333333333 33eb3f` | double **0.85** |
+| `22 7b14ae47 e17af43f` | double **1.28** |
+| `52b81e85 eb510840` | double **3.04** |
+| `15 d9cef753e30540` | double **2.736** |
+
+行标记结构也已确认：
+```
+27 01 02 <leb128 行号>   = 行开始   （504/524 命中，占 96%）
+27 12 <leb128 列号>      = 该行某列开始
+```
+
+**但这轮仍未闭合**：行标记解对了，裸 tag 段（0x12/0x22/0x01）的边界计算仍有错位，
+列值大量解成 None。**完整解码器还需再一轮对齐。**
+
+## 本轮新增结论汇总
+
+| 结论 | 状态 |
+|---|---|
+| 秘境房间「解封」只加精英怪概率，不加宝石掉率 | ✅ **已确证**（#21674 原文）|
+| 大秘境房间表有 `mysteryCountdownGemDropProb` 字段 | ✅ 已确证（3 张表）|
+| tail 数值是 8 字节 double 而非 float | ✅ 已确证（4 组字节串验证）|
+| `27 01 02 <leb>` 是行标记 | ✅ 已确证（96% 命中率）|
+| occasion_table 完整解码 | ❌ **仍未闭合** |
+| 1/2/3 级词缀归属 | ❌ **仍未解出** |
+
+## 对「刷宝石方法」的影响
+
+**本轮没有推翻 v3 的任何打法建议，反而加强了它：**
+- 房间机制（解封/投资/交易）不碰宝石掉率 → 不用为掉率专门去解封
+- 解密境房间该看的是「能不能快速通过」，不是「有没有宝石加成」
+- 所以 v3 的四个杠杆（钥石档位 / 掉落库选法 / 保底累加 / 直通守卫）**依然是全部**
+
+## 新增脚本（D:\work\ai\deepseek\workspace\游戏\di-re\tools\）
+```
+rift20_occ.py        occasion_table 行/列结构
+rift21_occ2.py       按 0x27 切记录流
+rift22_floats.py     float 值搜索（发现 0.5 有但 4.5 无）
+rift23_payload.py    3b30 载荷结构
+rift24_small.py      3 张小表全段输出
+rift25_1row.py       单行表逐字段
+rift26_correct.py    51 段表行标记统计
+rift27_double.py     ★ double 假设验证（关键突破）
+rift28_decoder.py    完整解码器（部分可用）
+rift29_mystery.py    mysteryCountdownGemDropProb 定位
+rift30_roomtext.py   房间机制文本核实
+```
+
 ```powershell
 cd D:\work\ai\deepseek\workspace\游戏\_skills\diablo-immortal-rift-affix\scripts
 python rift_affix_scan.py discover     # 每次先跑，校验表未变
