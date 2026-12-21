@@ -1,5 +1,9 @@
 # di-codex
 
+**简体中文** · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [繁體中文](README.zh-TW.md)
+
+版本变更记录见 **[CHANGELOG.md](CHANGELOG.md)**。
+
 暗黑破坏神：不朽 **图鉴 + 木桩训练场** 桌面端 —— Rust + egui 原生 GUI，单文件可执行、离线运行、无需任何运行库。
 
 ## 功能
@@ -71,6 +75,20 @@ cargo build --release
 ## 许可证
 
 MIT
+
+## 赞赏支持
+
+如果这个项目对你有帮助，欢迎**自愿、无偿**赞赏支持维护者 —— 不构成购买，不换取任何功能、权限或服务承诺。
+
+<div>
+  <img src="assets/sponsor/alipay-qr.png" width="160" alt="支付宝赞赏码">
+  <img src="assets/sponsor/wechat-qr.png" width="160" alt="微信赞赏码">
+</div>
+
+> **重要**：赞赏属无偿赠与，不支持退款，也不产生合同或服务关系。
+> 如需商业支持、定制开发或优先响应，请**不要**通过赞赏码付款，另行联系维护者。
+
+完整说明（含多语言条款）见 **[SPONSOR.md](SPONSOR.md)**。
 
 ## 相关仓库
 
