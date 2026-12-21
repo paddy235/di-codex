@@ -87,7 +87,7 @@ class CDP {
 }
 
 // ---------- 主流程 ----------
-async function withBrowser(fn) {
+async function withBrowser(fn, cmd) {
   const tmp = path.join(os.tmpdir(), '_di_api_' + process.pid);
   fs.mkdirSync(tmp, { recursive: true });
   for (const f of ['index.html', 'demo.js', 'demo-data.js',
@@ -280,7 +280,7 @@ async function main() {
         default:
           return { ok: false, error: `未知命令: ${cmd}` };
       }
-    });
+    }, cmd);
 
     console.log(JSON.stringify(result));
     process.exit(0);

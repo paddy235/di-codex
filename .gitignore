@@ -36,3 +36,6 @@ desktop.ini
 
 # ===== demo 临时截图 =====
 web/_*.png
+
+# ===== CLI 状态持久化 =====
+web/.di-api-state.json
