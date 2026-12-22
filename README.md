@@ -95,4 +95,3 @@ MIT
 | 仓库 | 说明 |
 |---|---|
 | [di-re](https://gitee.com/paddy235/di-re) | 客户端协议逆向、角色数据提取、逐轮实验证据（私有） |
-| [di-immortal-codex](https://gitee.com/paddy235/di-immortal-codex) | 数据服务（Go，私有） |

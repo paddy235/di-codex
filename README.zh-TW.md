@@ -85,4 +85,3 @@ MIT
 | 倉庫 | 說明 |
 |---|---|
 | [di-re](https://gitee.com/paddy235/di-re) | 客戶端協定逆向、角色資料提取、逐輪實驗證據（私有）|
-| [di-immortal-codex](https://gitee.com/paddy235/di-immortal-codex) | 資料服務（Go，私有）|

@@ -82,4 +82,3 @@ MIT
 | リポジトリ | 説明 |
 |---|---|
 | [di-re](https://gitee.com/paddy235/di-re) | クライアントプロトコル解析、キャラクターデータ抽出、各ラウンドの証拠（プライベート）|
-| [di-immortal-codex](https://gitee.com/paddy235/di-immortal-codex) | データサービス（Go、プライベート）|

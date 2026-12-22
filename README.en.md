@@ -77,4 +77,3 @@ If this project helps you, voluntary support is welcome → **[SPONSOR.md](SPONS
 | Repo | Description |
 |---|---|
 | [di-re](https://gitee.com/paddy235/di-re) | Client protocol RE, character data extraction, per-round evidence (private) |
-| [di-immortal-codex](https://gitee.com/paddy235/di-immortal-codex) | Data service (Go, private) |

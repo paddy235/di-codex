@@ -82,4 +82,3 @@ MIT
 | 저장소 | 설명 |
 |---|---|
 | [di-re](https://gitee.com/paddy235/di-re) | 클라이언트 프로토콜 리버싱, 캐릭터 데이터 추출, 라운드별 증거(비공개) |
-| [di-immortal-codex](https://gitee.com/paddy235/di-immortal-codex) | 데이터 서비스(Go, 비공개) |
