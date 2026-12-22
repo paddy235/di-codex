@@ -5,6 +5,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod data;
+mod auth;
 mod sim;
 mod ui;
 
@@ -16,6 +17,10 @@ fn main() -> eframe::Result<()> {
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|a| a == "--selftest" || a == "-t") {
         return selftest();
+    }
+    // --selftest-login：无窗口验证登录/绑定链路（读 player.json → 校验 → 存/读/删 session）。
+    if args.iter().any(|a| a == "--selftest-login") {
+        return selftest_login();
     }
 
     let options = eframe::NativeOptions {
@@ -31,6 +36,84 @@ fn main() -> eframe::Result<()> {
         options,
         Box::new(|cc| Ok(Box::new(ui::CodexApp::new(cc)))),
     )
+}
+
+/// 无窗口自检：登录/绑定链路。
+fn selftest_login() -> eframe::Result<()> {
+    use data::player::PlayerData;
+
+    println!("=== di-codex 登录模块自检 ===");
+    for k in [auth::LoginKind::LocalCapture, auth::LoginKind::QrCode, auth::LoginKind::Password] {
+        println!(
+            "  方式 {:<8} enabled={:<5} {}",
+            k.label(),
+            k.enabled(),
+            k.hint()
+        );
+    }
+
+    // 账号身份（如果已通过 login_proxy 登录）
+    match auth::AccountInfo::load() {
+        Some(a) if a.is_logged_in() => {
+            println!("\n✓ 检测到已登录账号: {}", a.name());
+            for (k, v) in a.details() {
+                println!("    {:<8} {}", k, v);
+            }
+        }
+        Some(_) => println!("\n账号文件存在，但显示未登录"),
+        None => println!("\n没有 account.json（账号密码/扫码登录后可生成）"),
+    }
+
+    let Some((p, path)) = PlayerData::load() else {
+        println!("✗ 没找到 player.json");
+        println!("  （先跑 di-re/tools/export_player_for_codex.py）");
+        return Ok(());
+    };
+    println!("数据文件 : {}", path.display());
+    println!(
+        "角色     : {} / {} / CR {}",
+        p.hero.name,
+        p.class_label(),
+        data::player::num(&p.hero.combat_rating).unwrap_or_else(|| "-".into())
+    );
+    println!(
+        "规模     : 属性 {} · 物品 {} · 宝石 {}",
+        p.stat_total, p.item_total, p.gem_total
+    );
+    println!("来源     : {}", p.sources.join(" + "));
+
+    match auth::try_bind(&p, auth::LoginKind::LocalCapture) {
+        Ok(s) => {
+            println!("✓ 绑定校验通过: {}", s.summary());
+            println!("  指纹 {}", s.fingerprint);
+            if let Err(e) = s.save() {
+                println!("✗ 保存失败: {e}");
+                return Ok(());
+            }
+            let back = auth::Session::load();
+            match back {
+                Some(b) if b.fingerprint == s.fingerprint => {
+                    println!("✓ session 往返一致: {}", auth::session_path().display());
+                    println!("  matches(data) = {}", b.matches(&p));
+                }
+                Some(b) => println!("✗ session 指纹不一致: {}", b.fingerprint),
+                None => println!("✗ session 读不回来"),
+            }
+            auth::Session::clear();
+            println!(
+                "✓ 解绑完成: {}",
+                if auth::session_path().exists() {
+                    "文件仍在（异常）"
+                } else {
+                    "文件已删除"
+                }
+            );
+        }
+        Err(e) => println!("✗ 绑定失败: {e}"),
+    }
+
+    println!("\n自检完成。");
+    Ok(())
 }
 
 /// 无窗口自检：加载技能库 → 用实测面板跑一遍 → 打印结果。

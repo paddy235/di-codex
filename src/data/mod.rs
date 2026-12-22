@@ -4,6 +4,7 @@
 //! 现在灌的是演示数据，后续用客户端解包数据替换 seed 即可。
 
 pub mod seed;
+pub mod player;
 
 use rusqlite::{Connection, Result as SqlResult};
 

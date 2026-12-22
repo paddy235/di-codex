@@ -7,6 +7,10 @@
 data/*.db
 data/*.db-shm
 data/*.db-wal
+# 玩家数据与登录会话：含真实账号/角色标识，不入版本库
+data/player.json
+data/session.json
+data/account.json
 *.sqlite
 *.sqlite3
 

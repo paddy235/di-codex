@@ -16,6 +16,7 @@
 
 | 版本 | 日期 | 里程碑 | 详情 |
 |---|---|---|---|
+| `0.1.0` | 2026-12-22 | 登录 / 绑定玩家 + 玩家面板（角色数据展示） | [登录与玩家数据](#登录与玩家数据) |
 | `0.1.0` | 2026-12-19 | 养成系统接入 Demo（宝石/符文/附魔/洗练） | [Demo 阶段](#demo-阶段) |
 | `0.1.0` | 2026-12-19 | 木桩训练场 Demo：模拟游戏训练场，可玩 | [Demo 阶段](#demo-阶段) |
 | `0.1.0` | 2026-12-19 | 脱离客户端的木桩 DPS 计算器（公式逆向 + 实测标定） | [DPS 计算器](#dps-计算器) |
@@ -24,6 +25,56 @@
 
 > 所有提交当前都是 `0.1.0` —— 尚未打 tag，也未正式发布。
 > 索引里的日期是**提交日期**，不是版本发布日期。
+
+---
+
+<a id="登录与玩家数据"></a>
+
+### 登录与玩家数据
+
+**2026-12-22**
+
+新增「登录 / 绑定玩家」页与「玩家」面板，把 `di-re` 抓到的真实角色数据接进图鉴工具。
+
+**三种登录方式全部可用**（详细证据见 [docs/login-and-player-data.md](docs/login-and-player-data.md)）：
+
+| 方式 | 实现 | 产物 |
+|---|---|---|
+| **账号密码** | `login_proxy.py` 用系统 Edge 打开网易官方登录页，用户自己输入 | `account.json` |
+| **扫码** | `qr_login.py` 调 mpay 官方二维码接口（create_login/image/query） | `login_qr.png` |
+| 本机数据 | 直接读 `player.json` | `session.json` |
+
+三种方式都不把密码/cookie 写进 di-codex 的数据目录。
+
+**关键发现**：URS 登录**不是**普通 HTTP 接口。直接 `POST /zj/yd/pwd/l` 恒返回
+`{"ret":"401","dt":"02"}`（连只有 password 字段也一样），因为真实链路是
+页面内 `postMessage → zc.reg.163.com/resources/mp-agent-finger.html` iframe 桥，
+桥页硬检查 `webzjcookiecheck=1` + `utid` + 浏览器指纹。桌面端复刻这套等于反爬绕过，
+所以账号密码走真实浏览器、扫码走 mpay 官方接口。
+
+另：藏宝阁 URS 登录框的扫码按钮是 `f-dn`（永久隐藏，页面里无「扫码」字样），
+网页侧根本没有扫码入口 —— 这点也在文档里写清了。
+
+**玩家面板**（绑定后可见）：总览 / 战斗属性 / 物品·装备 / 传奇宝石 / 成长快照 五个标签，
+顶栏展示角色名、职业、服务器、账号、角色 ID 与关键数值。
+
+**数据链路**：
+
+```
+di-re（运行时注入 + 网关 + 内存扫描）→ out/hero.db
+  → tools/export_player_for_codex.py → dist/data/player.json → 本工具
+```
+
+**会话安全**：`session.json` 带数据指纹（角色/账号/属性数/物品数/宝石数），
+数据一变就要求重新绑定，避免显示上一次的角色。
+
+**顺带修掉两个会让工具直接起不来的问题**：
+
+- `wgpu` 后端在 `default-features=false` 时没有 dx12 特性 → panic。补 `wgpu = { features = ["dx12"] }`。
+- `glow`(OpenGL) 后端在本机（Microsoft Basic Display Adapter）直接报「requires opengl 2.0+」，不可用。
+
+新增无窗口自检 `--selftest-login`，以及调试用
+`--page=login|player|calc|dummy|codex` 和 `--logintab=password|qr|local`。
 
 ---
 

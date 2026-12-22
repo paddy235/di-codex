@@ -15,6 +15,27 @@
 `[实测]` 客户端真实字段、`[推导]` 由已知字段组合、`[假设]` 游戏未公开的可调默认值，
 界面上会把 `[假设]` 标出来，避免把模拟结果当成游戏内精确值。
 
+**登录 / 玩家面板**：三种登录方式（账号密码 / 扫码 / 本机数据）都可绑定玩家，
+登录后展示真实角色面板（属性 / 物品 / 传奇宝石 / 成长快照）。
+
+| 方式 | 怎么实现 |
+|---|---|
+| **账号密码** | 用系统 Edge 打开网易官方登录页，密码只输入在浏览器里，程序只回收会话 |
+| **扫码** | 调 mpay 官方二维码接口生成二维码，手机「暗黑不朽」或网易大神扫码确认 |
+| 本机数据 | 不需要账号，直接绑定 `player.json` |
+
+> 为什么不直接发 HTTP 登录：网易 URS 登录不是普通接口。
+> 直接 `POST https://dl.reg.163.com/zj/yd/pwd/l` 恒返回 `{"ret":"401","dt":"02"}`
+> （连只有 password 字段也一样）—— 真实链路是页面内 `postMessage` 到
+> `zc.reg.163.com/resources/mp-agent-finger.html` 的 iframe 桥，桥页硬检查
+> `webzjcookiecheck=1` + `utid` + 浏览器指纹。桌面端复刻这套 = 反爬绕过，
+> 所以让真实浏览器去登录。
+>
+> 角色属性只走游戏 KCP 网关（逐包加密），网页/启动器侧只有账号级信息，
+> 因此「读玩家数据」的通道是本机抓取（`di-re`），登录负责账号归属与身份确认。
+>
+> 完整证据与取舍见 [`docs/login-and-player-data.md`](docs/login-and-player-data.md)。
+
 ## 构建
 
 要求 Rust 工具链，目标 `x86_64-pc-windows-gnu`（静态链接 CRT，产物不依赖 VC++ 运行库）。
@@ -61,9 +82,10 @@ cargo build --release
 | 路径 | 说明 |
 |---|---|
 | `src/main.rs` | 程序入口，创建窗口 |
+| `src/auth.rs` | 登录方式、会话、数据指纹与绑定校验 |
 | `src/data/` | 图鉴数据装载与种子数据 |
 | `src/sim/` | 木桩训练场伤害模拟引擎 |
-| `src/ui/` | egui 界面：主题、字体、控件、木桩场地 |
+| `src/ui/` | egui 界面：主题、字体、控件、木桩场地、登录页、玩家面板 |
 | `proto/` | 界面原型（HTML 预览 + 版式图） |
 | `tools/` | 构建与工具链脚本 |
 
@@ -71,6 +93,31 @@ cargo build --release
 
 首次运行在可执行文件同级生成 `data/codex.db`（SQLite），保证绿色版「复制即用」。
 数据库文件与构建产物均不入版本库。
+
+玩家数据放在 `data/player.json`，由 `di-re/tools/export_player_for_codex.py` 从
+`hero.db` + `role_snapshot.json` 导出。登录状态存 `data/session.json`。
+
+账号身份存 `data/account.json`（由 `di-re/tools/export_account_for_codex.py` 生成，
+已剔除 cookie / safe_code 等凭据）。
+
+登录需要配合 `di-re` 里的脚本：
+
+| 脚本 | 作用 |
+|---|---|
+| `tools/login_proxy.py` | 账号密码登录（系统 Edge + 官方登录页） |
+| `tools/qr_login.py` | 扫码登录（mpay 二维码 API） |
+| `tools/export_account_for_codex.py` | 导出 `account.json` |
+
+界面会自动在 `dist/` 往上的目录里找 `di-re`，也可以设环境变量 `DI_RE_DIR` 指定。
+
+### 自检
+
+```powershell
+.\dist\di-codex.exe --selftest         # 伤害公式自检
+.\dist\di-codex.exe --selftest-login   # 登录/绑定/会话自检
+.\dist\di-codex.exe --page=player      # 直接打开某一页
+.\dist\di-codex.exe --page=login --logintab=qr   # 直接看扫码登录页
+```
 
 ## 许可证
 

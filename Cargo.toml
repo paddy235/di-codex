@@ -8,7 +8,13 @@ license = "MIT"
 repository = "https://gitee.com/paddy235/di-codex"
 
 [dependencies]
+# 渲染后端选择（实测约束，别随意改）：
+#   glow(OpenGL) → 本机显卡是 Microsoft Basic Display Adapter，没有 OpenGL 2.0，直接报错；
+#   wgpu         → 必须显式打开 dx12 后端特性，default-features=false 时不会自动带，
+#                  缺了会 panic "No wgpu backend feature ..."。
+# 所以：wgpu + dx12（走 D3D12 / WARP 软件光栅，任何 Windows 10 机器都能起来）。
 eframe = { version = "0.32", default-features = false, features = ["default_fonts", "wgpu"] }
+wgpu = { version = "25", default-features = false, features = ["dx12"] }
 egui = "0.32"
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }

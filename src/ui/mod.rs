@@ -3,6 +3,8 @@
 mod dummy_ground;
 mod calc;
 mod fonts;
+mod login;
+mod player;
 mod theme;
 mod widgets;
 
@@ -18,6 +20,10 @@ pub enum Page {
     DummyGround,
     /// 2026-12-19 新增：脱离客户端的木桩 DPS 计算器（公式逆向版）
     Calc,
+    /// 2026-12-22 新增：登录 / 绑定玩家
+    Login,
+    /// 2026-12-22 新增：玩家面板（登录后可见）
+    Player,
 }
 
 pub struct CodexApp {
@@ -31,6 +37,8 @@ pub struct CodexApp {
     page: Page,
     ground: dummy_ground::DummyGround,
     calc: calc::CalcPage,
+    login: login::LoginPage,
+    player: player::PlayerPage,
 }
 
 impl CodexApp {
@@ -58,6 +66,20 @@ impl CodexApp {
             codex.total_entries, codex.total_stats
         );
 
+        // 启动页：默认图鉴；`--page login|player|calc|dummy|codex` 可指定（便于自检/截图）。
+        let page = match std::env::args().find_map(|a| {
+            a.strip_prefix("--page=").map(|s| s.to_string())
+        }) {
+            Some(v) => match v.as_str() {
+                "login" => Page::Login,
+                "player" => Page::Player,
+                "calc" => Page::Calc,
+                "dummy" => Page::DummyGround,
+                _ => Page::Codex,
+            },
+            None => Page::Codex,
+        };
+
         Self {
             codex,
             categories,
@@ -66,9 +88,11 @@ impl CodexApp {
             entries,
             selected: 0,
             status,
-            page: Page::Codex,
+            page,
             ground: dummy_ground::DummyGround::default(),
             calc: calc::CalcPage::default(),
+            login: login::LoginPage::default(),
+            player: player::PlayerPage::default(),
         }
     }
 
@@ -132,6 +156,8 @@ impl CodexApp {
                             ("伤害计算器", Page::Calc),
                             ("木桩训练场", Page::DummyGround),
                             ("图鉴", Page::Codex),
+                            ("玩家", Page::Player),
+                            ("登录", Page::Login),
                         ] {
                             let on = self.page == page;
                             let w = label.chars().count() as f32 * 12.5 + 22.0;
@@ -446,6 +472,73 @@ impl eframe::App for CodexApp {
                     .frame(egui::Frame::NONE.fill(theme::BG).inner_margin(egui::Margin::same(12)))
                     .show(ctx, |ui| {
                         self.calc.ui(ui);
+                    });
+            }
+            Page::Login => {
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::NONE.fill(theme::BG).inner_margin(egui::Margin::same(12)))
+                    .show(ctx, |ui| {
+                        self.login.ui(ui);
+                        if let Some(s) = &self.login.session {
+                            self.status = format!("已登录：{}", s.summary());
+                        }
+                    });
+            }
+            Page::Player => {
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::NONE.fill(theme::BG).inner_margin(egui::Margin::same(12)))
+                    .show(ctx, |ui| {
+                        // 未登录时不显示玩家数据，直接引导去登录页。
+                        let bound = match (&self.login.session, &self.login.data) {
+                            (Some(s), Some(d)) => s.matches(d),
+                            _ => false,
+                        };
+                        if bound {
+                            let s = self.login.session.clone().unwrap();
+                            let d = self.login.data.clone().unwrap();
+                            self.player.ui(ui, &d, &s);
+                        } else {
+                            egui::Frame::new()
+                                .fill(egui::Color32::from_rgb(0x1a, 0x16, 0x13))
+                                .stroke(egui::Stroke::new(1.0, theme::LINE))
+                                .corner_radius(egui::CornerRadius::same(7))
+                                .inner_margin(egui::Margin::same(16))
+                                .show(ui, |ui| {
+                                    ui.add_space(10.0);
+                                    ui.label(
+                                        egui::RichText::new("还没有绑定玩家")
+                                            .size(15.0)
+                                            .strong()
+                                            .color(theme::GOLD2),
+                                    );
+                                    ui.add_space(6.0);
+                                    ui.label(
+                                        egui::RichText::new(
+                                            "去「登录」页绑定本机抓取到的玩家数据。",
+                                        )
+                                        .size(11.0)
+                                        .color(theme::DIM),
+                                    );
+                                    ui.add_space(10.0);
+                                    if ui
+                                        .add_sized(
+                                            [140.0, 28.0],
+                                            egui::Button::new(
+                                                egui::RichText::new("前往登录")
+                                                    .size(12.0)
+                                                    .color(egui::Color32::from_rgb(
+                                                        0x14, 0x0f, 0x08,
+                                                    )),
+                                            )
+                                            .fill(theme::GOLD),
+                                        )
+                                        .clicked()
+                                    {
+                                        self.page = Page::Login;
+                                    }
+                                    ui.add_space(10.0);
+                                });
+                        }
                     });
             }
         }
