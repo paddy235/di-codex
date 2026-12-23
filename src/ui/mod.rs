@@ -1555,7 +1555,7 @@ impl eframe::App for CodexApp {
                 self.loadout_page(ctx);
             }
             Page::Assets => {
-                assets::show(&mut self.assets, ctx);
+                assets::show(&mut self.assets, ctx, self.login.session.as_ref());
             }
             Page::DummyGround => {
                 egui::CentralPanel::default()

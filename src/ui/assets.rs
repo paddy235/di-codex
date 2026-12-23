@@ -150,8 +150,33 @@ impl AssetsView {
         self.status = format!("已登录 {email} · 数据为模拟，接入服务器后替换");
     }
 
-    pub fn logout(&mut self) {
-        self.logged_in = false;
+    /// 从真实会话采纳资产视图（k139）。
+    ///
+    /// 与 `do_login()`（纯 mock）的区别：这里的角色名、职业、区服、 role_id
+    /// 全部来自登录会话，是真实玩家的数据。
+    pub fn adopt_session(&mut self, s: &crate::auth::Session) {
+        let email = if s.account_id.is_empty() {
+            "本机数据".to_string()
+        } else {
+            s.account_id.clone()
+        };
+        self.email = email.clone();
+        let acc = assets::mock_account(&email, &self.names);
+        self.account = Some(acc);
+        self.logged_in = true;
+        self.server_idx = 0;
+        self.role_idx = 0;
+        self.tab_idx = 0;
+        self.rebuild = true;
+        self.status = format!(
+            "已绑定 {} · {} · {}",
+            if s.role_name.is_empty() { "未知角色" } else { &s.role_name },
+            if s.class_name.is_empty() { "未知职业" } else { &s.class_name },
+            if s.server.is_empty() { "未知区服" } else { &s.server },
+        );
+    }
+
+    pub fn logout(&mut self) {        self.logged_in = false;
         self.account = None;
         self.assets = None;
         self.status = "未登录 · 展示的是模拟数据预览".into();
@@ -322,7 +347,19 @@ fn assets_root() -> Option<std::path::PathBuf> {
 // 渲染入口
 // ---------------------------------------------------------------------------
 
-pub fn show(view: &mut AssetsView, ctx: &egui::Context) {
+pub fn show(view: &mut AssetsView, ctx: &egui::Context, session: Option<&crate::auth::Session>) {
+    // k139：资产页的登录态以**真实会话**为准，而不是本地那个模拟布尔。
+    // 之前 `logged_in` 只由 `do_login()`（纯 mock）置位，登录页登录成功后
+    // 资产页仍是未登录态 —— 表现为「明明登录了，我的资产还是空」。
+    if let Some(s) = session {
+        if !view.logged_in {
+            view.adopt_session(s);
+        }
+    } else if view.logged_in {
+        // 会话没了（退出登录/切换角色），资产也要跟着清掉
+        view.logout();
+    }
+
     view.ensure_assets();
 
     if !view.logged_in {
