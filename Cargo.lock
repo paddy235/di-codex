@@ -407,7 +407,7 @@ dependencies = [
 
 [[package]]
 name = "di-codex"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "crc32fast",
  "eframe",
