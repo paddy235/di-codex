@@ -30,6 +30,9 @@ pub fn window(up: &mut Updater, ctx: &egui::Context) {
         return;
     }
     let mut open = up.open;
+    // `open` 被 `.open(&mut open)` 独占借用，闭包内无法再写它。
+    // 用这个标记把「用户点了关闭」这一事实带出闭包，末尾统一处理。
+    let mut closed_by_button = false;
     egui::Window::new("检查更新")
         .open(&mut open)
         .collapsible(false)
@@ -253,7 +256,9 @@ pub fn window(up: &mut Updater, ctx: &egui::Context) {
                 }
                 ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
                     if button(ui, "关闭", true).clicked() {
-                        up.open = false;
+                        // 不能直接改 `open` —— 它已被 `.open(&mut open)` 借走，闭包内再改是 E0499。
+                        // 这里只做标记，闭包结束后统一处理（见函数末尾 `closed_by_button`）。
+                        closed_by_button = true;
                     }
                 });
             });
@@ -278,7 +283,9 @@ pub fn window(up: &mut Updater, ctx: &egui::Context) {
                 );
             }
         });
-    up.open = open;
+    // 两个来源合并：egui 标题栏 ✕ 会写 `open`，我们的「关闭」按钮只置了标记。
+    // 之前只写 `up.open = open`，按钮那条路径被完全冲掉 —— 这就是「关闭按钮无效」的根因。
+    up.open = open && !closed_by_button;
 }
 
 /// 一个按主题配色的小按钮（egui 默认按钮在自定义深色背景上偏亮）。
