@@ -43,3 +43,15 @@ web/_*.png
 
 # ===== CLI 状态持久化 =====
 web/.di-api-state.json
+
+# ===== 藏宝阁 UI 素材（206 MB，由自更新资源块分发，不入代码历史）=====
+/assets/cbg/
+
+# ===== 自更新运行期产物 =====
+/_updates/
+/_e2e/
+data/update.log
+assets/VERSION
+
+# ===== 一次性迁移/调试脚本 =====
+/tools/_*.py

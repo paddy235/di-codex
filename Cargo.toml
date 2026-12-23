@@ -1,7 +1,8 @@
 [package]
 name = "di-codex"
-version = "0.1.0"
+version = "0.10.0"
 edition = "2021"
+rust-version = "1.75"
 description = "暗黑破坏神：不朽 图鉴 — 绿装套装/传奇装备/传奇宝石/宠物/符文/职业"
 authors = ["paddy235"]
 license = "MIT"
@@ -19,6 +20,19 @@ egui = "0.32"
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["png"] }
+# 自更新用：Deflate 解 zip；windows-sys 只开到 WinHTTP 与文件/线程那几个模块，
+# 其余全部走 std。体积增量可以忽略（都已经是 eframe 的传递依赖）。
+flate2 = "1"
+crc32fast = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.52", features = [
+    "Win32_Foundation",
+    "Win32_Networking_WinHttp",
+    "Win32_System_Threading",
+    "Win32_System_ProcessStatus",
+] }
 
 [profile.release]
 opt-level = "z"

@@ -348,14 +348,18 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
 name = "di-codex"
-version = "0.1.0"
+version = "0.10.0"
 dependencies = [
+ "crc32fast",
  "eframe",
  "egui",
+ "flate2",
+ "image",
  "rusqlite",
  "serde",
  "serde_json",
  "wgpu",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]

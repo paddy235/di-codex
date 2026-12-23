@@ -1,0 +1,1379 @@
+[
+ {
+  "category": "gem",
+  "name": "凤凰灰烬",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0003_凤凰灰烬.png"
+ },
+ {
+  "category": "gem",
+  "name": "咆哮之果",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0070_咆哮之果.png"
+ },
+ {
+  "category": "gem",
+  "name": "夜影之护",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0056_夜影之护.png"
+ },
+ {
+  "category": "gem",
+  "name": "奥莉尔的意志",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0021_奥莉尔的意志.png"
+ },
+ {
+  "category": "gem",
+  "name": "寒冰之心",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0010_寒冰之心.png"
+ },
+ {
+  "category": "gem",
+  "name": "巨人之心",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0087_巨人之心.png"
+ },
+ {
+  "category": "gem",
+  "name": "幽暗之瞳",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0054_幽暗之瞳.png"
+ },
+ {
+  "category": "gem",
+  "name": "心火石",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0045_心火石.png"
+ },
+ {
+  "category": "gem",
+  "name": "斗志翡翠",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0020_斗志翡翠.png"
+ },
+ {
+  "category": "gem",
+  "name": "星火碎片",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0055_星火碎片.png"
+ },
+ {
+  "category": "gem",
+  "name": "深渊之噬",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0066_深渊之噬.png"
+ },
+ {
+  "category": "gem",
+  "name": "潮汐余响",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "5802_潮汐余响.png"
+ },
+ {
+  "category": "gem",
+  "name": "狼嚎之语",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0012_狼嚎之语.png"
+ },
+ {
+  "category": "gem",
+  "name": "神之恩赐",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0019_神之恩赐.png"
+ },
+ {
+  "category": "gem",
+  "name": "腐蚀之源",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0014_腐蚀之源.png"
+ },
+ {
+  "category": "gem",
+  "name": "虚空火花",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0063_虚空火花.png"
+ },
+ {
+  "category": "gem",
+  "name": "诸界之刃",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0074_诸界之刃.png"
+ },
+ {
+  "category": "gem",
+  "name": "阴影回响",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0022_阴影回响.png"
+ },
+ {
+  "category": "gem",
+  "name": "风暴之穹",
+  "subtitle": "传奇宝石 · 最高五星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 5,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高五星"
+  ],
+  "stats": [],
+  "icon": "0076_风暴之穹.png"
+ },
+ {
+  "category": "gem",
+  "name": "先见者",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0091_先见者.png"
+ },
+ {
+  "category": "gem",
+  "name": "冷酷律动",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0073_冷酷律动.png"
+ },
+ {
+  "category": "gem",
+  "name": "剑魂",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0069_剑魂.png"
+ },
+ {
+  "category": "gem",
+  "name": "力量与统御",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0001_力量与统御.png"
+ },
+ {
+  "category": "gem",
+  "name": "卡阿森的旺盛斗志",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0039_卡阿森的旺盛斗志.png"
+ },
+ {
+  "category": "gem",
+  "name": "哀伤之颅",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0082_哀伤之颅.png"
+ },
+ {
+  "category": "gem",
+  "name": "嗜血结晶",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0090_嗜血结晶.png"
+ },
+ {
+  "category": "gem",
+  "name": "嘲讽之石",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0015_嘲讽之石.png"
+ },
+ {
+  "category": "gem",
+  "name": "团结之石",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0011_团结之石.png"
+ },
+ {
+  "category": "gem",
+  "name": "地狱魔晶",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "5801_地狱魔晶.png"
+ },
+ {
+  "category": "gem",
+  "name": "寒冷之伴",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0080_寒冷之伴.png"
+ },
+ {
+  "category": "gem",
+  "name": "山之砾",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0096_山之砾.png"
+ },
+ {
+  "category": "gem",
+  "name": "彗星之泪",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0072_彗星之泪.png"
+ },
+ {
+  "category": "gem",
+  "name": "怒涛石",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0092_怒涛石.png"
+ },
+ {
+  "category": "gem",
+  "name": "惊颤之眼",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "5807_惊颤之眼.png"
+ },
+ {
+  "category": "gem",
+  "name": "战斗护卫",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0009_战斗护卫.png"
+ },
+ {
+  "category": "gem",
+  "name": "挑战之魂",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0038_挑战之魂.png"
+ },
+ {
+  "category": "gem",
+  "name": "掠盾者",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0099_掠盾者.png"
+ },
+ {
+  "category": "gem",
+  "name": "收割者的怜悯",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0084_收割者的怜悯.png"
+ },
+ {
+  "category": "gem",
+  "name": "无尽之石",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "5808_无尽之石.png"
+ },
+ {
+  "category": "gem",
+  "name": "毁灭之石",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0040_毁灭之石.png"
+ },
+ {
+  "category": "gem",
+  "name": "永恒折磨",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0013_永恒折磨.png"
+ },
+ {
+  "category": "gem",
+  "name": "灵质图腾",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "5810_灵质图腾.png"
+ },
+ {
+  "category": "gem",
+  "name": "狂战士之眼",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0025_狂战士之眼.png"
+ },
+ {
+  "category": "gem",
+  "name": "猎神的凝视",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0008_猎神的凝视.png"
+ },
+ {
+  "category": "gem",
+  "name": "痛苦之握",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0046_痛苦之握.png"
+ },
+ {
+  "category": "gem",
+  "name": "白霜石",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "5803_白霜石.png"
+ },
+ {
+  "category": "gem",
+  "name": "破坏者",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0085_破坏者.png"
+ },
+ {
+  "category": "gem",
+  "name": "磐角岩",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "5812_磐角岩.png"
+ },
+ {
+  "category": "gem",
+  "name": "缚足紫晶",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0088_缚足紫晶.png"
+ },
+ {
+  "category": "gem",
+  "name": "背叛者的狞笑",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0017_背叛者的狞笑.png"
+ },
+ {
+  "category": "gem",
+  "name": "能量核心",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0030_能量核心.png"
+ },
+ {
+  "category": "gem",
+  "name": "苦痛精华",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0067_苦痛精华.png"
+ },
+ {
+  "category": "gem",
+  "name": "萦怨之魂",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0094_萦怨之魂.png"
+ },
+ {
+  "category": "gem",
+  "name": "蝮蛇之噬",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0064_蝮蛇之噬.png"
+ },
+ {
+  "category": "gem",
+  "name": "衰老之石",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0051_衰老之石.png"
+ },
+ {
+  "category": "gem",
+  "name": "迷星之蚀",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "5811_迷星之蚀.png"
+ },
+ {
+  "category": "gem",
+  "name": "追随者的重担",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0002_追随者的重担.png"
+ },
+ {
+  "category": "gem",
+  "name": "重伤石",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "5804_重伤石.png"
+ },
+ {
+  "category": "gem",
+  "name": "锋牙之辉",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0089_锋牙之辉.png"
+ },
+ {
+  "category": "gem",
+  "name": "闪电核心",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0018_闪电核心.png"
+ },
+ {
+  "category": "gem",
+  "name": "降服之痛",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0028_降服之痛.png"
+ },
+ {
+  "category": "gem",
+  "name": "风之殇",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0083_风之殇.png"
+ },
+ {
+  "category": "gem",
+  "name": "饥饿者",
+  "subtitle": "传奇宝石 · 最高二星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 2,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高二星"
+  ],
+  "stats": [],
+  "icon": "0007_饥饿者.png"
+ },
+ {
+  "category": "gem",
+  "name": "不屈之眼",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0049_不屈之眼.png"
+ },
+ {
+  "category": "gem",
+  "name": "专注宝石",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0029_专注宝石.png"
+ },
+ {
+  "category": "gem",
+  "name": "光明守望",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0078_光明守望.png"
+ },
+ {
+  "category": "gem",
+  "name": "凝碧之拥",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0095_凝碧之拥.png"
+ },
+ {
+  "category": "gem",
+  "name": "噩梦萦绕",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0006_噩梦萦绕.png"
+ },
+ {
+  "category": "gem",
+  "name": "坚盾之佑",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0098_坚盾之佑.png"
+ },
+ {
+  "category": "gem",
+  "name": "坚韧宝石",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0037_坚韧宝石.png"
+ },
+ {
+  "category": "gem",
+  "name": "守护石",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0047_守护石.png"
+ },
+ {
+  "category": "gem",
+  "name": "战意石",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "5800_战意石.png"
+ },
+ {
+  "category": "gem",
+  "name": "朴质之道",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0068_朴质之道.png"
+ },
+ {
+  "category": "gem",
+  "name": "熵之井",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0081_熵之井.png"
+ },
+ {
+  "category": "gem",
+  "name": "狼之心",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0079_狼之心.png"
+ },
+ {
+  "category": "gem",
+  "name": "猩红贝黑莱特",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0086_猩红贝黑莱特.png"
+ },
+ {
+  "category": "gem",
+  "name": "瑟莱德的胜机",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0016_瑟莱德的胜机.png"
+ },
+ {
+  "category": "gem",
+  "name": "祝福石",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0048_祝福石.png"
+ },
+ {
+  "category": "gem",
+  "name": "自由与虔诚",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0053_自由与虔诚.png"
+ },
+ {
+  "category": "gem",
+  "name": "连锁宝石",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0026_连锁宝石.png"
+ },
+ {
+  "category": "gem",
+  "name": "黑蔷薇",
+  "subtitle": "传奇宝石 · 最高一星",
+  "glyph": "宝",
+  "rarity": "gem",
+  "stars": 1,
+  "class": "all",
+  "desc": "",
+  "source": "客户端资源提取",
+  "tags": [
+   "传奇宝石",
+   "最高一星"
+  ],
+  "stats": [],
+  "icon": "0004_黑蔷薇.png"
+ }
+]
