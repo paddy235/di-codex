@@ -275,9 +275,8 @@ impl CodexApp {
         if first == "login" {
             self.assets.email = "zpqs@163.com".into();
             self.assets.do_login();
-        } else if first == "dialog" {
-            self.assets.login_open = true;
         }
+        // 原先还有 "dialog" 分支（弹「登录藏宝阁」窗口）—— k139 合并登录入口后已移除。
         for p in parts {
             if let Some(v) = p.strip_prefix("tab=") {
                 if let Ok(i) = v.parse::<usize>() {
@@ -503,17 +502,20 @@ impl CodexApp {
                             if logged { theme::GOLD2 } else { Color32::WHITE },
                         );
                         if resp.clicked() {
+                            // 「我的资产」不再是独立登录入口 —— 全应用只有 Page::Login 一个登录页。
+                            // 未登录时直接跳到登录页，由登录页统一引导。
                             if self.assets.logged_in {
                                 self.page = Page::Assets;
                             } else {
-                                self.assets.login_open = true;
+                                self.page = Page::Login;
+                                self.status = "请先登录，登录后才能查看「我的资产」".into();
                             }
                         }
                         ui.add_space(8.0);
-                        // 右到左布局，所以这里按**倒序**排列显示顺序：
-                        //   图鉴 · 我的资产 · 套装搭配 · 属性对比
-                        //   登录 · 玩家 · 伤害计算器 · 木桩训练场
-                        // 「属性对比」是后续规划，置灰并给出提示，不做成能点却没反应的假按钮。
+                        // 右到左布局，所以这里按**倒序**排列显示顺序。
+                        // 权限：**「图鉴」是唯一公开页**；其余全部需要登录（k139）。
+                        // 未登录时其它页签**不渲染**（而不是渲染成灰色按钮），避免误导。
+                        let logged = self.login.session.is_some();
                         let tabs: [(&str, Option<Page>); 8] = [
                             ("属性对比", None),
                             ("套装搭配", Some(Page::Loadout)),
@@ -525,6 +527,13 @@ impl CodexApp {
                             ("木桩训练场", Some(Page::DummyGround)),
                         ];
                         for (label, target) in tabs {
+                            // 门禁：未登录只放行「图鉴」与「登录」两个页签。
+                            // 「属性对比」是占位页（None），未登录时也不显示。
+                            let allowed = logged
+                                || matches!(target, Some(Page::Codex) | Some(Page::Login));
+                            if !allowed {
+                                continue;
+                            }
                             let on = matches!(target, Some(p) if p == self.page);
                             let clicked = widgets::tab_button(ui, label, on);
                             match target {
@@ -1529,8 +1538,16 @@ impl eframe::App for CodexApp {
         self.updater.poll(ctx);
         self.top_bar(ctx);
         self.status_bar(ctx);
-        assets::login_window(&mut self.assets, ctx);
+        // k139：删掉「登录藏宝阁」弹窗 —— 全应用只有 Page::Login 一个登录入口。
         crate::update::window(&mut self.updater, ctx);
+        // 兜底门禁（k139）：「图鉴」是唯一公开页。
+        // 左侧导航已按登录态过滤，这里再挡一次 —— 覆盖 `--page=assets` 这类启动参数
+        // 或登录会话中途失效的情况，避免把受限页直接渲染出来。
+        if self.login.session.is_none()
+            && !matches!(self.page, Page::Codex | Page::Login)
+        {
+            self.page = Page::Login;
+        }
         match self.page {
             Page::Loadout => {
                 // 搭配页不需要左侧分类导航和右侧详情，全宽铺开更好读

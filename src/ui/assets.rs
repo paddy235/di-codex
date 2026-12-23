@@ -42,8 +42,6 @@ pub struct AssetsView {
     pub sub_tab: HashMap<String, usize>,
     /// 图标纹理缓存。
     pub tex: HashMap<String, Option<egui::TextureHandle>>,
-    /// 登录弹窗是否打开。
-    pub login_open: bool,
     /// 状态提示（顶栏右侧 / 底部）。
     pub status: String,
     /// 是否要重建资产（切角色时置位）。
@@ -75,7 +73,6 @@ impl Default for AssetsView {
             tab_idx: 0,
             sub_tab: HashMap::new(),
             tex: HashMap::new(),
-            login_open: false,
             status: "未登录 · 展示的是模拟数据预览".into(),
             rebuild: false,
             open_cell: None,
@@ -150,7 +147,6 @@ impl AssetsView {
         self.role_idx = 0;
         self.tab_idx = 0;
         self.rebuild = true;
-        self.login_open = false;
         self.status = format!("已登录 {email} · 数据为模拟，接入服务器后替换");
     }
 
@@ -411,12 +407,14 @@ fn logged_out_page(view: &mut AssetsView, ctx: &egui::Context) {
                 ui.painter().text(
                     rect.center(),
                     egui::Align2::CENTER_CENTER,
-                    "登录藏宝阁账号",
+                    "去「登录」页登录",
                     FontId::proportional(13.5),
                     Color32::from_rgb(0xf3, 0xd8, 0xc8),
                 );
                 if resp.clicked() {
-                    view.login_open = true;
+                    // k139：登录入口已合并到 Page::Login，这里只给提示，不再弹独立窗口。
+                    view.cbg_status =
+                        "请先到左侧「登录」页登录 —— 登录后本页会自动显示该角色的完整资产".into();
                 }
                 ui.add_space(14.0);
                 ui.label(
@@ -443,129 +441,6 @@ fn logged_out_page(view: &mut AssetsView, ctx: &egui::Context) {
                 }
             });
         });
-}
-
-// ---------------------------------------------------------------------------
-// 登录弹窗
-// ---------------------------------------------------------------------------
-
-pub fn login_window(view: &mut AssetsView, ctx: &egui::Context) {
-    if !view.login_open {
-        return;
-    }
-    let mut open = view.login_open;
-    egui::Window::new("登录藏宝阁")
-        .open(&mut open)
-        .collapsible(false)
-        .resizable(false)
-        .default_width(380.0)
-        .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
-        .frame(
-            egui::Frame::NONE
-                .fill(Color32::from_rgb(0x14, 0x11, 0x0c))
-                .stroke(Stroke::new(1.0, theme::LINE2))
-                .inner_margin(egui::Margin::symmetric(18, 16)),
-        )
-        .show(ctx, |ui| {
-            ui.label(
-                RichText::new("网易邮箱账号登录")
-                    .size(13.0)
-                    .strong()
-                    .color(theme::GOLD2),
-            );
-            ui.add_space(4.0);
-            ui.label(
-                RichText::new("当前仅做界面占位，不发起任何网络请求。")
-                    .size(10.0)
-                    .color(theme::DIM2),
-            );
-            ui.add_space(10.0);
-
-            // 输入框底色跟主题走（默认的 extreme_bg_color 在窗口里会变回浅色）
-            ui.visuals_mut().extreme_bg_color = Color32::from_rgb(0x0d, 0x0b, 0x08);
-            ui.visuals_mut().widgets.inactive.bg_fill = Color32::from_rgb(0x0d, 0x0b, 0x08);
-
-            ui.label(RichText::new("邮箱").size(10.5).color(theme::DIM));
-            ui.add_sized(
-                [ui.available_width(), 28.0],
-                egui::TextEdit::singleline(&mut view.email)
-                    .hint_text("xxx@163.com")
-                    .text_color(theme::TEXT)
-                    .margin(Vec2::new(8.0, 5.0)),
-            );
-            ui.add_space(8.0);
-            ui.label(RichText::new("密码").size(10.5).color(theme::DIM));
-            ui.add_sized(
-                [ui.available_width(), 28.0],
-                egui::TextEdit::singleline(&mut view.password)
-                    .password(true)
-                    .hint_text("登录密码")
-                    .text_color(theme::TEXT)
-                    .margin(Vec2::new(8.0, 5.0)),
-            );
-            ui.add_space(6.0);
-            // 勾选框自绘（字体里没有 ☑ 这类字形，会变成方块）
-            ui.horizontal(|ui| {
-                let (r, _) = ui.allocate_exact_size(Vec2::new(12.0, 12.0), Sense::hover());
-                ui.painter().rect_filled(
-                    r,
-                    CornerRadius::same(2),
-                    Color32::from_rgb(0x2a, 0x22, 0x16),
-                );
-                ui.painter().rect_stroke(r,
-                    CornerRadius::same(2),
-                    Stroke::new(1.0, theme::LINE2), egui::StrokeKind::Inside,);
-                ui.painter().line_segment(
-                    [
-                        egui::pos2(r.left() + 2.5, r.center().y),
-                        egui::pos2(r.center().x - 0.5, r.bottom() - 3.0),
-                    ],
-                    Stroke::new(1.6, theme::GOLD),
-                );
-                ui.painter().line_segment(
-                    [
-                        egui::pos2(r.center().x - 0.5, r.bottom() - 3.0),
-                        egui::pos2(r.right() - 2.5, r.top() + 3.0),
-                    ],
-                    Stroke::new(1.6, theme::GOLD),
-                );
-                ui.add_space(2.0);
-                ui.label(RichText::new("10 天内免登录").size(10.0).color(theme::DIM2));
-            });
-            ui.add_space(12.0);
-
-            let (rect, resp) = ui.allocate_exact_size(
-                Vec2::new(ui.available_width(), 36.0),
-                Sense::click(),
-            );
-            let hot = resp.hovered();
-            ui.painter().rect_filled(
-                rect,
-                CornerRadius::same(18),
-                if hot {
-                    Color32::from_rgb(0xd0, 0x50, 0x4e)
-                } else {
-                    Color32::from_rgb(0xc0, 0x44, 0x42)
-                },
-            );
-            ui.painter().text(
-                rect.center(),
-                egui::Align2::CENTER_CENTER,
-                "登 录",
-                FontId::proportional(14.0),
-                Color32::WHITE,
-            );
-            if resp.clicked() {
-                view.do_login();
-            }
-            ui.add_space(8.0);
-            ui.label(
-                RichText::new("提示：真正的登录流程等另一个逆向任务完成后接进来，这里只保留按钮与表单。")
-                    .size(9.5)
-                    .color(theme::DIM2),
-            );
-        });
-    view.login_open = open;
 }
 
 // ---------------------------------------------------------------------------
@@ -802,55 +677,6 @@ fn header_card(view: &mut AssetsView, ctx: &egui::Context) {
             });
         });
 
-    // 第三行：藏宝阁数据源（区服 ID + 商品号）+ 读取状态
-    egui::TopBottomPanel::top("assets_cbg_src")
-        .frame(
-            egui::Frame::NONE
-                .fill(theme::BG)
-                .inner_margin(egui::Margin::symmetric(14, 6)),
-        )
-        .show(ctx, |ui| {
-            ui.horizontal(|ui| {
-                ui.label(RichText::new("藏宝阁").size(10.0).color(theme::DIM2));
-                ui.add_space(4.0);
-                ui.label(RichText::new("区服").size(10.0).color(theme::DIM2));
-                ui.add(
-                    egui::TextEdit::singleline(&mut view.cbg_serverid)
-                        .desired_width(54.0)
-                        .font(egui::FontId::proportional(11.0)),
-                );
-                ui.add_space(6.0);
-                ui.label(RichText::new("商品号").size(10.0).color(theme::DIM2));
-                ui.add(
-                    egui::TextEdit::singleline(&mut view.cbg_ordersn)
-                        .desired_width(300.0)
-                        .font(egui::FontId::proportional(11.0)),
-                );
-                ui.add_space(6.0);
-                if ui
-                    .add(
-                        egui::Button::new(RichText::new("拉取").size(10.5))
-                            .fill(Color32::from_rgb(0x2a, 0x14, 0x12))
-                            .stroke(Stroke::new(1.0, Color32::from_rgb(0xc0, 0x44, 0x42))),
-                    )
-                    .clicked()
-                {
-                    view.fetch_from_cbg();
-                }
-                ui.add_space(10.0);
-                if !view.cbg_status.is_empty() {
-                    ui.label(
-                        RichText::new(&view.cbg_status)
-                            .size(10.0)
-                            .color(if view.cbg_status.contains("失败") {
-                                Color32::from_rgb(0xe0, 0x7a, 0x7a)
-                            } else {
-                                theme::DIM
-                            }),
-                    );
-                }
-            });
-        });
 }
 
 // ---------------------------------------------------------------------------
