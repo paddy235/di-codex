@@ -70,6 +70,8 @@ pub struct CodexApp {
     calc: calc::CalcPage,
     /// 伤害计算器 Panel 当前来源指纹；相同则不重算
     calc_panel_fp: Option<String>,
+    /// 木桩训练场 Panel 的来源指纹
+    ground_panel_fp: Option<String>,
     login: login::LoginPage,
     player: player::PlayerPage,
 }
@@ -185,6 +187,7 @@ impl CodexApp {
             ground: dummy_ground::DummyGround::default(),
             calc: calc::CalcPage::default(),
             calc_panel_fp: None,
+            ground_panel_fp: None,
             login: login::LoginPage::default(),
             player: player::PlayerPage::default(),
         }
@@ -564,6 +567,17 @@ impl CodexApp {
     ///
     /// ç¨æçº¹åç¼å­ï¼æçº¹ä¸åå°±ä¸éç®ï¼
     /// é¿åæ¯å¸§é½æç¨æ·æè°çåæ°é¡¶æã
+    /// å步木桩训练场ç Panelï¼k139ï¼ã
+    fn sync_ground_panel(&mut self) {
+        let Some(d) = &self.login.data else { return };
+        let fp = crate::auth::fingerprint_of(d);
+        if self.ground_panel_fp.as_deref() == Some(fp.as_str()) {
+            return;
+        }
+        self.ground.panel = crate::sim::Panel::from_player(d);
+        self.ground_panel_fp = Some(fp);
+    }
+
     fn sync_calc_panel(&mut self) {
         let Some(d) = &self.login.data else { return };
         let fp = crate::auth::fingerprint_of(d);
@@ -1582,6 +1596,8 @@ impl eframe::App for CodexApp {
                             .inner_margin(egui::Margin::same(12)),
                     )
                     .show(ctx, |ui| {
+                        // k139ï¼æ¨æ¡©è®­ç»åºä¹ç¨è¯¥è§è²ççå®å±æ§
+                        self.sync_ground_panel();
                         self.ground.ui(ui);
                     });
             }
