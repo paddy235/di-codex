@@ -1,6 +1,6 @@
 [package]
 name = "di-codex"
-version = "0.10.0"
+version = "0.10.1"
 edition = "2021"
 rust-version = "1.75"
 description = "暗黑破坏神：不朽 图鉴 — 绿装套装/传奇装备/传奇宝石/宠物/符文/职业"

@@ -286,11 +286,16 @@ fn default_true() -> bool {
 ///
 /// 程序逐个探测，第一个能取到合法清单的就用；全都失败才报“检查失败”，
 /// 完全不影响离线使用。
+///
+/// 已剔除 `cdn.jsdelivr.net`：它能返回清单，但对资源块下载会返回 **403**
+/// （2026-12-23 实测：清单 200、`assets-cbg_inventory_part4` 走 WinHTTP 403，
+/// 同一 URL curl 直取 200 且字节完整）。后果比“没有这个镜像”更糟 ——
+/// 探测阶段判它可用，下载阶段全块失败，且不会自动回退到下一个镜像。
+/// 保留 ghproxy 作为 GitHub 侧加速（实测清单与资源块都 200）。
 pub const DEFAULT_MIRRORS: &[&str] = &[
     // 主源：Gitee（国内直连）
     "https://gitee.com/paddy235/di-codex-update/raw/master/update.json",
-    // GitHub 资产的国内 CDN / 加速镜像（GitHub 侧分支是 main）
-    "https://cdn.jsdelivr.net/gh/paddy235/di-codex-update@main/update.json",
+    // GitHub 资产的国内加速镜像（GitHub 侧分支是 main）
     "https://ghproxy.net/https://raw.githubusercontent.com/paddy235/di-codex-update/main/update.json",
     // 源站兜底：国内直连通常不通，需要系统代理
     "https://raw.githubusercontent.com/paddy235/di-codex-update/main/update.json",
