@@ -12,7 +12,7 @@
 //! * **升级完自动重启**：exe 在运行时锁着自己，所以先把新 exe 落成
 //!   `di-codex.new.exe`，再起一个隐藏的 PowerShell 等本进程退出后替换并拉起。
 
-mod net;
+pub mod net;
 mod sha256;
 mod ui;
 mod zip;

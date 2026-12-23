@@ -8,6 +8,7 @@ mod fonts;
 mod icons;
 mod login;
 mod player;
+mod qr_login;
 pub mod theme;
 mod widgets;
 

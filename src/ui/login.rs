@@ -8,6 +8,7 @@
 
 use crate::auth::{self, AccountInfo, LoginKind, Session};
 use crate::data::player::PlayerData;
+use crate::ui::qr_login;
 use crate::ui::{theme, widgets};
 use eframe::egui::{
     self, Align, Color32, CornerRadius, FontId, Layout, RichText, ScrollArea, Stroke, Vec2,
@@ -25,6 +26,10 @@ pub struct LoginPage {
     pub message_bad: bool,
     /// 登录器是否正在运行（避免重复拉起）
     pub launching: bool,
+    /// 扫码登录状态机（纯 Rust，不再拉 Python 脚本）
+    pub qr: qr_login::QrLogin,
+    /// 二维码纹理缓存（从 `qr.png` 解出来，按指针身份判断是否要重建）
+    pub qr_tex: Option<egui::TextureHandle>,
 }
 
 impl Default for LoginPage {
@@ -53,6 +58,8 @@ impl Default for LoginPage {
             message: String::new(),
             message_bad: false,
             launching: false,
+            qr: qr_login::QrLogin::default(),
+            qr_tex: None,
         };
         if page.data.is_none() {
             page.message = "还没有玩家数据：先跑 di-re/tools/export_player_for_codex.py".into();
@@ -119,8 +126,7 @@ impl LoginPage {
         None
     }
 
-    fn find_python() -> Option<PathBuf> {
-        for c in [
+    fn find_python() -> Option<PathBuf> {        for c in [
             r"D:\work\tools\Python\Python310\python.exe",
             r"C:\Python310\python.exe",
         ] {
@@ -184,9 +190,50 @@ impl LoginPage {
         self.launch_script("login_proxy.py", &[]);
     }
 
-    /// 扫码登录：直接调 mpay 二维码 API（终端窗口显示二维码状态）
-    fn launch_qr_login(&mut self) {
-        self.launch_script("qr_login.py", &["--timeout", "180"]);
+    /// 扫码登录（纯 Rust）：调 mpay 二维码 API，图直接拿到本地显示。
+    /// 不再拉起 `qr_login.py` —— k139 要求扫码不用 Python 实现。
+    fn start_qr_native(&mut self) {
+        // device_id 从 di-re 那套自动发现里取不到时传 None，服务端会返回 1311，
+        // 界面上会原样提示（这正是"先跑一次启动器"的判据）。
+        let dev = discover_mpay_device_id();
+        self.qr.start(dev.as_deref());
+        self.qr_tex = None; // 重新生成后纹理要重建
+        self.launching = false;
+        self.message = self.qr.hint();
+        self.message_bad = matches!(self.qr.stage, qr_login::QrStage::Failed(_));
+    }
+
+    /// 每帧调一次：推进扫码状态机，并在拿到图后上传成 egui 纹理。
+    fn tick_qr(&mut self, ctx: &egui::Context) {
+        if !matches!(
+            self.qr.stage,
+            qr_login::QrStage::Waiting { .. } | qr_login::QrStage::Scanned { .. }
+        ) {
+            return;
+        }
+        if self.qr.poll() {
+            self.message = self.qr.hint();
+            self.message_bad = false;
+        }
+        // 图第一次可用时上传纹理（服务端给的是 PNG，直接交给 image 解）
+        if self.qr_tex.is_none() {
+            if let Some(png) = &self.qr.png {
+                if let Ok(img) = image::load_from_memory(png) {
+                    let rgba = img.to_rgba8();
+                    let (w, h) = rgba.dimensions();
+                    let ci = egui::ColorImage {
+                        size: [w as usize, h as usize],
+                        pixels: rgba
+                            .pixels()
+                            .map(|p| egui::Color32::from_rgba_unmultiplied(p[0], p[1], p[2], p[3]))
+                            .collect(),
+                        ..Default::default()
+                    };
+                    self.qr_tex =
+                        Some(ctx.load_texture("login_qr", ci, egui::TextureOptions::NEAREST));
+                }
+            }
+        }
     }
 
     /// 用户点「我已登录」：重读 account.json，再绑定角色数据。
@@ -263,6 +310,8 @@ impl LoginPage {
     }
 
     pub fn ui(&mut self, ui: &mut egui::Ui) {
+        // 扫码状态机每帧推进一次（内部自带限速，约 1.5s 轮询一次）。
+        self.tick_qr(ui.ctx());
         ScrollArea::vertical()
             .id_source("login_scroll")
             .auto_shrink([false, false])
@@ -364,9 +413,9 @@ impl LoginPage {
             ui.add_space(8.0);
             let steps = match kind {
                 LoginKind::QrCode => {
-                    "1) 点「生成二维码」，会弹出终端窗口并保存二维码图片\n\
+                    "1) 点「生成二维码」，二维码会直接显示在下方（纯本地生成，不弹终端）\n\
                      2) 用手机「暗黑不朽」客户端或网易大神扫码，并在手机上确认\n\
-                     3) 终端显示 status=2 后，回到这里点「我已登录」"
+                     3) 状态变成「已确认」后，点「我已登录」"
                 }
                 _ => {
                     "登录在系统浏览器里完成，本工具不接触你的密码。\n\
@@ -418,11 +467,49 @@ impl LoginPage {
                 }
             };
             ui.label(RichText::new(note).size(9.5).color(theme::DIM2));
+
+            // ---- 二维码显示区（k139：图直接显示在界面里，不再弹终端） ----
+            if matches!(kind, LoginKind::QrCode) {
+                ui.add_space(12.0);
+                if let Some(tex) = &self.qr_tex {
+                    // 服务端给的是 390×390，这里按 260 显示（够扫，又不撑爆版面）
+                    let side = 260.0;
+                    ui.add(
+                        egui::Image::new((tex.id(), egui::Vec2::splat(side)))
+                            .texture_options(egui::TextureOptions::NEAREST),
+                    );
+                } else if self.qr.has_png() {
+                    ui.label(
+                        RichText::new("二维码已下载，正在解码显示…")
+                            .size(10.0)
+                            .color(theme::DIM2),
+                    );
+                } else if matches!(self.qr.stage, qr_login::QrStage::Idle) {
+                    ui.label(
+                        RichText::new("尚未生成二维码")
+                            .size(10.5)
+                            .color(theme::DIM2),
+                    );
+                }
+                // 状态机自己的提示（等待 / 已扫 / 已确认 / 失败）
+                let h = self.qr.hint();
+                let bad = matches!(self.qr.stage, qr_login::QrStage::Failed(_));
+                ui.add_space(6.0);
+                ui.label(
+                    RichText::new(h)
+                        .size(10.5)
+                        .color(if bad { theme::RED } else { theme::ORANGE }),
+                );
+                if let Some(e) = &self.qr.last_error {
+                    ui.label(RichText::new(e).size(9.5).color(theme::DIM2));
+                }
+            }
         });
 
         if want_launch {
             match kind {
-                LoginKind::QrCode => self.launch_qr_login(),
+                // k139：扫码改为纯 Rust 实现（WinHTTP 直连 mpay），不再拉 Python。
+                LoginKind::QrCode => self.start_qr_native(),
                 _ => self.launch_password_login(),
             }
         }
@@ -713,4 +800,85 @@ fn secondary_button(ui: &mut egui::Ui, text: &str) -> bool {
             .stroke(Stroke::new(1.0, theme::LINE2)),
     )
     .clicked()
+}
+
+// ---------------------------------------------------------------------------
+// mpay device_id 自动发现（纯 Rust，读注册表）
+// ---------------------------------------------------------------------------
+
+/// 从注册表读 mpay device_id。
+///
+/// 已知结论（`di-re` 第 65 轮）：这个值由 mpay 服务端在**首次安装时下发**并落盘，
+/// 不是本地算出来的。启动器把它写到
+/// `HKCU\Software\FeverGamesFingerprint\unisdk\device`。
+///
+/// 读不到就返回 `None` —— 调用方传给 API 后服务端会回 1311/1003，
+/// 界面提示「先跑一次启动器」，而不是瞎编一个值。
+fn discover_mpay_device_id() -> Option<String> {
+    // 用 reg.exe 读，避免为一次读取引入额外 Win32 绑定。
+    let out = Command::new("reg")
+        .args([
+            "query",
+            r"HKCU\Software\FeverGamesFingerprint\unisdk",
+            "/v",
+            "device",
+        ])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    // 输出形如：`    device    REG_SZ    @ByteArray(YW1hd3RzeWFheG9qZHVnZS1k)`
+    // 注意：Qt 写进来的是 **base64 包装的 @ByteArray(...)**，不是明文。
+    // 解出来才是 `amawtsyaaxojduge-d` 这种真值（2026-12-23 实测确认）。
+    for line in text.lines() {
+        let t = line.trim();
+        if !t.starts_with("device") {
+            continue;
+        }
+        let raw = t.split_whitespace().last()?;
+        if raw == "device" || raw.is_empty() {
+            continue;
+        }
+        return Some(decode_qt_bytearray(raw));
+    }
+    None
+}
+
+/// 解开 Qt 的 `@ByteArray(<base64>)` 包装；不是这种形态就原样返回。
+fn decode_qt_bytearray(raw: &str) -> String {
+    let inner = raw
+        .strip_prefix("@ByteArray(")
+        .and_then(|s| s.strip_suffix(')'))
+        .unwrap_or(raw);
+    // 标准 base64 解码（不引依赖，手写 30 行不值得，这里用一个最小实现）
+    if let Some(bytes) = base64_decode(inner) {
+        if let Ok(s) = String::from_utf8(bytes) {
+            return s;
+        }
+    }
+    inner.to_string()
+}
+
+/// 极简 base64 解码（标准字母表，容忍 `=` 填充）。
+fn base64_decode(s: &str) -> Option<Vec<u8>> {
+    const TBL: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = Vec::with_capacity(s.len() * 3 / 4 + 3);
+    let mut buf: u32 = 0;
+    let mut bits = 0u8;
+    for c in s.bytes() {
+        if c == b'=' || c.is_ascii_whitespace() {
+            continue;
+        }
+        let v = TBL.iter().position(|&x| x == c)? as u32;
+        buf = (buf << 6) | v;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((buf >> bits) as u8);
+            buf &= (1u32 << bits) - 1;
+        }
+    }
+    Some(out)
 }
