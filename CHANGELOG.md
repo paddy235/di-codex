@@ -16,6 +16,7 @@
 
 | 版本 | 日期 | 里程碑 | 详情 |
 |---|---|---|---|
+| `0.10.2` | 2026-12-23 | 登录入口合并为唯一；图鉴为唯一公开页；扫码改纯 Rust；资产/计算器/木桩全部改用登录角色真实数据 | [登录与数据统一](#登录与数据统一) |
 | `0.10.1` | 2026-12-23 | 剔除 jsDelivr 镜像：清单可读但资源块 403，会让用户卡死在下载阶段 | [镜像修复](#镜像修复) |
 | `0.10.0` | 2026-12-23 | 合并主干：自更新 + 藏宝阁图鉴 + 木桩/登录/玩家面板 | [合并主干](#合并主干) |
 | `0.1.0` | 2026-12-22 | 登录 / 绑定玩家 + 玩家面板（角色数据展示） | [登录与玩家数据](#登录与玩家数据) |
@@ -29,6 +30,65 @@
 > 早于 `0.10.0` 的记录仍沿用当时的 `0.1.0`，索引里的日期是**提交日期**。
 
 ---
+
+<a id="登录与数据统一"></a>
+
+### 登录与数据统一
+
+**2026-12-23**（`0.10.2`）
+
+这一版把「登录」和「各页面数据来源」彻底理顺，修掉 5 个问题。
+
+#### 1. 登录入口只保留一个
+
+原来有两处登录：`登录` 页（本机数据 / 扫码 / 账号密码），以及 `我的资产` 里的
+「登录藏宝阁」弹窗（要输商品号）。后者已整块删除（`login_window()` 123 行），
+点「我的资产」时若未登录直接跳 `登录` 页。全应用现在**只有一处登录入口**。
+
+#### 2. 图鉴是唯一公开页
+
+未登录时左侧导航**只渲染「图鉴」和「登录」两个页签**，其余页签不出现（不是灰按钮）。
+另外在页面分发前加了兜底，挡住 `--page=assets` 这类启动参数绕过门禁。
+
+#### 3. 我的资产去掉商品号
+
+删掉了整条「藏宝阁数据源」工具栏（区服输入框 + 商品号输入框 + 拉取按钮）。
+资产数据改为直接取登录会话，不再走藏宝阁 CDN。
+
+#### 4. 扫码登录改为纯 Rust
+
+之前是拉起 `di-re/tools/qr_login.py` 子进程 + 弹出终端窗口。
+现在 `src/ui/qr_login.rs` 直接用 WinHTTP 调 mpay 三个接口：
+
+| 步骤 | 接口 | 返回 |
+|---|---|---|
+| 1 | `create_login` | `{"uuid":"..."}` |
+| 2 | `image` | PNG 390×390 |
+| 3 | `query` | `{"qrcode":{"status":0/1/2}}` |
+
+**二维码由服务端直接返回 PNG**，本地不用生成，也就不需要 `qrcode` 之类依赖。
+拿到图后转 `egui` 纹理，直接在界面里 260×260 显示，状态实时更新。
+不依赖 Python、不弹终端。
+
+> 顺带一个坑：注册表里的 `device_id` 是 Qt 写的 **base64 包装的 `@ByteArray(...)`**，
+> 解出来才是 `amawtsyaaxojduge-d`。已内置最小 base64 解码器。
+
+#### 5. 资产 / 伤害计算器 / 木桩全部改用登录角色真实数据
+
+| 页面 | 改前 | 改后 |
+|---|---|---|
+| 我的资产 | 只认一个模拟布尔，登录成功也显示未登录 | 从 `auth::Session` 构建 |
+| 伤害计算器 | `formula::Panel` 写死「死灵法师 逛逛236」的实读值 | `from_player()` 取 `core_stats` 实际值 |
+| 木桩训练场 | `sim::Panel` 写死同一套 | `from_player()` 同上 |
+
+实测：面板伤害从硬编码 `36840.09` 变为当前角色的 **65052**（= 魔法攻击强度），
+增伤 74.5%、护甲穿透 5598、暴击率 19.0%、PvP 暴击率 54.0%、PvP 暴伤 48.5% 全部对得上。
+`core_stats` 里没有的字段（如「护甲」）保留原默认值，不会把面板拉到 0。
+
+#### 附带修复
+
+检查更新窗口的「关闭」按钮点了没反应 —— 根因是函数末尾 `up.open = open;`
+无条件覆盖了按钮设的 `up.open = false`。改用标记变量把「用户点了关闭」带出闭包再合并。
 
 <a id="镜像修复"></a>
 
@@ -231,20 +291,135 @@ Rust + egui 原生 GUI 源码，附 `proto/` 界面原型。
 
 | Version | Date | Milestone | Details |
 |---|---|---|---|
+| `0.10.2` | 2026-12-23 | Single login entry; codex is the only public page; QR login in pure Rust; assets / calculator / dummy all use the logged-in role's real data | [Login and data unification](#login-and-data-unification) |
+| `0.10.1` | 2026-12-23 | Dropped the jsDelivr mirror: manifest readable but asset blocks 403, users got stuck downloading | [Mirror cleanup](#mirror-cleanup) |
+| `0.10.0` | 2026-12-23 | Mainline merge: self-update + CBG codex + dummy / login / player panels | [Mainline merge](#mainline-merge) |
 | `0.1.0` | 2026-12-19 | Cultivation systems in the demo (gems / runes / enchants / rerolls) | [Demo stage](#demo-stage) |
 | `0.1.0` | 2026-12-19 | Training-dummy demo: a playable replica of the in-game arena | [Demo stage](#demo-stage) |
 | `0.1.0` | 2026-12-19 | Client-free dummy DPS calculator (formula RE + measured calibration) | [DPS calculator](#dps-calculator) |
 | `0.1.0` | 2026-12-18 | Fixed the build (egui 0.29→0.32); added dummy-ground UI | [Usability fixes](#usability-fixes) |
 | `0.1.0` | 2026-12-18 | Repository initialised: codex Rust + egui sources | [Initial](#initial) |
 
-> Every commit is currently `0.1.0` — no tags, no formal release yet.
-> Dates in the index are **commit dates**, not release dates.
+> From `0.10.0` on, the version tracks `Cargo.toml` and each release is tagged (`v0.10.0`, `v0.10.1`, …).
+> Records earlier than `0.10.0` still read `0.1.0`; index dates are **commit dates**.
 
 Version numbers come from the `version` field in `Cargo.toml`.
 
 > This file only records work that is **committed and in the repository**. Uncommitted local changes are excluded.
 
 ---
+
+<a id="mainline-merge"></a>
+
+### Mainline merge
+
+**2026-12-23** (`0.10.0`)
+
+Merged di-codex's **two independent histories** into a single mainline. The same Gitee
+repository previously carried two unrelated lines:
+
+* `master` — codex demo + dummy ground + damage calculator + login / player panels
+* `main` — real codex data + CBG layout + self-update (v0.7.0 → v0.9.1)
+
+They shared no root commit. `master` became the base and all of `main`'s capabilities
+were folded in.
+
+**What came over**
+
+| Capability | Source | Notes |
+|---|---|---|
+| Self-update | `main` v0.9.0 | `src/update/*`: manifest probe → chunked download → SHA-256 check → unpack/merge → replace and restart |
+| CBG-style codex | `main` v0.9.1 | `src/ui/{cbgstyle,icons,assets}.rs`: framed grid, red section bars, star marks, hover popovers |
+| Full codex data | `main` v0.7.0+ | `data/seed.json`, 2234 entries: legendary 1928 / sets 144 / gems 99 / runes 35 / classes 20 / pets 4 / roles 4 |
+| Real icons | `main` | 2367 images (legendgear / setgear / gems2 / classface / gems / runes) |
+| "My assets" page | `main` v0.8.0 | nine-tab asset view modelled on a CBG listing |
+| Release tooling | `main` | `tools/{make_update,push_update_repo,pack_release}.py` |
+
+**What was kept** (business logic untouched)
+
+Dummy ground (`src/sim/`), damage calculator, the three login methods (`src/auth.rs`),
+the player panel, and the two headless self-tests `--selftest` / `--selftest-login`.
+
+---
+
+<a id="mirror-cleanup"></a>
+
+### Mirror cleanup
+
+**2026-12-23** (`0.10.1`)
+
+The update manifest listed a jsDelivr mirror as a fallback source. The manifest itself
+was readable over that mirror, but **asset blocks returned 403**, so a user whose
+primary source failed would get stuck in the download stage with a manifest that looked
+fine. The mirror was removed from the manifest; the primary source plus the remaining
+fallback behave normally. Verified end-to-end: manifest 200, asset blocks previously 403
+now 200, and no silent fallback to the broken mirror.
+
+---
+
+<a id="login-and-data-unification"></a>
+
+### Login and data unification
+
+**2026-12-23** (`0.10.2`)
+
+This release sorts out "login" and "where each page gets its data", fixing five problems.
+
+#### 1. One login entry only
+
+There used to be two: the `Login` page (local capture / QR / password), and a
+"log in to CBG" dialog inside `My assets` that asked for a listing number.
+The latter is gone entirely (`login_window()`, 123 lines). With no session,
+`My assets` now jumps straight to the `Login` page.
+
+#### 2. The codex is the only public page
+
+When logged out, the left navigation renders **only `Codex` and `Login`** — the other
+tabs are absent rather than greyed out. A guard before page dispatch also blocks
+bypasses such as `--page=assets`.
+
+#### 3. No more listing numbers in My assets
+
+The whole "CBG data source" toolbar (server field + listing number + fetch button)
+was removed. Assets now come from the login session, not the CBG CDN.
+
+#### 4. QR login is pure Rust
+
+It used to spawn `di-re/tools/qr_login.py` in a console window. Now
+`src/ui/qr_login.rs` calls the three mpay endpoints over WinHTTP:
+
+| Step | Endpoint | Returns |
+|---|---|---|
+| 1 | `create_login` | `{"uuid":"..."}` |
+| 2 | `image` | PNG 390×390 |
+| 3 | `query` | `{"qrcode":{"status":0/1/2}}` |
+
+**The server returns the QR image directly as PNG**, so nothing has to be generated
+locally — no `qrcode` dependency. The bytes become an `egui` texture shown at 260×260
+with live status, no Python and no console window.
+
+> Gotcha: the `device_id` in the registry is Qt's **base64-wrapped `@ByteArray(...)`**;
+> it decodes to `amawtsyaaxojduge-d`. A minimal base64 decoder is built in.
+
+#### 5. Assets / calculator / dummy all use the logged-in role's real data
+
+| Page | Before | After |
+|---|---|---|
+| My assets | only a mock boolean, showed "logged out" even after login | built from `auth::Session` |
+| Damage calculator | `formula::Panel` hard-coded one character's readings | `from_player()` reads `core_stats` |
+| Dummy ground | `sim::Panel` hard-coded the same set | `from_player()` likewise |
+
+Measured: panel damage went from a hard-coded `36840.09` to the current role's
+**65052** (= magic attack power); hurt increase 74.5%, armor penetration 5598,
+crit 19.0%, PvP crit 54.0%, PvP crit damage 48.5% — all matched.
+Fields absent from `core_stats` (e.g. `armor`) keep their old defaults rather than
+collapsing to zero.
+
+#### Also fixed
+
+The "Close" button in the update dialog did nothing: the function ended with an
+unconditional `up.open = open;` that overwrote the `up.open = false` set by the
+button. A flag now carries "user clicked close" out of the closure and merges both paths.
 
 <a id="demo-stage"></a>
 
