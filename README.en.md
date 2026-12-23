@@ -71,9 +71,3 @@ MIT
 ## Sponsor
 
 If this project helps you, voluntary support is welcome → **[SPONSOR.md](SPONSOR.md)**
-
-## Related repositories
-
-| Repo | Description |
-|---|---|
-| [di-re](https://gitee.com/paddy235/di-re) | Client protocol RE, character data extraction, per-round evidence (private) |
