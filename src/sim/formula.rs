@@ -200,6 +200,33 @@ pub struct Panel {
     pub career_inherent: f64,
 }
 
+impl Panel {
+    /// 从登录玩家的实拉属性建参数（k139）。
+    ///
+    /// `default()` 是写死的「某一个角色」实读值，换角色就错。
+    /// 这里按 `core_stats` 的中文名匹配实际值；对不上的保留 `default()`，
+    /// 不会把整个面板拉到 0。
+    pub fn from_player(d: &crate::data::player::PlayerData) -> Self {
+        let mut p = Self::default();
+        let num_of = |name: &str| -> Option<f64> {
+            let v = d.core_stats.iter().find(|s| s.name == name)?;
+            let t = v.value.trim();
+            let is_pct = t.ends_with('%');
+            t.trim_end_matches('%').parse::<f64>().ok().map(|x| if is_pct { x / 100.0 } else { x })
+        };
+        if let Some(x) = num_of("魔法攻击强度").or_else(|| num_of("物理攻击强度")) {
+            p.damage = x;
+        }
+        if let Some(x) = num_of("暴击率") { p.crit_rate_pve = x; }
+        if let Some(x) = num_of("PvP 暴击率") { p.crit_rate_pvp = x; }
+        if let Some(x) = num_of("PvP 暴击伤害加成") { p.crit_hurt_pvp = x; }
+        if let Some(x) = num_of("增伤") { p.hurt_increase_a = x; }
+        if let Some(x) = num_of("护甲") { p.armor = x; }
+        if let Some(x) = num_of("护甲穿透") { p.rend_armor = x; }
+        p
+    }
+}
+
 impl Default for Panel {
     fn default() -> Self {
         // 默认值 = 实测角色（死灵法师 逛逛236 / 60 级 / 巅峰 1772）
