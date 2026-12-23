@@ -297,10 +297,18 @@ wgpu   = { version = "25",   default-features = false, features = ["dx12"] }
 
 ### 扫码
 
-需要本机存在 `mpay` 的 `device_id`（服务端下发，落在
-`HKCU\Software\FeverGamesFingerprint\unisdk`）。
-找法：启动一次「网易发烧游戏」启动器并进入扫码界面，之后
-`tools/device_identity.py` 就能读出来，`qr_login.py` 会自动发现。
+需要本机存在 `mpay` 的 `device_id`。它**由服务端下发，本地算不出来**
+（45000+ 组合穷举证伪，见 `di-re/docs/DEVICE-ID-ORIGIN.md`），
+落在 `HKCU\Software\FeverGamesFingerprint\unisdk`，启动器日志里也有备份。
+
+`qr_login.py` 会自动发现并**打印来源**（比如 `registry:HKCU\...`）。
+换机器后第一次如果发现不到，启动一次启动器进扫码界面即可。
+
+| 服务端返回 | 含义 | 该怎么办 |
+|---|---|---|
+| `200` + uuid | 设备已登记 | 正常，直接扫码 |
+| `404` + `code 1311` | 设备不认识 | 启动一次启动器让它下发 |
+| `400` + `code 1003` | 格式错误 | 检查取到的 device_id 是否被截断 |
 
 ### 两者的共同缺口
 
