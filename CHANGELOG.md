@@ -16,6 +16,7 @@
 
 | 版本 | 日期 | 里程碑 | 详情 |
 |---|---|---|---|
+| `0.10.8` | 2026-12-24 | 符文详情加「查看全部词条」折叠区（206 条去重文本），默认收起 | [全部词条折叠区](#全部词条折叠区) |
 | `0.10.7` | 2026-12-24 | 词条池措辞更正：这套词条属「灾厄装备洗炼」体系（洗炼石 50101），符文鉴定借用同一套 | [词条池措辞更正](#词条池措辞更正) |
 | `0.10.6` | 2026-12-24 | 符文详情列出真实突破属性词条池（14 条文本），不再只说「未提供」 | [符文词条池](#符文词条池) |
 | `0.10.5` | 2026-12-24 | 多角色快照可选；删除「人物角色」分类；符文详情改为诚实的空态说明 | [多角色与内容调整](#多角色与内容调整) |
@@ -35,6 +36,24 @@
 > 早于 `0.10.0` 的记录仍沿用当时的 `0.1.0`，索引里的日期是**提交日期**。
 
 ---
+
+<a id="全部词条折叠区"></a>
+
+### 全部词条折叠区
+
+**2026-12-24**（`0.10.8`）
+
+0.10.6/0.10.7 只列出了池 2 的 14 条，用户看不到全貌。新增可折叠区：
+
+```
+▶ 查看全部词条（206 条）
+```
+
+- 数据取 `data/rune_affix_pools.json` 里 **全部 256 条文本**，排序去重后为 **206 条**
+- 默认收起，避免刷屏；展开后限高 320px 可滚动
+- 用 `egui::CollapsingHeader` + `id_salt`，不需要额外状态字段
+
+新增 `rune_pools::all_texts()`（`OnceLock` 缓存，只读一次文件）。
 
 <a id="词条池措辞更正"></a>
 
@@ -519,6 +538,7 @@ Rust + egui 原生 GUI 源码，附 `proto/` 界面原型。
 
 | Version | Date | Milestone | Details |
 |---|---|---|---|
+| `0.10.8` | 2026-12-24 | Rune details gained a collapsible "view all affixes" section (206 deduplicated texts), collapsed by default | [All-affix collapsible](#all-affix-collapsible) |
 | `0.10.7` | 2026-12-24 | Wording fix: these affixes belong to the Calamity equipment reforge system (reforge stone 50101); rune appraisal borrows the same pool | [Affix pool wording fix](#affix-pool-wording-fix) |
 | `0.10.6` | 2026-12-24 | Rune details now list the real breakthrough-affix pool (14 texts) instead of only saying "not provided" | [Rune affix pools](#rune-affix-pools) |
 | `0.10.5` | 2026-12-24 | Multi-role snapshots selectable; removed the "Characters" category; rune details now show an honest empty-state note | [Multi-role and content changes](#multi-role-and-content-changes) |
@@ -589,6 +609,25 @@ fallback behave normally. Verified end-to-end: manifest 200, asset blocks previo
 now 200, and no silent fallback to the broken mirror.
 
 ---
+
+<a id="all-affix-collapsible"></a>
+
+### All-affix collapsible
+
+**2026-12-24** (`0.10.8`)
+
+0.10.6/0.10.7 only listed the 14 texts of pool 2, so the full picture was invisible.
+Added a collapsible section:
+
+```
+▶ View all affixes (206)
+```
+
+- Takes all **256 texts** from `data/rune_affix_pools.json`; sorted and deduplicated → **206**
+- Collapsed by default to avoid flooding; opens into a 320px scrolling area
+- Uses `egui::CollapsingHeader` with `id_salt`, so no extra state field is needed
+
+New `rune_pools::all_texts()` (cached in a `OnceLock`, file read once).
 
 <a id="affix-pool-wording-fix"></a>
 
