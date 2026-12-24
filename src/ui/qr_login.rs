@@ -52,6 +52,10 @@ pub struct QrLogin {
     interval_ms: u128,
     /// 最近一次错误（不清空 stage，便于界面同时显示图与错）。
     pub last_error: Option<String>,
+    /// 扫完后换到的游戏 ticket（None = 还没换到）。
+    pub ticket: Option<String>,
+    /// 记下启动时的 device_id，poll 里换 ticket 要用。
+    device_id: String,
 }
 
 fn now_ms() -> u128 {
@@ -103,6 +107,7 @@ impl QrLogin {
         self.last_error = None;
 
         let dev = device_id.unwrap_or("");
+        self.device_id = dev.to_string();
         let url = format!(
             "{}/create_login?app_channel=a50_sdk_cn&qrcode_channel_type=2\
              &dst_jf_game_id={}&cv=c0.0.0&is_remember=2&device_id={}&game_id={}",
@@ -151,6 +156,24 @@ impl QrLogin {
         self.last_poll_ms = 0;
     }
 
+    /// 拿 code 换游戏 ticket。
+    ///
+    /// `GET loadingbaycn.webapp.163.com/app/v1/third_party_account/ticket?code=..&app_id=44&device_id=..`
+    /// → `{"data":{"ticket":"AAAA..."}}`
+    fn fetch_ticket(&self, code: &str, _dev: Option<&str>) -> Option<String> {
+        let url = format!(
+            "https://loadingbaycn.webapp.163.com/app/v1/third_party_account/ticket\
+             ?code={}&app_id=44&device_id={}",
+            code, self.device_id
+        );
+        let resp = net::get(&url, 64 * 1024).ok()?;
+        if resp.status != 200 {
+            return None;
+        }
+        let body = String::from_utf8_lossy(&resp.body).to_string();
+        pick_str(&body, "ticket")
+    }
+
     /// 轮询状态。内部按 `interval_ms` 限速，可以每帧无脑调用。
     ///
     /// 返回 `true` 表示**状态发生了变化**（界面可据此决定是否重绘提示文字）。
@@ -196,10 +219,22 @@ impl QrLogin {
                 false
             }
             2 => {
-                // 扫码成功，响应里会带 login_info.code
+                // 扫码成功，响应里会带 login_info.code；再换一步换成游戏 ticket。
+                // （k178 第 3 点：之前只停在这里不动，就是因为没实现换票这步）
                 let code = pick_str(&body, "code").unwrap_or_default();
+                if !code.is_empty() {
+                    match self.fetch_ticket(&code, None) {
+                        Some(t) => {
+                            self.ticket = Some(t);
+                            self.last_error = None;
+                        }
+                        None => {
+                            self.last_error =
+                                Some("code 已获取，但换取 ticket 失败".into());
+                        }
+                    }
+                }
                 self.stage = QrStage::Confirmed { uuid, code };
-                self.last_error = None;
                 true
             }
             _ => false, // 0 = 继续等
@@ -217,7 +252,13 @@ impl QrLogin {
             QrStage::Idle => "点「生成二维码」开始".into(),
             QrStage::Waiting { .. } => "请用手机「暗黑不朽」或网易大神扫描".into(),
             QrStage::Scanned { .. } => "已扫码，请在手机上点确认".into(),
-            QrStage::Confirmed { .. } => "已确认，正在换取登录票据…".into(),
+            QrStage::Confirmed { .. } => {
+                if self.ticket.is_some() {
+                    "扫码登录成功：已换到游戏票据。点「我已登录」绑定角色数据".into()
+                } else {
+                    "已确认，正在换取登录票据…".into()
+                }
+            }
             QrStage::Failed(e) => format!("扫码失败：{e}"),
         }
     }

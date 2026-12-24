@@ -458,13 +458,13 @@ impl CodexApp {
                         );
                         ui.add_space(8.0);
                         // 登录按钮：右侧最外层。未登录是红底「登录」，登录后显示账号。
-                        let (label, logged) = if self.assets.logged_in {
-                            let who = self
-                                .assets
-                                .account
-                                .as_ref()
-                                .map(|a| a.email.clone())
-                                .unwrap_or_else(|| "已登录".into());
+                        // 登录态以真实会话为准（k178 第 2 点）
+                        let (label, logged) = if let Some(s) = &self.login.session {
+                            let who = if s.role_name.is_empty() {
+                                s.account_id.clone()
+                            } else {
+                                s.role_name.clone()
+                            };
                             (format!("◉ {who}"), true)
                         } else {
                             ("登录".to_string(), false)
@@ -509,9 +509,8 @@ impl CodexApp {
                             if logged { theme::GOLD2 } else { Color32::WHITE },
                         );
                         if resp.clicked() {
-                            // 「我的资产」不再是独立登录入口 —— 全应用只有 Page::Login 一个登录页。
-                            // 未登录时直接跳到登录页，由登录页统一引导。
-                            if self.assets.logged_in {
+                            // 未登录 → 登录页；已登录 → 我的资产。
+                            if self.login.session.is_some() {
                                 self.page = Page::Assets;
                             } else {
                                 self.page = Page::Login;
@@ -523,21 +522,20 @@ impl CodexApp {
                         // 权限：**「图鉴」是唯一公开页**；其余全部需要登录（k139）。
                         // 未登录时其它页签**不渲染**（而不是渲染成灰色按钮），避免误导。
                         let logged = self.login.session.is_some();
-                        let tabs: [(&str, Option<Page>); 8] = [
+                        let tabs: [(&str, Option<Page>); 7] = [
                             ("属性对比", None),
                             ("套装搭配", Some(Page::Loadout)),
                             ("我的资产", Some(Page::Assets)),
                             ("图鉴", Some(Page::Codex)),
-                            ("登录", Some(Page::Login)),
                             ("玩家", Some(Page::Player)),
                             ("伤害计算器", Some(Page::Calc)),
                             ("木桩训练场", Some(Page::DummyGround)),
                         ];
                         for (label, target) in tabs {
-                            // 门禁：未登录只放行「图鉴」与「登录」两个页签。
-                            // 「属性对比」是占位页（None），未登录时也不显示。
-                            let allowed = logged
-                                || matches!(target, Some(Page::Codex) | Some(Page::Login));
+                            // 门禁：未登录时只放行「图鉴」。
+                            // 登录页的入口只有顶栏右侧那个红色「登录」按钮
+                            // （k178 第 2 点：此前有两个重复入口）。
+                            let allowed = logged || matches!(target, Some(Page::Codex));
                             if !allowed {
                                 continue;
                             }

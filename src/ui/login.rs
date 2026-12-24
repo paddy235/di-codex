@@ -62,7 +62,10 @@ impl Default for LoginPage {
             qr_tex: None,
         };
         if page.data.is_none() {
-            page.message = "还没有玩家数据：先跑 di-re/tools/export_player_for_codex.py".into();
+                        // k178 第 4 点：不再指引用户跑 Python 脚本。
+            // player.json 属于玩家本机数据，不随发布包下发；
+            // 未找到时直接说明可用方式，而不是指向一个用户手上没有的脚本。
+            page.message = "本机还没有角色数据。请先用「账号密码」或「扫码」登录，\r\n登录后本工具会自动读取你的角色资料。".into();
             page.message_bad = true;
         } else if page.account.as_ref().map(|a| a.is_logged_in()).unwrap_or(false) {
             let n = page.account.as_ref().unwrap().name();
@@ -187,7 +190,25 @@ impl LoginPage {
 
     /// 账号密码登录：打开官方登录页（浏览器）
     fn launch_password_login(&mut self) {
-        self.launch_script("login_proxy.py", &[]);
+        // k178 第 1 点：之前这里拉起 di-re 的 login_proxy.py（Python + Playwright），
+        // 但发布包里没有 di-re，程序又是 single-exe，所以必定报「找不到 di-re 目录」。
+        //
+        // di-re 已论证：URS 登录走的是 iframe 桥 + 浏览器指纹 + 人机校验，
+        // HTTP 直连全部 401，必须用真实浏览器。那就直接调
+        // 系统默认浏览器打开官方登录页 —— 不需要 Python，也不需要 di-re。
+        const LOGIN_URL: &str = "https://di.cbg.163.com/cgi/mweb/show_login";
+        match Command::new("cmd").args(["/C", "start", "", LOGIN_URL]).spawn() {
+            Ok(_) => {
+                self.launching = true;
+                self.message =
+                    "已在浏览器打开官方登录页：登录完成后回到这里点「我已登录」".into();
+                self.message_bad = false;
+            }
+            Err(e) => {
+                self.message = format!("打开浏览器失败：{e}");
+                self.message_bad = true;
+            }
+        }
     }
 
     /// 扫码登录（纯 Rust）：调 mpay 二维码 API，图直接拿到本地显示。
@@ -525,7 +546,7 @@ impl LoginPage {
             .data_path
             .as_ref()
             .map(|p| p.display().to_string())
-            .unwrap_or_else(|| "（未找到 player.json）".into());
+            .unwrap_or_else(|| "（本机还没有角色数据）".into());
         let bound = match (&data, &self.session) {
             (Some(d), Some(s)) => s.matches(d),
             _ => false,
