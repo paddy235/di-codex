@@ -16,6 +16,7 @@
 
 | 版本 | 日期 | 里程碑 | 详情 |
 |---|---|---|---|
+| `0.10.6` | 2026-12-24 | 符文详情列出真实突破属性词条池（14 条文本），不再只说「未提供」 | [符文词条池](#符文词条池) |
 | `0.10.5` | 2026-12-24 | 多角色快照可选；删除「人物角色」分类；符文详情改为诚实的空态说明 | [多角色与内容调整](#多角色与内容调整) |
 | `0.10.4` | 2026-12-24 | 扫码换票后自动写 account.json（修「点我已登录没反应」）；登录后新增角色确认卡 | [登录闭环修复](#登录闭环修复) |
 | `0.10.3` | 2026-12-24 | 修发布包登录四点：去掉重复入口、账号密码改用系统浏览器、扫码补齐换票、引导不再指向 Python | [登录可用性修复](#登录可用性修复) |
@@ -33,6 +34,44 @@
 > 早于 `0.10.0` 的记录仍沿用当时的 `0.1.0`，索引里的日期是**提交日期**。
 
 ---
+
+<a id="符文词条池"></a>
+
+### 符文词条池
+
+**2026-12-24**（`0.10.6`）
+
+用户（k222）指出：游戏里符文鉴定后明明有属性，图鉴里却显示「客户端未提供」。
+上一版（0.10.5）的结论说得太绝对。
+
+**实际情况**：客户端确实不保存「符文 N → 固定属性」的映射（`di-re/docs/rune-system.md` §5 已确认），
+但它**保存了完整的突破属性词条文本池**——就在 `di-re/out/affix_export.result.json`。
+
+**修法**：导出词条池到 `data/rune_affix_pools.json`（256 条文本 / 42 个池），
+符文详情新增「鉴定可能抽到的属性」一栏，列出池 2 的 14 条真实文本：
+
+```
+· +1.0%装备基础伤害
+· 你的每个队友使你的伤害提高2.0%
+· +1.0%急速
+· 对恶魔造成的伤害提高5.0%
+· 对野兽造成的伤害提高5.0%
+· 对亡灵造成的伤害提高5.0%
+· 对生命低于30%的敌人伤害提高10.0%
+· 对未受过伤的敌人伤害提高10.0%
+· +1.0%命中率
+· 对控制类状态下的敌人伤害提高10.0%
+· 普攻使目标受到的治疗效果降低5.0%
+· 普攻30.0%使目标移速和攻速3秒内降低20%
+· 对精英敌人造成的伤害提高50.0%
+· 对有护盾的目标造成的伤害提高6.0%
+```
+
+并补充说明：
+> 以上是客户端里的完整词条文本。具体某个符文鉴定出哪一条由服务端随机决定，
+> 客户端不保存「符文 N → 固定属性」的对应关系，所以无法提前列出。
+
+新增 `src/data/rune_pools.rs`（读池 + 缓存），`data/rune_affix_pools.json` 随发布包分发。
 
 <a id="多角色与内容调整"></a>
 
@@ -448,6 +487,7 @@ Rust + egui 原生 GUI 源码，附 `proto/` 界面原型。
 
 | Version | Date | Milestone | Details |
 |---|---|---|---|
+| `0.10.6` | 2026-12-24 | Rune details now list the real breakthrough-affix pool (14 texts) instead of only saying "not provided" | [Rune affix pools](#rune-affix-pools) |
 | `0.10.5` | 2026-12-24 | Multi-role snapshots selectable; removed the "Characters" category; rune details now show an honest empty-state note | [Multi-role and content changes](#multi-role-and-content-changes) |
 | `0.10.4` | 2026-12-24 | Auto-write account.json after QR ticket (fixes "I have logged in" doing nothing); role confirmation card after login | [Login loop fixes](#login-loop-fixes) |
 | `0.10.3` | 2026-12-24 | Fixed four login problems in the shipped package: duplicate entry, password login via system browser, QR ticket exchange, no more Python guidance | [Login usability fixes](#login-usability-fixes) |
@@ -516,6 +556,27 @@ fallback behave normally. Verified end-to-end: manifest 200, asset blocks previo
 now 200, and no silent fallback to the broken mirror.
 
 ---
+
+<a id="rune-affix-pools"></a>
+
+### Rune affix pools
+
+**2026-12-24** (`0.10.6`)
+
+A user (k222) pointed out that runes clearly do have properties in-game while the codex
+showed "not provided by the client". The 0.10.5 conclusion was too absolute.
+
+**What is actually true:** the client does not store a "rune N → fixed affix" mapping
+(confirmed in `di-re/docs/rune-system.md` §5), but it **does** ship the complete
+breakthrough-affix text pool — in `di-re/out/affix_export.result.json`.
+
+**Fix:** export that pool to `data/rune_affix_pools.json` (256 texts / 42 pools) and add a
+"possible appraisal results" section to rune details, listing the 14 real texts of pool 2.
+
+Added with the note that which one a given rune rolls is decided server-side.
+
+New module `src/data/rune_pools.rs` loads and caches the pool;
+`data/rune_affix_pools.json` ships with the release.
 
 <a id="multi-role-and-content-changes"></a>
 
