@@ -41,3 +41,30 @@ fn candidate_path() -> Option<std::path::PathBuf> {
     v.push(std::path::PathBuf::from("data").join("rune_affix_pools.json"));
     v.into_iter().find(|p| p.exists())
 }
+
+/// 全部去重词条（跨所有池），按文本排序，供「查看全部」用。
+pub fn all_texts() -> &'static [String] {
+    static CACHE: OnceLock<Vec<String>> = OnceLock::new();
+    CACHE.get_or_init(|| {
+        let mut v = load_all().unwrap_or_default();
+        v.sort();
+        v.dedup();
+        v
+    })
+}
+
+fn load_all() -> Option<Vec<String>> {
+    let path = candidate_path()?;
+    let raw = std::fs::read_to_string(path).ok()?;
+    let v: serde_json::Value = serde_json::from_str(&raw).ok()?;
+    let texts = v.get("texts")?.as_object()?;
+    let mut out = Vec::new();
+    for (_k, val) in texts {
+        if let Some(t) = val.as_str() {
+            if !t.is_empty() {
+                out.push(t.to_string());
+            }
+        }
+    }
+    Some(out)
+}

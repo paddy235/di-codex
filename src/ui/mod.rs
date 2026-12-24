@@ -1780,6 +1780,39 @@ fn rune_detail(ui: &mut egui::Ui, e: &Entry) {
         ui.add_space(11.0);
     }
 
+    // ②-c 全部词条（折叠）—— 212 条去重文本，默认收起避免刷屏。
+    let all = crate::data::rune_pools::all_texts();
+    if !all.is_empty() {
+        let head = format!("查看全部词条（{} 条）", all.len());
+        egui::CollapsingHeader::new(
+            RichText::new(head).size(10.5).color(theme::GOLD2),
+        )
+        .id_salt("rune_all_affix")
+        .show(ui, |ui| {
+            egui::Frame::NONE
+                .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
+                .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
+                .corner_radius(CornerRadius::same(5))
+                .inner_margin(egui::Margin::symmetric(9, 7))
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    egui::ScrollArea::vertical()
+                        .max_height(320.0)
+                        .id_salt("rune_all_affix_scroll")
+                        .show(ui, |ui| {
+                            for t in all {
+                                ui.label(
+                                    RichText::new(format!("· {t}"))
+                                        .size(9.5)
+                                        .color(theme::TEXT),
+                                );
+                            }
+                        });
+                });
+        });
+        ui.add_space(8.0);
+    }
+
     // ③ 已解出的属性（若将来补充了数据，这里自动显示，不用再改布局）。
     if !e.stats.is_empty() {
         widgets::sect_title(ui, "属性数值", None);
