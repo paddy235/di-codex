@@ -16,6 +16,7 @@
 
 | 版本 | 日期 | 里程碑 | 详情 |
 |---|---|---|---|
+| `0.10.5` | 2026-12-24 | 多角色快照可选；删除「人物角色」分类；符文详情改为诚实的空态说明 | [多角色与内容调整](#多角色与内容调整) |
 | `0.10.4` | 2026-12-24 | 扫码换票后自动写 account.json（修「点我已登录没反应」）；登录后新增角色确认卡 | [登录闭环修复](#登录闭环修复) |
 | `0.10.3` | 2026-12-24 | 修发布包登录四点：去掉重复入口、账号密码改用系统浏览器、扫码补齐换票、引导不再指向 Python | [登录可用性修复](#登录可用性修复) |
 | `0.10.2` | 2026-12-23 | 登录入口合并为唯一；图鉴为唯一公开页；扫码改纯 Rust；资产/计算器/木桩全部改用登录角色真实数据 | [登录与数据统一](#登录与数据统一) |
@@ -32,6 +33,64 @@
 > 早于 `0.10.0` 的记录仍沿用当时的 `0.1.0`，索引里的日期是**提交日期**。
 
 ---
+
+<a id="多角色与内容调整"></a>
+
+### 多角色与内容调整
+
+**2026-12-24**（`0.10.5`）
+
+#### 1. 多角色可选（k193）
+
+登录页的「角色确认」卡现在列出 `data/` 下**所有** `player*.json` 快照供选：
+
+```
+角色确认                          数据来自本机快照
+本机角色  [逛逛236（player.json）]  逛逛236（player_逛逛236.json）  草莓的塔姆（player_草莓的塔姆.json）  [重新扫描]
+```
+
+点任一快照即切换数据源并重新绑定。支持命名：
+
+| 文件 | 说明 |
+|---|---|
+| `player.json` | 当前默认 |
+| `player_<角色名>.json` | 多快照（推荐） |
+| `player-<角色名>.json` | 同上，连字符变体 |
+
+**为什么不做「从服务器拉角色列表」**：服务器 `/get_role_list` 需要 `X-Client-Sign` 签名，尚未攻破；
+客户端虽可通过 GM 命令 `gmSelectRole` 切换角色，但要求游戏正在运行且停在选人界面。
+详见 `di-re/docs/2026-12-17-patch-codex.md` 的「角色列表与切换」一节。
+换角色请重新抓取该角色的 `player.json`。
+
+#### 2. 删除图鉴「人物角色」分类（k205）
+
+`src/data/mod.rs` 新增 `HIDDEN_CATEGORIES = ["char", "role"]`，**只在读取时过滤**，
+`data/seed.json` 与库里的行都不删，随时可恢复。
+
+状态栏条目数同步排除，避免「分类只剩 6 个、总数却还含着 4 条 char」的自相矛盾。
+实测：左侧分类从 7 → 6，条目数 2234 → 2230。
+
+#### 3. 符文详情改为诚实的空态说明（k203）
+
+客户端**不存在**「符文 N → 固定词条」的映射 —— 符文不携带固定数值词条，
+效果来自**鉴定**时随机产出的「突破属性」，绑定关系在服务端运行时随机。
+
+所以不再复用空框，而是明确说明：
+
+```
+魔法属性                              鉴定随机产出
+  该符文暂无魔法属性数据（客户端未提供）
+  符文·奥德 不携带固定词条：拿到后需「鉴定」，随机获得 1 条突破属性。
+
+突破属性词条池                        6 系列 × 5 条
+  [业火] [地裂] [震颤] [戒律] [屏障] [破坏]
+  每个系列 5 条词条。鉴定从全部系列等概率随机出一条；集齐 3 条同系列可激活套装属性。
+```
+
+词条池部分有客户端原文证据（`UI[46864]`、`UI[52135]`）。
+保留了 `if !e.stats.is_empty()` 兜底：将来若补上数据会自动变成正常属性表。
+
+新增通用 `widgets::empty_hint()`，供后续空态复用。
 
 <a id="登录闭环修复"></a>
 
@@ -389,6 +448,7 @@ Rust + egui 原生 GUI 源码，附 `proto/` 界面原型。
 
 | Version | Date | Milestone | Details |
 |---|---|---|---|
+| `0.10.5` | 2026-12-24 | Multi-role snapshots selectable; removed the "Characters" category; rune details now show an honest empty-state note | [Multi-role and content changes](#multi-role-and-content-changes) |
 | `0.10.4` | 2026-12-24 | Auto-write account.json after QR ticket (fixes "I have logged in" doing nothing); role confirmation card after login | [Login loop fixes](#login-loop-fixes) |
 | `0.10.3` | 2026-12-24 | Fixed four login problems in the shipped package: duplicate entry, password login via system browser, QR ticket exchange, no more Python guidance | [Login usability fixes](#login-usability-fixes) |
 | `0.10.2` | 2026-12-23 | Single login entry; codex is the only public page; QR login in pure Rust; assets / calculator / dummy all use the logged-in role's real data | [Login and data unification](#login-and-data-unification) |
@@ -456,6 +516,56 @@ fallback behave normally. Verified end-to-end: manifest 200, asset blocks previo
 now 200, and no silent fallback to the broken mirror.
 
 ---
+
+<a id="multi-role-and-content-changes"></a>
+
+### Multi-role and content changes
+
+**2026-12-24** (`0.10.5`)
+
+#### 1. Multiple roles selectable (k193)
+
+The role card on the login page now lists **every** `player*.json` snapshot under `data/`:
+
+```
+Role confirmation                  data from local snapshot
+Local roles  [A（player.json）]  [A（player_A.json）]  [B（player_B.json）]  [Rescan]
+```
+
+Clicking a snapshot switches the data source and rebinds.
+
+| File | Meaning |
+|---|---|
+| `player.json` | current default |
+| `player_<role>.json` | multi-snapshot (recommended) |
+| `player-<role>.json` | same, hyphen variant |
+
+**Why not fetch the role list from the server:** `/get_role_list` requires an
+`X-Client-Sign` signature that has not been broken; the client does expose `gmSelectRole`,
+but it requires the game to be running and sitting on the character-select screen.
+See the "role list and switching" section of `di-re/docs/2026-12-17-patch-codex.md`.
+To switch roles, capture that role's `player.json` again.
+
+#### 2. Removed the "Characters" category (k205)
+
+`src/data/mod.rs` gained `HIDDEN_CATEGORIES = ["char", "role"]`, filtered **on read only** —
+`data/seed.json` and the database rows are untouched and reversible.
+
+The status-bar entry count excludes them too, so the header no longer contradicts the list.
+Measured: categories 7 → 6, entries 2234 → 2230.
+
+#### 3. Rune details show an honest empty state (k203)
+
+The client has **no** "rune N → fixed affix" mapping — runes carry no fixed numeric affixes;
+effects come from **appraisal**, which rolls a random breakthrough property server-side.
+
+So the empty box was replaced with an explicit explanation, plus the part that does exist
+(the affix pool, backed by client strings `UI[46864]` and `UI[52135]`).
+
+An `if !e.stats.is_empty()` fallback keeps it forward-compatible: if data ever arrives,
+it renders as a normal property table without layout changes.
+
+Added a reusable `widgets::empty_hint()` for future empty states.
 
 <a id="login-loop-fixes"></a>
 
