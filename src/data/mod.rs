@@ -109,6 +109,12 @@ impl Entry {
     }
 }
 
+/// 不进图鉴分类列表的分类（k205：用户不要「人物角色」这一栏）。
+///
+/// 这些条目是 NPC / 剧情人物，不是图鉴要查的装备、宝石、符文数据。
+/// 只在读取时过滤，`data/seed.json` 与库里的行都不删，随时可恢复。
+pub const HIDDEN_CATEGORIES: &[&str] = &["char", "role"];
+
 /// 分类计数。
 #[derive(Clone, Debug, Default)]
 pub struct Category {
@@ -239,7 +245,17 @@ impl Codex {
         seed::seed_if_empty(&conn)?;
 
         let categories = Self::load_categories(&conn)?;
-        let total_entries: i64 = conn.query_row("SELECT COUNT(*) FROM entry", [], |r| r.get(0))?;
+        // 总数与分类列表保持同一口径：隐藏分类的条目不计入状态栏。
+        let hidden_sql = HIDDEN_CATEGORIES
+            .iter()
+            .map(|c| format!("'{c}'"))
+            .collect::<Vec<_>>()
+            .join(",");
+        let total_entries: i64 = conn.query_row(
+            &format!("SELECT COUNT(*) FROM entry WHERE category NOT IN ({hidden_sql})"),
+            [],
+            |r| r.get(0),
+        )?;
         let total_stats: i64 =
             conn.query_row("SELECT COUNT(*) FROM entry_stat", [], |r| r.get(0))?;
 
@@ -252,6 +268,7 @@ impl Codex {
     }
 
     fn load_categories(conn: &Connection) -> SqlResult<Vec<Category>> {
+        // 分类列表里不显示 HIDDEN_CATEGORIES（k205），理由见该常量注释。
         let mut stmt = conn.prepare(
             "SELECT c.code, c.name, c.glyph,
                     (SELECT COUNT(*) FROM entry e WHERE e.category = c.code)
@@ -265,7 +282,9 @@ impl Codex {
                 count: r.get(3)?,
             })
         })?;
-        rows.collect()
+        let mut got: Vec<Category> = rows.collect::<SqlResult<Vec<_>>>()?;
+        got.retain(|c| !HIDDEN_CATEGORIES.contains(&c.code.as_str()));
+        Ok(got)
     }
 
     /// 按分类取条目（列表页用；演示版一次取全，条目多时再改分页）。

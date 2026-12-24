@@ -154,7 +154,95 @@ pub fn candidate_paths() -> Vec<PathBuf> {
     v
 }
 
+/// 一份本机角色快照。
+#[derive(Clone, Debug)]
+pub struct SnapshotFile {
+    pub path: PathBuf,
+    /// 文件名（含 .json）
+    pub file: String,
+    /// 角色名（从 hero.name 取）
+    pub role_name: String,
+    pub class_name: String,
+    pub level: String,
+    pub combat_rating: String,
+}
+
+/// 扫描所有角色快照。
+///
+/// 支持的命名（都放在 `data/` 下）：
+///   `player.json`              当前默认
+///   `player_<角色名>.json`      多快照（k193 方案 A）
+///   `player-<角色名>.json`      上面的连字符变体
+///
+/// 为什么不直接读服务器角色列表：见 `di-re/docs/2026-12-17-patch-codex.md`
+/// 的「角色列表与切换」一节 —— 服务器接口需签名未攻破，
+/// 客户端的 `SELECTHEROROLE` 需要游戏在运行。
+pub fn scan_snapshots() -> Vec<SnapshotFile> {
+    let mut out = Vec::new();
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        let mut p = exe;
+        p.pop();
+        dirs.push(p.join("data"));
+        dirs.push(p.clone());
+    }
+    dirs.push(PathBuf::from("data"));
+
+    for dir in dirs {
+        let Ok(rd) = std::fs::read_dir(&dir) else { continue };
+        for e in rd.flatten() {
+            let path = e.path();
+            let Some(name) = path.file_name().and_then(|s| s.to_str()).map(|s| s.to_string()) else { continue };
+            let lower = name.to_ascii_lowercase();
+            if !lower.starts_with("player") || !lower.ends_with(".json") {
+                continue;
+            }
+            // 读一下头部字段，拿不到就用文件名兑付
+            let (role_name, class_name, level, combat_rating) =
+                match std::fs::read_to_string(&path)
+                    .ok()
+                    .and_then(|raw| serde_json::from_str::<PlayerData>(&raw).ok())
+                {
+                    Some(d) => (
+                        d.hero.name.clone(),
+                        d.hero.class_name.clone().unwrap_or_default(),
+                        num(&d.hero.level).unwrap_or_default(),
+                        num(&d.hero.combat_rating).unwrap_or_default(),
+                    ),
+                    None => (String::new(), String::new(), String::new(), String::new()),
+                };
+            // 去重：同一个路径只保留一次
+            if out.iter().any(|x: &SnapshotFile| x.path == path) {
+                continue;
+            }
+            out.push(SnapshotFile {
+                path,
+                file: name.clone(),
+                role_name,
+                class_name,
+                level,
+                combat_rating,
+            });
+        }
+    }
+    // 排序：`player.json` 最前，其余按名字
+    out.sort_by(|a, b| {
+        let a_def = a.file.eq_ignore_ascii_case("player.json");
+        let b_def = b.file.eq_ignore_ascii_case("player.json");
+        b_def.cmp(&a_def).then_with(|| a.file.cmp(&b.file))
+    });
+    out
+}
+
 impl PlayerData {
+    /// 从指定路径读一份快照。
+    pub fn load_from(p: &std::path::Path) -> Option<(Self, PathBuf)> {
+        let raw = std::fs::read_to_string(p).ok()?;
+        let mut d: PlayerData = serde_json::from_str(&raw).ok()?;
+        d.normalize();
+        Some((d, p.to_path_buf()))
+    }
+
     /// 读第一个存在的 `player.json`；都没有则返回 `None`。
     pub fn load() -> Option<(Self, PathBuf)> {
         for p in candidate_paths() {

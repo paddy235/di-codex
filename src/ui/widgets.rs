@@ -655,6 +655,36 @@ pub fn sect_title(ui: &mut Ui, title: &str, right: Option<&str>) {
     ui.add_space(5.0);
 }
 
+/// 「这块没有数据」的统一提示框。
+///
+/// 图鉴里有些字段客户端本来就不提供（例：符文的固定词条），
+/// 直接留白会被当成加载失败，所以用一句话说明原因 + 一句补充，
+/// 视觉上做成低饱和度的虚线框，不抢正文注意力。
+pub fn empty_hint(ui: &mut Ui, text: &str) {
+    egui::Frame::NONE
+        .fill(Color32::from_rgb(0x10, 0x0d, 0x09))
+        .stroke(Stroke::new(1.0, Color32::from_rgb(0x2a, 0x22, 0x18)))
+        .corner_radius(CornerRadius::same(5))
+        .inner_margin(egui::Margin::symmetric(9, 8))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                ui.label(
+                    RichText::new("i")
+                        .size(9.5)
+                        .strong()
+                        .color(Color32::from_rgb(0x7a, 0x6a, 0x4c)),
+                );
+                ui.add_space(5.0);
+                ui.label(
+                    RichText::new(text)
+                        .size(10.0)
+                        .color(Color32::from_rgb(0x8d, 0x82, 0x6d)),
+                );
+            });
+        });
+}
+
 pub fn stat_row(ui: &mut Ui, s: &Stat) {
     // 值可能是整段客户端文本（套装 2/4/6 档效果就塞在 stats 里），
     // 所以按"键在左、值在右并可换行"排，不能单行硬排。

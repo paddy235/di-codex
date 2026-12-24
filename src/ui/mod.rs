@@ -1479,6 +1479,8 @@ impl CodexApp {
                                 // 属性
                                 if e.category == "gem" {
                                     gem_detail(ui, &e);
+                                } else if e.category == "rune" {
+                                    rune_detail(ui, &e);
                                 } else {
                                     widgets::sect_title(ui, "属性数值", Some("基础值 · 60 级"));
                                     egui::Frame::NONE
@@ -1698,6 +1700,66 @@ impl eframe::App for CodexApp {
                 }
             }
         }
+    }
+}
+
+/// 符文右侧详情。
+///
+/// 符文**没有**「编号 → 固定词条」的对应关系：客户端只提供词条池，
+/// 具体抽到哪条由服务端在「鉴定」时随机决定（证据见 di-re：
+/// `docs/rune-system.md` §5、`out/runes_worn.json` 的 `gaps`、
+/// `out/runes_socket.json` 的 `identify` 规则）。因此这里不编造数值，
+/// 只把「为什么没有」和「词条池长什么样」讲清楚，避免被当成 bug。
+fn rune_detail(ui: &mut egui::Ui, e: &Entry) {
+    // ① 空态说明：直接告诉用户这不是缺数据，是客户端就不提供固定词条。
+    widgets::sect_title(ui, "魔法属性", Some("鉴定随机产出"));
+    widgets::empty_hint(
+        ui,
+        &format!(
+            "该符文暂无魔法属性数据（客户端未提供）\n\
+             {} 不携带固定词条：拿到后需「鉴定」，随机获得 1 条突破属性。",
+            e.name
+        ),
+    );
+    ui.add_space(11.0);
+
+    // ② 词条池：这是客户端里真实存在的部分（6 系列 × 每系列 5 条）。
+    widgets::sect_title(ui, "突破属性词条池", Some("6 系列 × 5 条"));
+    egui::Frame::NONE
+        .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
+        .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
+        .corner_radius(CornerRadius::same(5))
+        .inner_margin(egui::Margin::symmetric(9, 7))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal_wrapped(|ui| {
+                for s in ["业火", "地裂", "震颤", "戒律", "屏障", "破坏"] {
+                    widgets::tag(ui, s);
+                }
+            });
+            ui.add_space(3.0);
+            ui.label(
+                RichText::new("每个系列 5 条词条，鉴定从全部系列等概率随机出一条；集齐 3 条同系列可激活套装属性。")
+                    .size(9.5)
+                    .color(theme::DIM2),
+            );
+        });
+    ui.add_space(11.0);
+
+    // ③ 已解出的属性（若将来补充了数据，这里自动显示，不用再改布局）。
+    if !e.stats.is_empty() {
+        widgets::sect_title(ui, "属性数值", None);
+        egui::Frame::NONE
+            .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
+            .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
+            .corner_radius(CornerRadius::same(5))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                for s in &e.stats {
+                    widgets::stat_row(ui, s);
+                }
+            });
+        ui.add_space(11.0);
     }
 }
 

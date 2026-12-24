@@ -30,6 +30,10 @@ pub struct LoginPage {
     pub qr: qr_login::QrLogin,
     /// 二维码纹理缓存（从 `qr.png` 解出来，按指针身份判断是否要重建）
     pub qr_tex: Option<egui::TextureHandle>,
+    /// 本机找到的角色快照（k193 方案 A：多角色可选）
+    pub snapshots: Vec<crate::data::player::SnapshotFile>,
+    /// 当前选中的快照索引
+    pub snap_pick: usize,
 }
 
 impl Default for LoginPage {
@@ -60,12 +64,16 @@ impl Default for LoginPage {
             launching: false,
             qr: qr_login::QrLogin::default(),
             qr_tex: None,
+            snapshots: Vec::new(),
+            snap_pick: 0,
         };
+        // k193：启动时先扫一遍本机快照，多角色时界面才有多选
+        page.rescan_snapshots();
         if page.data.is_none() {
-                        // k178 第 4 点：不再指引用户跑 Python 脚本。
+            // k178 第 4 点：不再指引用户跑 Python 脚本。
             // player.json 属于玩家本机数据，不随发布包下发；
             // 未找到时直接说明可用方式，而不是指向一个用户手上没有的脚本。
-            page.message = "本机还没有角色数据。请先用「账号密码」或「扫码」登录，\r\n登录后本工具会自动读取你的角色资料。".into();
+            page.message = "本机还没有角色数据。请先用「账号密码」或「扫码」登录，\n登录后本工具会自动读取你的角色资料。".into();
             page.message_bad = true;
         } else if page.account.as_ref().map(|a| a.is_logged_in()).unwrap_or(false) {
             let n = page.account.as_ref().unwrap().name();
@@ -676,55 +684,153 @@ impl LoginPage {
     ///
     /// 现状说明：本工具的角色数据来自本机 `player.json` 快照，**没有服务器角色列表**，
     /// 所以这里不是「选角色」而是「确认当前角色 + 给出入口」。
-    fn role_confirm_card(&mut self, ui: &mut egui::Ui) {
-        let Some(s) = self.session.clone() else { return };
-        let Some(d) = self.data.as_ref() else { return };
-        if !s.matches(d) {
-            return; // 会话与数据指纹不符，不显示
+    /// 重新扫描本机角色快照，并选中当前正在用的那份（k193）。
+    fn rescan_snapshots(&mut self) {
+        self.snapshots = crate::data::player::scan_snapshots();
+        // 让选中项对齐到当前 data_path
+        if let Some(cur) = &self.data_path {
+            if let Some(i) = self.snapshots.iter().position(|s| &s.path == cur) {
+                self.snap_pick = i;
+                return;
+            }
         }
+        // 否则默认选第一份
+        self.snap_pick = 0;
+        if let Some(s) = self.snapshots.first() {
+            if let Some((d, p)) = crate::data::player::PlayerData::load_from(&s.path) {
+                self.data = Some(d);
+                self.data_path = Some(p);
+            }
+        }
+    }
+
+    /// 切换到选中的快照。
+    fn apply_snapshot(&mut self, idx: usize) {
+        let Some(s) = self.snapshots.get(idx) else { return };
+        let Some((d, p)) = crate::data::player::PlayerData::load_from(&s.path) else {
+            self.message = format!("读不了快照：{}", s.file);
+            self.message_bad = true;
+            return;
+        };
+        self.data = Some(d);
+        self.data_path = Some(p);
+        self.snap_pick = idx;
+        // 数据换了，旧 session 的指纹对不上，需要重新绑定
+        if let Some(acc) = self.account.clone() {
+            if acc.is_logged_in() {
+                if let Some(d) = self.data.as_ref() {
+                    if let Ok(s2) = auth::try_bind(d, self.kind) {
+                        let _ = s2.save();
+                        self.session = Some(s2);
+                        self.message = format!("已切换到：{}", s.role_name);
+                        self.message_bad = false;
+                        return;
+                    }
+                }
+            }
+        }
+        self.message = format!(
+            "已切换数据源：{} —— 点「我已登录」完成绑定",
+            s.role_name
+        );
+        self.message_bad = false;
+    }
+
+    fn role_confirm_card(&mut self, ui: &mut egui::Ui) {
+        // 未登录也要能选快照 —— 否则用户没法先挑角色再登录。
+        let has_snap = !self.snapshots.is_empty();
+        let session_ok = self
+            .session
+            .as_ref()
+            .zip(self.data.as_ref())
+            .map(|(s, d)| s.matches(d))
+            .unwrap_or(false);
+        if !has_snap && !session_ok {
+            return;
+        }
+        let s_opt = self.session.clone();
+        let d_opt = self.data.clone();
         card(ui, |ui| {
             widgets::sect_title(ui, "角色确认", Some("数据来自本机快照"));
             ui.add_space(6.0);
+            // ---- 多快照选择器（k193 方案 A）----
+            // 本机所有 player*.json 都能选；切换即换数据源并重新绑定。
+            let mut want_switch: Option<usize> = None;
+            if self.snapshots.len() > 0 {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(RichText::new("本机角色").size(10.0).color(theme::DIM2));
+                    for (i, sn) in self.snapshots.clone().iter().enumerate() {
+                        let on = i == self.snap_pick;
+                        let label = if sn.role_name.is_empty() {
+                            sn.file.clone()
+                        } else {
+                            format!("{}（{}）", sn.role_name, sn.file)
+                        };
+                        if widgets::tab_button(ui, &label, on) && !on {
+                            want_switch = Some(i);
+                        }
+                    }
+                    if self.snapshots.len() <= 1 {
+                        if ui.small_button("重新扫描").clicked() {
+                            self.rescan_snapshots();
+                        }
+                    } else if ui.small_button("重新扫描").clicked() {
+                        self.rescan_snapshots();
+                    }
+                });
+                if let Some(i) = want_switch {
+                    self.apply_snapshot(i);
+                }
+                ui.add_space(6.0);
+            }
+
             // 角色主信息
-            ui.horizontal(|ui| {
+            if let (Some(s), Some(d)) = (&s_opt, &d_opt) {
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new(if s.role_name.is_empty() { "未知角色" } else { &s.role_name })
+                            .size(15.0)
+                            .strong()
+                            .color(theme::GOLD2),
+                    );
+                    ui.add_space(10.0);
+                    if !s.class_name.is_empty() {
+                        widgets::tag(ui, &s.class_name);
+                    }
+                    if !s.server.is_empty() {
+                        widgets::tag(ui, &format!("区服 {}", s.server));
+                    }
+                });
+                ui.add_space(4.0);
+                let h = &d.hero;
+                ui.horizontal_wrapped(|ui| {
+                    if let Some(v) = crate::data::player::num(&h.level) {
+                        widgets::tag(ui, &format!("等级 {}", v));
+                    }
+                    if let Some(v) = crate::data::player::num(&h.paragon_level) {
+                        widgets::tag(ui, &format!("巅峰 {}", v));
+                    }
+                    if let Some(v) = crate::data::player::num(&h.combat_rating) {
+                        widgets::tag(ui, &format!("战斗等级 {}", v));
+                    }
+                    if let Some(v) = crate::data::player::num(&h.resonance) {
+                        widgets::tag(ui, &format!("共鸣 {}", v));
+                    }
+                    widgets::tag(ui, &format!("属性 {} 项", d.core_stats.len()));
+                    widgets::tag(ui, &format!("物品 {} 件", d.items.len()));
+                    widgets::tag(ui, &format!("宝石 {} 颗", d.gems.len()));
+                });
+            } else {
                 ui.label(
-                    RichText::new(if s.role_name.is_empty() { "未知角色" } else { &s.role_name })
-                        .size(15.0)
-                        .strong()
-                        .color(theme::GOLD2),
+                    RichText::new("选一个角色后登录，即可绑定该角色的数据。")
+                        .size(11.0)
+                        .color(theme::DIM),
                 );
-                ui.add_space(10.0);
-                if !s.class_name.is_empty() {
-                    widgets::tag(ui, &s.class_name);
-                }
-                if !s.server.is_empty() {
-                    widgets::tag(ui, &format!("区服 {}", s.server));
-                }
-            });
-            ui.add_space(4.0);
-            // 关键数值（来自 player.json 的 hero 段）
-            let h = &d.hero;
-            ui.horizontal_wrapped(|ui| {
-                if let Some(v) = crate::data::player::num(&h.level) {
-                    widgets::tag(ui, &format!("等级 {}", v));
-                }
-                if let Some(v) = crate::data::player::num(&h.paragon_level) {
-                    widgets::tag(ui, &format!("巅峰 {}", v));
-                }
-                if let Some(v) = crate::data::player::num(&h.combat_rating) {
-                    widgets::tag(ui, &format!("战斗等级 {}", v));
-                }
-                if let Some(v) = crate::data::player::num(&h.resonance) {
-                    widgets::tag(ui, &format!("共鸣 {}", v));
-                }
-                widgets::tag(ui, &format!("属性 {} 项", d.core_stats.len()));
-                widgets::tag(ui, &format!("物品 {} 件", d.items.len()));
-                widgets::tag(ui, &format!("宝石 {} 颗", d.gems.len()));
-            });
+            }
             ui.add_space(10.0);
             ui.label(
                 RichText::new(
-                    "确认无误后，点左侧「我的资产」「玩家」等菜单查看详细数据。\n                     本工具暂不支持多角色切换：角色数据是登录后从游戏里抓的本机快照，\n                     不是服务器下发的角色列表。换角色请重新抓取 player.json。",
+                    "多角色说明：本工具列出 data/ 下所有 player*.json 快照。\n切角色需要重新抓取该角色的 player.json（游戏内换角色后再抓一次）。\n不直接读服务器角色列表的原因见 di-re 文档「角色列表与切换」一节。",
                 )
                 .size(10.0)
                 .color(theme::DIM2),
