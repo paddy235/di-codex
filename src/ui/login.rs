@@ -375,6 +375,8 @@ impl LoginPage {
                         }
                         ui.add_space(10.0);
                         self.account_card(ui);
+        // k193：登录后显示「角色确认」卡 —— 让用户看清明细再进主界面。
+        self.role_confirm_card(ui);
                         ui.add_space(10.0);
                         self.status_line(ui);
                         ui.add_space(20.0);
@@ -670,6 +672,66 @@ impl LoginPage {
     }
 
     /// 账号身份卡（登录成功后显示）
+    /// 角色确认卡（k193）：登录并绑定后，把角色明细摊开让用户确认。
+    ///
+    /// 现状说明：本工具的角色数据来自本机 `player.json` 快照，**没有服务器角色列表**，
+    /// 所以这里不是「选角色」而是「确认当前角色 + 给出入口」。
+    fn role_confirm_card(&mut self, ui: &mut egui::Ui) {
+        let Some(s) = self.session.clone() else { return };
+        let Some(d) = self.data.as_ref() else { return };
+        if !s.matches(d) {
+            return; // 会话与数据指纹不符，不显示
+        }
+        card(ui, |ui| {
+            widgets::sect_title(ui, "角色确认", Some("数据来自本机快照"));
+            ui.add_space(6.0);
+            // 角色主信息
+            ui.horizontal(|ui| {
+                ui.label(
+                    RichText::new(if s.role_name.is_empty() { "未知角色" } else { &s.role_name })
+                        .size(15.0)
+                        .strong()
+                        .color(theme::GOLD2),
+                );
+                ui.add_space(10.0);
+                if !s.class_name.is_empty() {
+                    widgets::tag(ui, &s.class_name);
+                }
+                if !s.server.is_empty() {
+                    widgets::tag(ui, &format!("区服 {}", s.server));
+                }
+            });
+            ui.add_space(4.0);
+            // 关键数值（来自 player.json 的 hero 段）
+            let h = &d.hero;
+            ui.horizontal_wrapped(|ui| {
+                if let Some(v) = crate::data::player::num(&h.level) {
+                    widgets::tag(ui, &format!("等级 {}", v));
+                }
+                if let Some(v) = crate::data::player::num(&h.paragon_level) {
+                    widgets::tag(ui, &format!("巅峰 {}", v));
+                }
+                if let Some(v) = crate::data::player::num(&h.combat_rating) {
+                    widgets::tag(ui, &format!("战斗等级 {}", v));
+                }
+                if let Some(v) = crate::data::player::num(&h.resonance) {
+                    widgets::tag(ui, &format!("共鸣 {}", v));
+                }
+                widgets::tag(ui, &format!("属性 {} 项", d.core_stats.len()));
+                widgets::tag(ui, &format!("物品 {} 件", d.items.len()));
+                widgets::tag(ui, &format!("宝石 {} 颗", d.gems.len()));
+            });
+            ui.add_space(10.0);
+            ui.label(
+                RichText::new(
+                    "确认无误后，点左侧「我的资产」「玩家」等菜单查看详细数据。\n                     本工具暂不支持多角色切换：角色数据是登录后从游戏里抓的本机快照，\n                     不是服务器下发的角色列表。换角色请重新抓取 player.json。",
+                )
+                .size(10.0)
+                .color(theme::DIM2),
+            );
+        });
+    }
+
     fn account_card(&mut self, ui: &mut egui::Ui) {
         let Some(acc) = self.account.clone() else {
             return;
