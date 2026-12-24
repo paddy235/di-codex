@@ -232,9 +232,24 @@ impl LoginPage {
         ) {
             return;
         }
+        let before = std::mem::discriminant(&self.qr.stage);
         if self.qr.poll() {
+            let after = std::mem::discriminant(&self.qr.stage);
             self.message = self.qr.hint();
             self.message_bad = false;
+            // k193：换到 ticket 的那一刻就把账号落盘，这样点「我已登录」不必干等外部脚本。
+            // （之前 account.json 只有 di-re 的 Python 脚本会写，改成系统浏览器后没人写了）
+            if before != after {
+                if let Some(t) = self.qr.ticket.clone() {
+                    let acc = auth::AccountInfo::from_qr_ticket(&t);
+                    if let Err(e) = acc.save() {
+                        self.message = format!("扫码成功，但写 account.json 失败：{e}");
+                        self.message_bad = true;
+                    } else {
+                        self.account = Some(acc);
+                    }
+                }
+            }
         }
         // 图第一次可用时上传纹理（服务端给的是 PNG，直接交给 image 解）
         if self.qr_tex.is_none() {
@@ -288,7 +303,13 @@ impl LoginPage {
                     self.message_bad = true;
                     return;
                 }
-                self.message = format!("登录成功：{} · 账号 {}", s.summary(), acc_name);
+                // k193：登录成功要给出明确的下一步，而不是让用户停在原地。
+                self.message = format!(
+                    "登录成功：{} · 账号 {}\n                     已绑定当前角色，左侧菜单已解锁。点顶栏「◉ {}」可进「我的资产」查看详细数据。",
+                    s.summary(),
+                    acc_name,
+                    if s.role_name.is_empty() { "角色" } else { &s.role_name }
+                );
                 self.message_bad = false;
                 self.session = Some(s);
             }

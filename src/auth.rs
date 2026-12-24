@@ -80,7 +80,7 @@ impl LoginKind {
 }
 
 /// 账号登录后的展示信息（来自 `account.json`，已脱敏）。
-#[derive(Clone, Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(default)]
 pub struct AccountInfo {
     pub schema: i32,
@@ -90,7 +90,7 @@ pub struct AccountInfo {
     pub account: AccountDetail,
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(default)]
 pub struct AccountDetail {
     pub display_name: Option<String>,
@@ -110,6 +110,35 @@ impl AccountInfo {
         let p = account_path()?;
         let raw = std::fs::read_to_string(p).ok()?;
         serde_json::from_str(&raw).ok()
+    }
+
+    /// 写回 `data/account.json`（k193：之前只有 Python 脚本会写，改成系统浏览器后没人写了）。
+    pub fn save(&self) -> Result<(), String> {
+        let p = account_path().ok_or_else(|| "定位不到 data 目录".to_string())?;
+        if let Some(dir) = p.parent() {
+            std::fs::create_dir_all(dir).map_err(|e| format!("建 data 目录失败: {e}"))?;
+        }
+        let raw = serde_json::to_string_pretty(self).map_err(|e| e.to_string())?;
+        std::fs::write(&p, raw).map_err(|e| format!("写 account.json 失败: {e}"))
+    }
+
+    /// 扫码换到 ticket 后，就地构造一个账号记录（k193）。
+    ///
+    /// 扫码只拿到 ticket，不含昵称/手机等信息，所以这些字段留空，
+    /// `display_name` 用 `扫码用户` 占位 —— 真正显示给用户的是后面绑定的角色名。
+    pub fn from_qr_ticket(ticket: &str) -> Self {
+        Self {
+            schema: 1,
+            logged_in: true,
+            generated_at: String::new(),
+            login_kind: "qr".into(),
+            account: AccountDetail {
+                display_name: Some("扫码用户".into()),
+                urs: Some(format!("qr:{}", &ticket.chars().take(8).collect::<String>())),
+                account_type: Some("扫码登录".into()),
+                ..Default::default()
+            },
+        }
     }
 
     pub fn is_logged_in(&self) -> bool {
