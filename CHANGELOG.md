@@ -16,6 +16,7 @@
 
 | 版本 | 日期 | 里程碑 | 详情 |
 |---|---|---|---|
+| `0.10.7` | 2026-12-24 | 词条池措辞更正：这套词条属「灾厄装备洗炼」体系（洗炼石 50101），符文鉴定借用同一套 | [词条池措辞更正](#词条池措辞更正) |
 | `0.10.6` | 2026-12-24 | 符文详情列出真实突破属性词条池（14 条文本），不再只说「未提供」 | [符文词条池](#符文词条池) |
 | `0.10.5` | 2026-12-24 | 多角色快照可选；删除「人物角色」分类；符文详情改为诚实的空态说明 | [多角色与内容调整](#多角色与内容调整) |
 | `0.10.4` | 2026-12-24 | 扫码换票后自动写 account.json（修「点我已登录没反应」）；登录后新增角色确认卡 | [登录闭环修复](#登录闭环修复) |
@@ -34,6 +35,37 @@
 > 早于 `0.10.0` 的记录仍沿用当时的 `0.1.0`，索引里的日期是**提交日期**。
 
 ---
+
+<a id="词条池措辞更正"></a>
+
+### 词条池措辞更正
+
+**2026-12-24**（`0.10.7`）
+
+用户（k239）指出：这批词条**实际上是「灾厄对装备的洗炼」**，用洗炼石，不是符文的专属突破属性。
+上一版（0.10.6）把它们标题写成「鉴定可能抽到的属性」，措辞容易让人以为这些是符文自带的。
+
+**客户端的定义**（`data.props_data` 道具 `50101`）：
+
+| 字段 | 值 |
+|---|---|
+| `name` | 灾厄洗炼石 |
+| `desc` | 遗落的灾厄之石，可以用来改变灾厄装备蕴含的力量。 |
+| `icon` | `gui_img_item_reforgestone_zuzhou.png` |
+
+而 `di-re/docs/rune-system.md` §5 写的是「鉴定随机出一条突破属性（**与装备洗炼同一套词条体系**）」——
+两者是**共用同一套词条**，不是符文独有的池子。
+
+**改法**：
+- 标题「鉴定可能抽到的属性」→「**灾厄洗炼 / 鉴定词条池**」
+- 小节标题「突破属性词条池」→「**符文系列词条池**」
+- 说明文字改为：
+  > 这套词条属于「灾厄装备洗炼」体系（用灾厄洗炼石，道具 50101：
+  > 遗落的灾厄之石，可以用来改变灾厄装备蕴含的力量）。
+  > 符文「鉴定」借用同一套词条，抽哪一条由服务端随机决定；
+  > 客户端只保存词条池，不保存「符文 N → 固定属性」的对应关系。
+
+只改措辞，数据与布局不变。
 
 <a id="符文词条池"></a>
 
@@ -487,6 +519,7 @@ Rust + egui 原生 GUI 源码，附 `proto/` 界面原型。
 
 | Version | Date | Milestone | Details |
 |---|---|---|---|
+| `0.10.7` | 2026-12-24 | Wording fix: these affixes belong to the Calamity equipment reforge system (reforge stone 50101); rune appraisal borrows the same pool | [Affix pool wording fix](#affix-pool-wording-fix) |
 | `0.10.6` | 2026-12-24 | Rune details now list the real breakthrough-affix pool (14 texts) instead of only saying "not provided" | [Rune affix pools](#rune-affix-pools) |
 | `0.10.5` | 2026-12-24 | Multi-role snapshots selectable; removed the "Characters" category; rune details now show an honest empty-state note | [Multi-role and content changes](#multi-role-and-content-changes) |
 | `0.10.4` | 2026-12-24 | Auto-write account.json after QR ticket (fixes "I have logged in" doing nothing); role confirmation card after login | [Login loop fixes](#login-loop-fixes) |
@@ -556,6 +589,35 @@ fallback behave normally. Verified end-to-end: manifest 200, asset blocks previo
 now 200, and no silent fallback to the broken mirror.
 
 ---
+
+<a id="affix-pool-wording-fix"></a>
+
+### Affix pool wording fix
+
+**2026-12-24** (`0.10.7`)
+
+A user (k239) pointed out that these affixes are really the **Calamity equipment reforge**
+system (using a reforge stone), not a rune-specific breakthrough affix set. The 0.10.6
+heading "possible appraisal results" implied they were innate to runes.
+
+**Client definition** (`data.props_data`, item `50101`):
+
+| Field | Value |
+|---|---|
+| `name` | 灾厄洗炼石 (Calamity reforge stone) |
+| `desc` | 遗落的灾厄之石，可以用来改变灾厄装备蕴含的力量。 |
+| `icon` | `gui_img_item_reforgestone_zuzhou.png` |
+
+Meanwhile `di-re/docs/rune-system.md` §5 states appraisal rolls a breakthrough affix
+"from the **same affix system as equipment reforging**" — the pool is shared, not rune-only.
+
+**Changes:**
+- Heading "possible appraisal results" → "**Calamity reforge / appraisal affix pool**"
+- Section title "breakthrough affix pool" → "**Rune series affix pool**"
+- Explanatory text now names the reforge stone (item 50101) and says rune appraisal
+  borrows the same pool, with the roll decided server-side.
+
+Wording only; data and layout unchanged.
 
 <a id="rune-affix-pools"></a>
 
