@@ -16,6 +16,7 @@
 
 | 版本 | 日期 | 里程碑 | 详情 |
 |---|---|---|---|
+| `0.10.4` | 2026-12-24 | 扫码换票后自动写 account.json（修「点我已登录没反应」）；登录后新增角色确认卡 | [登录闭环修复](#登录闭环修复) |
 | `0.10.3` | 2026-12-24 | 修发布包登录四点：去掉重复入口、账号密码改用系统浏览器、扫码补齐换票、引导不再指向 Python | [登录可用性修复](#登录可用性修复) |
 | `0.10.2` | 2026-12-23 | 登录入口合并为唯一；图鉴为唯一公开页；扫码改纯 Rust；资产/计算器/木桩全部改用登录角色真实数据 | [登录与数据统一](#登录与数据统一) |
 | `0.10.1` | 2026-12-23 | 剔除 jsDelivr 镜像：清单可读但资源块 403，会让用户卡死在下载阶段 | [镜像修复](#镜像修复) |
@@ -31,6 +32,50 @@
 > 早于 `0.10.0` 的记录仍沿用当时的 `0.1.0`，索引里的日期是**提交日期**。
 
 ---
+
+<a id="登录闭环修复"></a>
+
+### 登录闭环修复
+
+**2026-12-24**（`0.10.4`）
+
+#### 1. 扫码成功后点「我已登录」没反应
+
+**这是 0.10.3 引入的回归。** `finish_login()` 读 `data/account.json`，
+但全项目**没有任何 Rust 代码写它** —— 一直由 `di-re/tools/login_proxy.py` 生成。
+0.10.3 把账号密码登录改成系统浏览器后，那个脚本不再运行，就没人写 account.json 了。
+
+修法：扫码换到 ticket 的那一刻就地构造账号记录并落盘。
+
+```rust
+// 新增 AccountInfo::from_qr_ticket() + AccountInfo::save()
+if let Some(t) = self.qr.ticket.clone() {
+    let acc = auth::AccountInfo::from_qr_ticket(&t);
+    acc.save()?;          // 写 data/account.json
+    self.account = Some(acc);
+}
+```
+
+`AccountInfo` 补了 `Serialize`。
+
+#### 2. 登录后没有角色确认界面
+
+**现状说明**：本工具的角色数据来自本机 `player.json` 快照，**没有服务器角色列表**。
+`player.json` 里 `hero` 是单个对象而非数组；di-re 的 `capture_role.py` 也写明
+「扫码由人完成，工具只负责登录之后的取证，等游戏进程出现 → 附加 → 挂探针 → 抓取」。
+
+所以做的是**角色确认卡**（不是选择器）：
+
+```
+角色确认                          数据来自本机快照
+逛逛236   死灵法师   区服 203
+[等级 60] [巅峰 2872] [战斗等级 65052] [属性 12 项] [物品 60 件] [宝石 40 颗]
+确认无误后，点左侧「我的资产」「玩家」等菜单查看详细数据。
+本工具暂不支持多角色切换：角色数据是登录后从游戏里抓的本机快照，
+不是服务器下发的角色列表。换角色请重新抓取 player.json。
+```
+
+登录成功的提示也改成明确的下一步（指向顶栏账号按钮与左侧菜单）。
 
 <a id="登录可用性修复"></a>
 
@@ -344,6 +389,7 @@ Rust + egui 原生 GUI 源码，附 `proto/` 界面原型。
 
 | Version | Date | Milestone | Details |
 |---|---|---|---|
+| `0.10.4` | 2026-12-24 | Auto-write account.json after QR ticket (fixes "I have logged in" doing nothing); role confirmation card after login | [Login loop fixes](#login-loop-fixes) |
 | `0.10.3` | 2026-12-24 | Fixed four login problems in the shipped package: duplicate entry, password login via system browser, QR ticket exchange, no more Python guidance | [Login usability fixes](#login-usability-fixes) |
 | `0.10.2` | 2026-12-23 | Single login entry; codex is the only public page; QR login in pure Rust; assets / calculator / dummy all use the logged-in role's real data | [Login and data unification](#login-and-data-unification) |
 | `0.10.1` | 2026-12-23 | Dropped the jsDelivr mirror: manifest readable but asset blocks 403, users got stuck downloading | [Mirror cleanup](#mirror-cleanup) |
@@ -410,6 +456,53 @@ fallback behave normally. Verified end-to-end: manifest 200, asset blocks previo
 now 200, and no silent fallback to the broken mirror.
 
 ---
+
+<a id="login-loop-fixes"></a>
+
+### Login loop fixes
+
+**2026-12-24** (`0.10.4`)
+
+#### 1. "I have logged in" did nothing after a successful QR scan
+
+**This was a regression introduced in 0.10.3.** `finish_login()` reads `data/account.json`,
+but **no Rust code ever writes it** — it was always produced by
+`di-re/tools/login_proxy.py`. Once 0.10.3 moved password login to the system browser,
+that script stopped running and nothing wrote the file any more.
+
+Fix: build and persist the account record at the moment the QR ticket arrives.
+
+```rust
+// new AccountInfo::from_qr_ticket() + AccountInfo::save()
+if let Some(t) = self.qr.ticket.clone() {
+    let acc = auth::AccountInfo::from_qr_ticket(&t);
+    acc.save()?;          // writes data/account.json
+    self.account = Some(acc);
+}
+```
+
+`AccountInfo` gained a `Serialize` derive.
+
+#### 2. No role confirmation screen after login
+
+**Context:** character data comes from a local `player.json` snapshot — there is
+**no server-side role list**. `hero` in `player.json` is a single object, not an array,
+and di-re's `capture_role.py` states that signing in is done by a human and the tool only
+collects evidence afterwards (wait for the game process → attach → install probes → capture).
+
+So what was built is a **role confirmation card**, not a role picker:
+
+```
+Role confirmation                 data from local snapshot
+逛逛236   Necromancer   Server 203
+[Level 60] [Paragon 2872] [CR 65052] [12 stats] [60 items] [40 gems]
+Once confirmed, use the left-hand menus ("My assets", "Player", …) for details.
+Multi-role switching is not supported: role data is a local snapshot captured after
+sign-in, not a server-issued role list. To switch roles, capture player.json again.
+```
+
+The post-login message now also states the concrete next step (account button in the top
+bar, plus the left-hand menus).
 
 <a id="login-usability-fixes"></a>
 
