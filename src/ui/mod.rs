@@ -1724,7 +1724,7 @@ fn rune_detail(ui: &mut egui::Ui, e: &Entry) {
     ui.add_space(11.0);
 
     // ② 词条池：这是客户端里真实存在的部分（6 系列 × 每系列 5 条）。
-    widgets::sect_title(ui, "突破属性词条池", Some("6 系列 × 5 条"));
+    widgets::sect_title(ui, "符文系列词条池", Some("6 系列 × 5 条"));
     egui::Frame::NONE
         .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
         .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
@@ -1752,7 +1752,7 @@ fn rune_detail(ui: &mut egui::Ui, e: &Entry) {
     if !pool.is_empty() {
         widgets::sect_title(
             ui,
-            "鉴定可能抽到的属性",
+            "灾厄洗炼 / 鉴定词条池",
             Some(&format!("共 {} 条", pool.len())),
         );
         egui::Frame::NONE
@@ -1769,8 +1769,10 @@ fn rune_detail(ui: &mut egui::Ui, e: &Entry) {
         ui.add_space(6.0);
         ui.label(
             RichText::new(
-                "以上是客户端里的完整词条文本。具体某个符文鉴定出哪一条由服务端随机决定，\n\
-                 客户端不保存「符文 N → 固定属性」的对应关系，所以无法提前列出。",
+                "这套词条属于「灾厄装备洗炼」体系（用灾厄洗炼石，道具 50101：\n\
+                 遗落的灾厄之石，可以用来改变灾厄装备蕴含的力量）。\n\
+                 符文「鉴定」借用同一套词条，抽哪一条由服务端随机决定；\n\
+                 客户端只保存词条池，不保存「符文 N → 固定属性」的对应关系。",
             )
             .size(9.5)
             .color(theme::DIM2),
