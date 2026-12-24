@@ -56,6 +56,8 @@ pub struct QrLogin {
     pub ticket: Option<String>,
     /// 记下启动时的 device_id，poll 里换 ticket 要用。
     device_id: String,
+    /// 换票失败时服务端返回的原文（含 code），便于定位。
+    pub last_ticket_error: Option<String>,
 }
 
 fn now_ms() -> u128 {
@@ -121,9 +123,20 @@ impl QrLogin {
             }
         };
         if resp.status != 200 {
+            // di-re 实测的服务端行为（7 组）：
+            //   已登记 device_id + 任意 is_remember → 200 + uuid
+            //   未登记但长度正确(16+)              → 404 {"code":1311}
+            //   长度错误（含空串）                 → 400 {"code":1003}
+            let hint = if self.device_id.is_empty() {
+                "\n本机没读到 mpay device_id（注册表 HKCU\\Software\\FeverGamesFingerprint\\unisdk 无 device 键）。\n请先启动一次游戏启动器，它会把 device_id 写进注册表，然后再回来点。"
+            } else {
+                ""
+            };
             self.stage = QrStage::Failed(format!(
-                "create_login 返回 {}（device_id 未登记时常见 1311/1003）",
-                resp.status
+                "create_login 返回 {}（device_id={}）{}",
+                resp.status,
+                if self.device_id.is_empty() { "空" } else { "已读到" },
+                hint
             ));
             return;
         }
@@ -160,18 +173,24 @@ impl QrLogin {
     ///
     /// `GET loadingbaycn.webapp.163.com/app/v1/third_party_account/ticket?code=..&app_id=44&device_id=..`
     /// → `{"data":{"ticket":"AAAA..."}}`
-    fn fetch_ticket(&self, code: &str, _dev: Option<&str>) -> Option<String> {
+    fn fetch_ticket(&mut self, code: &str, _dev: Option<&str>) -> Option<String> {
         let url = format!(
             "https://loadingbaycn.webapp.163.com/app/v1/third_party_account/ticket\
              ?code={}&app_id=44&device_id={}",
             code, self.device_id
         );
         let resp = net::get(&url, 64 * 1024).ok()?;
-        if resp.status != 200 {
-            return None;
-        }
         let body = String::from_utf8_lossy(&resp.body).to_string();
-        pick_str(&body, "ticket")
+        // 拿不到 ticket 时把服务端错误码留出来，便于排查
+        // （实测用假 code 会返回 {"code":6006,"msg":"Mpay qrcode login request failed..."}）
+        match pick_str(&body, "ticket") {
+            Some(t) => Some(t),
+            None => {
+                self.last_ticket_error =
+                    Some(body.chars().take(200).collect::<String>());
+                None
+            }
+        }
     }
 
     /// 轮询状态。内部按 `interval_ms` 限速，可以每帧无脑调用。

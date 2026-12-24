@@ -524,6 +524,14 @@ impl LoginPage {
                 if let Some(e) = &self.qr.last_error {
                     ui.label(RichText::new(e).size(9.5).color(theme::DIM2));
                 }
+                // 换票失败时把服务端原文（含 code）显示出来，便于排查
+                if let Some(e) = &self.qr.last_ticket_error {
+                    ui.label(
+                        RichText::new(format!("换票返回：{e}"))
+                            .size(9.0)
+                            .color(theme::DIM2),
+                    );
+                }
             }
         });
 
