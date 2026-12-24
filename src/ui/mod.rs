@@ -1746,6 +1746,38 @@ fn rune_detail(ui: &mut egui::Ui, e: &Entry) {
         });
     ui.add_space(11.0);
 
+    // ②-b 真实词条文本（k222）：游戏里明明有属性，不能只给个抽象说明。
+    // 数据来自 di-re/out/affix_export.result.json → data/rune_affix_pools.json。
+    let pool = crate::data::rune_pools::common_pool();
+    if !pool.is_empty() {
+        widgets::sect_title(
+            ui,
+            "鉴定可能抽到的属性",
+            Some(&format!("共 {} 条", pool.len())),
+        );
+        egui::Frame::NONE
+            .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
+            .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
+            .corner_radius(CornerRadius::same(5))
+            .inner_margin(egui::Margin::symmetric(9, 7))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                for t in pool {
+                    ui.label(RichText::new(format!("· {t}")).size(10.0).color(theme::TEXT));
+                }
+            });
+        ui.add_space(6.0);
+        ui.label(
+            RichText::new(
+                "以上是客户端里的完整词条文本。具体某个符文鉴定出哪一条由服务端随机决定，\n\
+                 客户端不保存「符文 N → 固定属性」的对应关系，所以无法提前列出。",
+            )
+            .size(9.5)
+            .color(theme::DIM2),
+        );
+        ui.add_space(11.0);
+    }
+
     // ③ 已解出的属性（若将来补充了数据，这里自动显示，不用再改布局）。
     if !e.stats.is_empty() {
         widgets::sect_title(ui, "属性数值", None);

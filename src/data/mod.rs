@@ -112,6 +112,16 @@ impl Entry {
 /// 不进图鉴分类列表的分类（k205：用户不要「人物角色」这一栏）。
 ///
 /// 这些条目是 NPC / 剧情人物，不是图鉴要查的装备、宝石、符文数据。
+/// 符文/装备鉴定的突破属性词条池（k222）。
+///
+/// 数据来源：`di-re/out/affix_export.result.json`（2026-12-17 客户端）
+/// → 经 `tools/export_rune_affix_pools.py` 清洗成 `data/rune_affix_pools.json`。
+///
+/// **为什么只能给池子、不能给「某符文 = 某属性」**：
+/// 客户端不保存符文→词条的映射，鉴定抽哪条由服务端随机决定。
+/// di-re 的 `docs/rune-system.md` §5 把这点列为已确认事实。
+pub mod rune_pools;
+
 /// 只在读取时过滤，`data/seed.json` 与库里的行都不删，随时可恢复。
 pub const HIDDEN_CATEGORIES: &[&str] = &["char", "role"];
 
