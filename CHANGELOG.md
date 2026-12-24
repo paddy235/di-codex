@@ -16,6 +16,7 @@
 
 | 版本 | 日期 | 里程碑 | 详情 |
 |---|---|---|---|
+| `0.10.3` | 2026-12-24 | 修发布包登录四点：去掉重复入口、账号密码改用系统浏览器、扫码补齐换票、引导不再指向 Python | [登录可用性修复](#登录可用性修复) |
 | `0.10.2` | 2026-12-23 | 登录入口合并为唯一；图鉴为唯一公开页；扫码改纯 Rust；资产/计算器/木桩全部改用登录角色真实数据 | [登录与数据统一](#登录与数据统一) |
 | `0.10.1` | 2026-12-23 | 剔除 jsDelivr 镜像：清单可读但资源块 403，会让用户卡死在下载阶段 | [镜像修复](#镜像修复) |
 | `0.10.0` | 2026-12-23 | 合并主干：自更新 + 藏宝阁图鉴 + 木桩/登录/玩家面板 | [合并主干](#合并主干) |
@@ -30,6 +31,58 @@
 > 早于 `0.10.0` 的记录仍沿用当时的 `0.1.0`，索引里的日期是**提交日期**。
 
 ---
+
+<a id="登录可用性修复"></a>
+
+### 登录可用性修复
+
+**2026-12-24**（`0.10.3`）
+
+用户装了 v0.10.2 后报四个问题，全部修复。
+
+#### 1. 顶栏有两个「登录」
+
+`tabs` 里有一个「登录」页签，顶栏右侧又有一个红色「登录」按钮。
+删掉页签（数组 8→7），登录入口只保留顶栏按钮。
+
+顺带修了按钮判断登录态的 bug：原来读 `assets.logged_in`（模拟布尔），
+改成读 `login.session`（真实会话），现在未登录显示「登录」、登录后显示角色名。
+
+#### 2. 账号密码登录报「找不到 di-re 目录」
+
+原来拉起 `di-re/tools/login_proxy.py`（Python + Playwright）。
+但发布包是 single-exe，**根本没带 di-re**，所以必然报错。
+
+`login_proxy.py` 自己论证过：URS 登录走 iframe 桥 + `webzjcookiecheck` + `utid`
++ 浏览器指纹，HTTP 直连全部 `401 dt:02`，必须用真实浏览器 —— 所以不能纯 Rust 重写。
+
+改为 **Rust 直接调系统默认浏览器**打开官方登录页：
+`https://di.cbg.163.com/cgi/mweb/show_login`。
+**不需要 Python，不需要 di-re，开箱即用。**
+
+#### 3. 扫码确认后卡在「正在换取登录票据」
+
+原来只实现了 `create_login` / `image` / `query` 三步，
+`status=2` 时只改了提示文字、**没有任何后续动作**。
+
+补上漏掉的第四步 —— 用 `code` 换游戏 ticket：
+
+```
+GET loadingbaycn.webapp.163.com/app/v1/third_party_account/ticket
+    ?code=<code>&app_id=44&device_id=<本机指纹>
+→ {"data":{"ticket":"AAAA..."}}
+```
+
+换到票后文案变为「扫码登录成功：已换到游戏票据。点「我已登录」绑定角色数据」。
+
+#### 4. 「本机数据」引导去跑 Python 脚本
+
+原文案：`还没有玩家数据：先跑 di-re/tools/export_player_for_codex.py`
+—— 指向用户手上没有的脚本，且要跑 Python。
+
+改为：「本机还没有角色数据。请先用「账号密码」或「扫码」登录，
+登录后本工具会自动读取你的角色资料。」
+占位符也从「（未找到 player.json）」改为「（本机还没有角色数据）」。
 
 <a id="登录与数据统一"></a>
 
@@ -291,6 +344,7 @@ Rust + egui 原生 GUI 源码，附 `proto/` 界面原型。
 
 | Version | Date | Milestone | Details |
 |---|---|---|---|
+| `0.10.3` | 2026-12-24 | Fixed four login problems in the shipped package: duplicate entry, password login via system browser, QR ticket exchange, no more Python guidance | [Login usability fixes](#login-usability-fixes) |
 | `0.10.2` | 2026-12-23 | Single login entry; codex is the only public page; QR login in pure Rust; assets / calculator / dummy all use the logged-in role's real data | [Login and data unification](#login-and-data-unification) |
 | `0.10.1` | 2026-12-23 | Dropped the jsDelivr mirror: manifest readable but asset blocks 403, users got stuck downloading | [Mirror cleanup](#mirror-cleanup) |
 | `0.10.0` | 2026-12-23 | Mainline merge: self-update + CBG codex + dummy / login / player panels | [Mainline merge](#mainline-merge) |
@@ -356,6 +410,61 @@ fallback behave normally. Verified end-to-end: manifest 200, asset blocks previo
 now 200, and no silent fallback to the broken mirror.
 
 ---
+
+<a id="login-usability-fixes"></a>
+
+### Login usability fixes
+
+**2026-12-24** (`0.10.3`)
+
+Four problems reported after installing v0.10.2 — all fixed.
+
+#### 1. Two "Login" entries in the top bar
+
+The `tabs` array carried a "Login" page tab and the top-right corner had a red
+"Login" button as well. The tab was removed (array 8→7); the button is the only entry.
+
+Also fixed how the button decides its state: it read `assets.logged_in` (a mock boolean),
+now it reads `login.session` (the real session). It shows "Login" when signed out and the
+role name when signed in.
+
+#### 2. Password login failed with "cannot find di-re directory"
+
+It used to spawn `di-re/tools/login_proxy.py` (Python + Playwright). The release is a
+single exe and **does not ship di-re**, so this could only ever fail.
+
+`login_proxy.py` itself documents that URS login goes through an iframe bridge plus
+`webzjcookiecheck` / `utid` / browser fingerprint, with every direct HTTP attempt
+returning `401 dt:02` — a real browser is required, so it cannot be rewritten in pure Rust.
+
+It now **launches the system default browser** at the official page
+`https://di.cbg.163.com/cgi/mweb/show_login` via `cmd /C start`.
+**No Python, no di-re, works out of the box.**
+
+#### 3. QR flow stalled at "exchanging login ticket"
+
+Only three endpoints were implemented (`create_login` / `image` / `query`); on
+`status=2` the code merely changed the hint text and **did nothing else**.
+
+The missing fourth step is now implemented — exchange `code` for a game ticket:
+
+```
+GET loadingbaycn.webapp.163.com/app/v1/third_party_account/ticket
+    ?code=<code>&app_id=44&device_id=<device fingerprint>
+→ {"data":{"ticket":"AAAA..."}}
+```
+
+Once a ticket arrives the hint becomes
+"QR login succeeded: game ticket obtained. Click 'I have logged in' to bind role data".
+
+#### 4. "Local capture" pointed users at a Python script
+
+The old text said `还没有玩家数据：先跑 di-re/tools/export_player_for_codex.py`
+— a script the user does not have, and it required Python.
+
+Now it reads: "No role data on this machine yet. Sign in with password or QR first;
+the tool reads your role data automatically once you are signed in."
+The placeholder changed from "(player.json not found)" to "(no role data on this machine)".
 
 <a id="login-and-data-unification"></a>
 
