@@ -37,6 +37,9 @@ import time
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RUNTIME_DATA = {"account.json", "session.json", "codex.db", "update.log",
+                "codex.db-shm", "codex.db-wal"}
+
 DIST = os.path.join(ROOT, "dist")
 # Gitee 的 raw 对**超过约 10MB 的单文件**要求登录才能下载（返回
 # `large file require login for access`），匿名用户取不到。
@@ -202,9 +205,24 @@ def main():
         seed = os.path.join(DIST, "data", "seed.json")
         if not os.path.exists(seed):
             raise SystemExit("dist/data/seed.json 不存在")
-        dver = short(sha256_file(seed))
+        # data/ 下所有 json 都要进更新包 —— 2026-12-24 发现之前只打 seed.json，
+        # 导致 rune_affix_pools.json（符文词条池）等文件通过自更新永远下发不到用户。
+        data_dir = os.path.join(DIST, "data")
+        members = [("data/seed.json", seed)]
+        for f in sorted(os.listdir(data_dir)):
+            if not f.endswith(".json") or f == "seed.json":
+                continue
+            if f in RUNTIME_DATA:
+                continue
+            members.append(("data/" + f, os.path.join(data_dir, f)))
+        # 版本号 = 所有成员文件 hash 的组合，任一文件变就换版本
+        h = hashlib.sha256()
+        for arc, full in members:
+            h.update(arc.encode())
+            h.update(sha256_file(full).encode())
+        dver = "v" + h.hexdigest()[:11]
         name = "di-codex-%s-data-%s.zip" % (ver, dver)
-        size = write_zip(os.path.join(out_dir, name), [("data/seed.json", seed)])
+        size = write_zip(os.path.join(out_dir, name), members)
         components["data"] = {
             "version": dver, "url": name, "sha256": sha256_file(os.path.join(out_dir, name)),
             "size": size, "kind": "zip", "scheme": "hash",

@@ -23,6 +23,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 #   cbg/  外部脚本生成的临时抓图目录（206 MB，与图鉴无关）
 EXCLUDE_DIRS = {"cbg"}
 
+# 运行时生成的 data 文件，不打进发布包（首运行会自建）
+RUNTIME_DATA = {"account.json", "session.json", "codex.db", "update.log",
+                "codex.db-shm", "codex.db-wal"}
+
 
 def main():
     ver = sys.argv[1] if len(sys.argv) > 1 else "0.0.0"
@@ -41,7 +45,18 @@ def main():
     n_png = 0
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         z.write(exe, "di-codex.exe")
-        z.write(seed, "data/seed.json")
+        # data/ 下所有 json 都要进包 —— 2026-12-24 发现只打 seed.json，
+        # 导致 rune_affix_pools.json（符文词条池）等运行时数据在发布包里缺失。
+        data_dir = os.path.join(dist, "data")
+        packed_data = []
+        for f in sorted(os.listdir(data_dir)):
+            if not f.endswith(".json"):
+                continue
+            # 运行时会生成的，不打进包
+            if f in RUNTIME_DATA:
+                continue
+            z.write(os.path.join(data_dir, f), "data/" + f)
+            packed_data.append(f)
         for dirpath, _dirs, files in os.walk(assets):
             rel_dir = os.path.relpath(dirpath, assets).replace("\\", "/")
             if rel_dir.split("/")[0] in EXCLUDE_DIRS:
@@ -59,6 +74,7 @@ def main():
     print("wrote %s (%.1f MB, %d entries, %d png)" % (out, size, len(names), n_png))
     print("  exe        :", "di-codex.exe" in names)
     print("  seed       :", "data/seed.json" in names)
+    print("  data files :", [n for n in names if n.startswith("data/")])
     print("  assets root:", any(n.startswith("assets/") for n in names))
     bad = [n for n in names if n in ("seed.json",) or n.startswith("dist/")]
     if bad:
