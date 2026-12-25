@@ -57,6 +57,10 @@ pub struct AssetsView {
     pub boot_open_cell: Option<(usize, usize)>,
     /// 启动参数：登录后立刻拉一次真实资产（`--assets=login,cbg=233:ordersn`）。
     pub boot_fetch_cbg: bool,
+    /// 角色列表刷新状态（k193）。
+    pub roles_status: String,
+    /// 角色列表刷新中（防重复点击）。
+    pub roles_busy: bool,
 }
 
 impl Default for AssetsView {
@@ -82,6 +86,8 @@ impl Default for AssetsView {
             cbg_status: String::new(),
             boot_open_cell: None,
             boot_fetch_cbg: false,
+            roles_status: String::new(),
+            roles_busy: false,
         }
     }
 }
@@ -149,7 +155,9 @@ impl AssetsView {
         self.logged_in = true;
         self.server_idx = 0;
         self.role_idx = 0;
-        self.tab_idx = 0;
+        // 不重置 tab_idx：`--assets=login,tab=N` 的处理顺序是
+        // 先 do_login() 再解析 tab=N，重置会被覆盖；而用户手动登录时
+        // 页签本来就该回到第一个，由 UI 侧的会话切换逻辑负责。
         self.rebuild = true;
         self.status = if self
             .account
@@ -655,6 +663,46 @@ fn header_card(view: &mut AssetsView, ctx: &egui::Context) {
                         .clicked()
                     {
                         view.logout();
+                    }
+                    ui.add_space(8.0);
+
+                    // k193：刷新角色列表（多角色/多区服）。
+                    // 只有点这个按钮才会碰游戏，平时全离线。
+                    let busy = view.roles_busy;
+                    let btn = ui.add_enabled(
+                        !busy,
+                        egui::Button::new(RichText::new(
+                            if busy { "读取中…" } else { "刷新角色列表" },
+                        )
+                        .size(10.5))
+                        .fill(Color32::from_rgb(0x22, 0x1a, 0x10))
+                        .stroke(Stroke::new(1.0, theme::LINE)),
+                    );
+                    if btn.clicked() {
+                        view.roles_busy = true;
+                        match crate::data::roles::refresh() {
+                            crate::data::roles::RefreshResult::Ok(snap) => {
+                                view.roles_status = format!(
+                                    "已刷新：{} 个角色 / {} 个区服",
+                                    snap.roles.len(),
+                                    snap.grouped().len()
+                                );
+                                // 角色页签内容变了，重建一次以立即反映
+                                view.rebuild = true;
+                            }
+                            crate::data::roles::RefreshResult::Unavailable(msg) => {
+                                view.roles_status = msg;
+                            }
+                        }
+                        view.roles_busy = false;
+                    }
+                    if !view.roles_status.is_empty() {
+                        ui.add_space(4.0);
+                        ui.label(
+                            RichText::new(&view.roles_status)
+                                .size(9.5)
+                                .color(theme::DIM2),
+                        );
                     }
                     ui.add_space(8.0);
 

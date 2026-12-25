@@ -647,3 +647,4 @@ pub fn slot_rank_pub(subtitle: &str) -> usize {
 /// 角色资产（藏宝阁风格）数据模型 + 模拟数据。
 pub mod assets;
 pub mod cbg;
+pub mod roles;

@@ -1473,6 +1473,75 @@ pub fn real_assets(
         blocks: items_blocks,
     };
 
+    // ---------- 角色页（k193：多角色 / 多区服，读 data/roles.json）----------
+    //
+    // 与其它页签不同，这一页**不强依赖 player.json**：它读的是「角色快照」，
+    // 由用户点「刷新角色列表」时临时注入游戏取得，之后完全离线可用。
+    let roles_tab = {
+        let mut rb: Vec<Block> = Vec::new();
+        match crate::data::roles::load() {
+            None => {
+                rb.push(Block::Title("角色列表".into()));
+                rb.push(Block::Note(
+                    "还没有角色快照。点「刷新角色列表」会临时读一次运行中的游戏（要求停在选人界面），\
+                     拿到后存进 data/roles.json，之后本页可完全离线使用。"
+                        .into(),
+                ));
+                rb.push(Block::Empty);
+            }
+            Some(snap) if snap.is_empty() => {
+                rb.push(Block::Title("角色列表".into()));
+                rb.push(Block::Note("快照是空的，刷新时可能不在选人界面。".into()));
+                rb.push(Block::Empty);
+                let _ = rb;
+            }
+            Some(snap) => {
+                rb.push(Block::Title(format!("角色（共 {} 个）", snap.roles.len())));
+                for (sid, sname, list) in snap.grouped() {
+                    let n = snap.count_in_server(sid);
+                    let items: Vec<Cell> = list
+                        .iter()
+                        .map(|r| Cell {
+                            frame: frame_of("橙").into(),
+                            label: r.name.clone(),
+                            icon: String::new(),
+                            subs: Vec::new(),
+                            title: r.name.clone(),
+                            subtitle: format!("{} Lv{}", r.career_name(), r.lv),
+                            sockets: Vec::new(),
+                            detail: vec![
+                                Detail::new("角色", &r.name, 4),
+                                Detail::new("职业", r.career_name(), 2),
+                                Detail::new("等级", &r.lv.to_string(), 4),
+                                Detail::new("觉醒", &r.god_lv.to_string(), 3),
+                                Detail::new("区服", &format!("{}（{}）", sname, sid), 1),
+                                Detail::new("角色ID", &r.avatar_id, 0),
+                            ],
+                        })
+                        .collect();
+                    rb.push(Block::Title(format!("{} · {} 个角色", sname, n)));
+                    rb.push(Block::Icons {
+                        items,
+                        cols: 4,
+                        tall: true,
+                    });
+                }
+                rb.push(Block::Note(format!(
+                    "快照时间：{}",
+                    if snap.captured_at.is_empty() {
+                        "未知"
+                    } else {
+                        &snap.captured_at
+                    }
+                )));
+            }
+        }
+        AssetTab {
+            name: "角色".into(),
+            blocks: rb,
+        }
+    };
+
     // ---------- 头部亮点（用真实数字拼，不写死）----------
     let mut highlights: Vec<String> = Vec::new();
     let five_star = d
@@ -1490,7 +1559,7 @@ pub fn real_assets(
         brief: brief.clone(),
         highlights,
         tabs: vec![
-            overview, person, equip, gem, rune, pet, fashion, essence, items,
+            overview, roles_tab, person, equip, gem, rune, pet, fashion, essence, items,
         ],
         footnote: format!(
             "真实数据：{} · 快照 {} · 角色 {}。\n\

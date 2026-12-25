@@ -28,6 +28,10 @@ fn main() -> eframe::Result<()> {
     if args.iter().any(|a| a == "--selftest-login") {
         return selftest_login();
     }
+    // --selftest-roles：无窗口验证角色列表链路（读 roles.json → 分组 → 渲染数据构造）。
+    if args.iter().any(|a| a == "--selftest-roles") {
+        return selftest_roles();
+    }
 
     // 自检/截图用启动参数，免去模拟点击（普通用户不会传）：
     //   --set=<套装名> --slot=<部位>          绿装页
@@ -141,6 +145,70 @@ fn wgpu_setup() -> eframe::egui_wgpu::WgpuConfiguration {
     );
 
     cfg
+}
+
+/// 无窗口自检：角色列表（k193 / R4 阶段 1）。
+///
+/// 验证整条链路里**不依赖游戏**的那部分：
+/// 读 `data/roles.json` → 反序列化 → 按区服分组 → 构造渲染用数据。
+/// 真正的注入抓取需要游戏在运行，不在自检范围内。
+fn selftest_roles() -> eframe::Result<()> {
+    use data::roles;
+
+    println!("=== di-codex 角色列表自检 ===");
+    let p = roles::roles_path();
+    println!("  快照路径 : {}", p.display());
+
+    if !roles::has_snapshot() {
+        println!("  状态     : 没有快照文件（点「刷新角色列表」可生成）");
+        println!("自检完成（空态也算通过：UI 有对应的空态分支）");
+        return Ok(());
+    }
+
+    let snap = match roles::load() {
+        Some(s) => s,
+        None => {
+            println!("  !! 文件存在但解析失败");
+            return Ok(());
+        }
+    };
+
+    println!("  快照时间 : {}", snap.captured_at);
+    println!("  角色总数 : {}", snap.roles.len());
+    println!(
+        "  区服标记 : {} 个区",
+        snap.avatar_num.len()
+    );
+    for (sid, n) in {
+        let mut v: Vec<_> = snap.avatar_num.iter().collect();
+        v.sort_by_key(|(k, _)| k.parse::<i64>().unwrap_or(0));
+        v
+    } {
+        println!("    logicSid {:<8} → {} 个角色", sid, n);
+    }
+
+    println!("\n  按区服分组（UI 用）：");
+    for (sid, sname, list) in snap.grouped() {
+        println!(
+            "    {}（{}）· {} 个",
+            sname,
+            sid,
+            list.len()
+        );
+        for r in list {
+            println!(
+                "      {:<12} {} Lv{}  觉醒{}  id={}",
+                r.name,
+                r.career_name(),
+                r.lv,
+                r.god_lv,
+                r.avatar_id
+            );
+        }
+    }
+
+    println!("\n自检完成。");
+    Ok(())
 }
 
 /// 无窗口自检：登录/绑定链路。
