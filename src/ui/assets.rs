@@ -140,14 +140,27 @@ impl AssetsView {
         } else {
             self.email.trim().to_string()
         };
-        let acc = assets::mock_account(&email, &self.names);
+        // k249：优先用本机 player.json 里的真实角色，没有才退到示例账号。
+        let acc = match crate::data::player::PlayerData::load() {
+            Some((d, _)) => assets::account_from_player(&email, &d, &self.names),
+            None => assets::mock_account(&email, &self.names),
+        };
         self.account = Some(acc);
         self.logged_in = true;
         self.server_idx = 0;
         self.role_idx = 0;
         self.tab_idx = 0;
         self.rebuild = true;
-        self.status = format!("已登录 {email} · 数据为模拟，接入服务器后替换");
+        self.status = if self
+            .account
+            .as_ref()
+            .map(|a| a.servers.iter().any(|s| s.name.starts_with("本机")))
+            .unwrap_or(false)
+        {
+            format!("已登录 {email} · 使用本机抓取的真实角色数据")
+        } else {
+            format!("已登录 {email} · 没找到 player.json，显示示例数据")
+        };
     }
 
     /// 从真实会话采纳资产视图（k139）。
@@ -161,12 +174,20 @@ impl AssetsView {
             s.account_id.clone()
         };
         self.email = email.clone();
-        let acc = assets::mock_account(&email, &self.names);
+        // k249 的关键：角色列表必须是**本机 player.json 里的那个角色**，
+        // 不能再用 mock_account 那三个写死的样例角色。
+        let acc = match crate::data::player::PlayerData::load() {
+            Some((d, _)) => assets::account_from_player(&email, &d, &self.names),
+            None => assets::mock_account(&email, &self.names),
+        };
         self.account = Some(acc);
         self.logged_in = true;
         self.server_idx = 0;
         self.role_idx = 0;
-        self.tab_idx = 0;
+        // k245：这里**不要**重置 `tab_idx`。`--assets=tab=N` 的自检参数在
+        // 启动时先写入 tab_idx，随后 show() 才走 adopt_session —— 清成 0
+        // 会把自检参数吞掉（表现为截图永远停在「角色总览」）。
+        // 新会话首次进入时 tab_idx 本来就是默认 0，不清也无副作用。
         self.rebuild = true;
         self.status = format!(
             "已绑定 {} · {} · {}",
@@ -238,8 +259,19 @@ impl AssetsView {
         }
         if self.assets.is_none() || self.rebuild {
             self.rebuild = false;
-            if let Some(brief) = self.current_role() {
-                self.assets = Some(assets::mock_assets(&brief, &self.names));
+            // k249：只要本机有 player.json，就**一律**用真实数据生成资产，
+            // 不再回落到写死的示例（mock_assets 只留给没有 player.json 的场合）。
+            let real = crate::data::player::PlayerData::load().map(|(d, _p)| d);
+            match (&real, self.current_role()) {
+                (Some(d), Some(brief)) => {
+                    self.assets = Some(assets::real_assets(&brief, d, &self.names));
+                    self.status = format!("真实数据：{} · {}", brief.name, d.generated_at);
+                }
+                _ => {
+                    if let Some(brief) = self.current_role() {
+                        self.assets = Some(assets::mock_assets(&brief, &self.names));
+                    }
+                }
             }
         }
         // 自检：资产生成后按启动参数打开某个格子的详情

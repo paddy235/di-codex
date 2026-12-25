@@ -364,6 +364,100 @@ fn kv_icon(label: &str, value: &str, icon: &str) -> Kv {
 // ---------------------------------------------------------------------------
 
 /// 三个模拟服务器（其中第一个是「你自己」所在的区服）。
+// ---------------------------------------------------------------------------
+// 真实账号（k249）
+// ---------------------------------------------------------------------------
+
+/// 用本机 `player.json` 生成账号 / 区服 / 角色列表。
+///
+/// 只有**一个**角色（本机抓到的那个），区服名用 `hero.server`；
+/// 这样「我的资产」头部卡与左侧角色列表显示的就是玩家自己的号，
+/// 而不是 `mock_account` 那三个样例角色。
+pub fn account_from_player(
+    email: &str,
+    d: &crate::data::player::PlayerData,
+    names: &Names,
+) -> GameAccount {
+    use crate::data::player::num;
+
+    let class_zh = if d.hero.class_name.as_deref().unwrap_or("").is_empty() {
+        d.class_label()
+    } else {
+        d.hero.class_name.clone().unwrap_or_default()
+    };
+    let class_code = crate::data::cbg::class_code_of_zh(&class_zh);
+    let head = if class_code.is_empty() {
+        String::new()
+    } else {
+        pick_prefix(&names.faces, &format!("{class_code}_m_00"), 1)
+    };
+    let role_id = d
+        .account
+        .role_id
+        .clone()
+        .or_else(|| d.hero.hero_id.clone())
+        .unwrap_or_default();
+    let name = if d.hero.name.is_empty() {
+        "未知角色".to_string()
+    } else {
+        d.hero.name.clone()
+    };
+    let level = num(&d.hero.level).and_then(|s| s.parse::<i64>().ok()).unwrap_or(0);
+    let paragon = num(&d.hero.paragon_level)
+        .and_then(|s| s.parse::<i64>().ok())
+        .unwrap_or(0);
+    let combat = num(&d.hero.combat_rating)
+        .and_then(|s| s.parse::<i64>().ok())
+        .unwrap_or(0);
+    // 共鸣度经常抓不到 —— 0 就显示 0，不编。
+    let resonance = num(&d.hero.resonance)
+        .and_then(|s| s.parse::<i64>().ok())
+        .unwrap_or(0);
+
+    let brief = RoleBrief {
+        id: role_id,
+        name,
+        class_code,
+        class_zh,
+        level,
+        paragon,
+        combat,
+        resonance,
+        head_icon: head,
+    };
+
+    // 区服：优先 account.server（数字），退 hero.server。
+    let (sid, sname) = {
+        let sv = match &d.account.server {
+            Some(serde_json::Value::Number(n)) => n.to_string(),
+            Some(serde_json::Value::String(s)) => s.clone(),
+            _ => String::new(),
+        };
+        let hv = match &d.hero.server {
+            Some(serde_json::Value::Number(n)) => n.to_string(),
+            Some(serde_json::Value::String(s)) => s.clone(),
+            _ => String::new(),
+        };
+        let shown = if !hv.is_empty() { hv } else { sv.clone() };
+        let id = shown.parse::<i64>().unwrap_or(0);
+        (id, shown)
+    };
+
+    GameAccount {
+        email: email.to_string(),
+        servers: vec![GameServer {
+            id: sid,
+            name: if sname.is_empty() {
+                "本机数据".to_string()
+            } else {
+                sname
+            },
+            area: "本机抓取".to_string(),
+            roles: vec![brief],
+        }],
+    }
+}
+
 pub fn mock_account(email: &str, names: &Names) -> GameAccount {
     let head = |class_code: &str, idx: usize| -> String {
         let f = pick_prefix(&names.faces, &format!("{class_code}_m_00"), idx + 1);
@@ -1081,5 +1175,519 @@ pub fn mock_assets(brief: &RoleBrief, names: &Names) -> RoleAssets {
         footnote: "模拟数据：结构与藏宝阁角色资产页一致，登录并接入服务器后替换为真实数据。"
             .into(),
         source: "mock".into(),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 真实玩家资产（k249）
+// ---------------------------------------------------------------------------
+
+/// 用**本机抓到的真实角色数据**（`data/player.json`）生成整套资产页。
+///
+/// 这是 k249 的修法：此前「我的资产」永远调 `mock_assets()`，
+/// 展示的是写死的样例角色（草莓的塔姆 / 逛逛236 / 雪原之息）与假数值，
+/// 用户看到的自然是「没更新为玩家的数据」。
+///
+/// 与 mock 的差别：
+/// * 角色名 / 职业 / 等级 / 巅峰 / 战斗等级 / 区服 / role_id 全部来自 `hero`；
+/// * 资产（金币等）没有的字段就**明说缺失**，不填假数字；
+/// * 属性取 `core_stats` + `live_attrs`；
+/// * 装备 / 宝石 / 材料计数取 `items` / `gems` / `slots` / `*_total`；
+/// * 页签保持与 mock 相同的顺序，`tab_idx` 等自检参数不用改。
+pub fn real_assets(
+    brief: &RoleBrief,
+    d: &crate::data::player::PlayerData,
+    names: &Names,
+) -> RoleAssets {
+    use crate::data::player::num;
+
+    let cls = brief.class_code.as_str();
+    let lv_text = format!("{}({})", brief.level, brief.paragon);
+    let combat = brief.combat.to_string();
+    let dash = "—".to_string();
+
+    // ---------- 角色总览 ----------
+    let mut overview_blocks: Vec<Block> = vec![
+        Block::Title("人物信息".into()),
+        Block::Kv {
+            cols: 2,
+            items: vec![
+                kv("角色名", &brief.name),
+                kv("职业", &brief.class_zh),
+                kv("等级(巅峰等级)", &lv_text),
+                kv("战斗等级", &combat),
+                kv("区服", &server_text(d)),
+                kv("角色 ID", &brief.id),
+            ],
+        },
+    ];
+
+    // 真实属性：core_stats 有就列出来，没有就明说。
+    overview_blocks.push(Block::Title("属性（本机抓取）".into()));
+    if d.core_stats.is_empty() {
+        overview_blocks.push(Block::Note(
+            "player.json 里没有 core_stats —— 需要先跑 di-re 的属性抓取。".into(),
+        ));
+    } else {
+        overview_blocks.push(Block::Kv {
+            cols: 2,
+            items: d
+                .core_stats
+                .iter()
+                .map(|s| kv(&s.name, &s.value))
+                .collect(),
+        });
+    }
+
+    // 资产：只有明确抓到的才写数值，其余标「未抓取」。
+    overview_blocks.push(Block::Title("资产信息".into()));
+    let mut asset_rows = vec![
+        kv("金币", &opt_num_json(&d.hero.gold)),
+        kv("白金币", &opt_num_json(&d.hero.platinum)),
+        kv("永恒石", &opt_num_json(&d.hero.eternal_orb)),
+    ];
+    asset_rows.push(kv_icon("装备件数", &d.item_total.to_string(), ""));
+    asset_rows.push(kv_icon("宝石件数", &d.gem_total.to_string(), ""));
+    asset_rows.push(kv_icon("属性条数", &d.stat_total.to_string(), ""));
+    overview_blocks.push(Block::Kv {
+        cols: 2,
+        items: asset_rows,
+    });
+    overview_blocks.push(Block::Note(format!(
+        "数据来源：{} · 快照时间 {}",
+        if d.sources.is_empty() {
+            "player.json".to_string()
+        } else {
+            d.sources.join(" + ")
+        },
+        if d.generated_at.is_empty() {
+            "未知".to_string()
+        } else {
+            d.generated_at.clone()
+        }
+    )));
+
+    let overview = AssetTab {
+        name: "角色总览".into(),
+        blocks: overview_blocks,
+    };
+
+    // ---------- 人物 / 资产（更细的一页）----------
+    let mut person_items: Vec<Kv> = Vec::new();
+    person_items.push(kv("职业", &brief.class_zh));
+    person_items.push(kv("等级(巅峰等级)", &lv_text));
+    person_items.push(kv("战斗等级", &combat));
+    if let Some(v) = num(&d.hero.life) {
+        person_items.push(kv("生命", &v));
+    }
+    if let Some(v) = num(&d.hero.damage) {
+        person_items.push(kv("伤害", &v));
+    }
+    if let Some(v) = num(&d.hero.armor) {
+        person_items.push(kv("护甲", &v));
+    }
+    for s in &d.core_stats {
+        if !person_items.iter().any(|k| k.label == s.name) {
+            person_items.push(kv(&s.name, &s.value));
+        }
+    }
+    let person = AssetTab {
+        name: "人物/资产".into(),
+        blocks: vec![
+            Block::Title("人物信息".into()),
+            Block::Kv {
+                cols: 2,
+                items: person_items,
+            },
+            Block::Title("背包分类（真实计数）".into()),
+            if d.slots.is_empty() {
+                Block::Note("player.json 里没有 slots 计数。".into())
+            } else {
+                Block::Kv {
+                    cols: 2,
+                    items: d
+                        .slots
+                        .iter()
+                        .map(|s| kv(&s.slot, &s.n.to_string()))
+                        .collect(),
+                }
+            },
+        ],
+    };
+
+    // ---------- 装备（真实 items）----------
+    let n_worn = d.items.len().min(8);
+    let worn: Vec<Cell> = d.items.iter().take(n_worn).map(|it| item_cell(it, names, cls)).collect();
+    let rest: Vec<Cell> = d
+        .items
+        .iter()
+        .skip(n_worn)
+        .map(|it| item_cell(it, names, cls))
+        .collect();
+    let equip_blocks = if d.items.is_empty() {
+        vec![
+            Block::Title("身上装备".into()),
+            Block::Note("player.json 里没有 items。".into()),
+        ]
+    } else {
+        vec![
+            Block::Title("身上装备".into()),
+            Block::Icons {
+                items: worn,
+                cols: 4,
+                tall: true,
+            },
+            Block::Title(format!("背包与仓库（共 {} 件）", d.items.len())),
+            if rest.is_empty() {
+                Block::Empty
+            } else {
+                Block::Icons {
+                    items: rest,
+                    cols: 6,
+                    tall: true,
+                }
+            },
+        ]
+    };
+    let equip = AssetTab {
+        name: "装备".into(),
+        blocks: vec![Block::Tabs(vec![AssetTab {
+            name: "背包".into(),
+            blocks: equip_blocks,
+        }])],
+    };
+
+    // ---------- 宝石（真实 gems）----------
+    // 按星级分桶，和游戏里一致。
+    let mut gem_blocks: Vec<Block> =
+        vec![Block::Note("按星级分组，数字为本机抓到的实际持有数。".into())];
+    for stars in (1..=5).rev() {
+        let got: Vec<&crate::data::player::Gem> = d
+            .gems
+            .iter()
+            .filter(|g| num(&g.stars).and_then(|s| s.parse::<i64>().ok()) == Some(stars))
+            .collect();
+        gem_blocks.push(Block::Title(format!("{stars} 星")));
+        if got.is_empty() {
+            gem_blocks.push(Block::Empty);
+            continue;
+        }
+        gem_blocks.push(Block::Icons {
+            items: got.iter().map(|g| gem_cell(g, names)).collect(),
+            cols: 3,
+            tall: false,
+        });
+    }
+    let gem = AssetTab {
+        name: "宝石".into(),
+        blocks: vec![Block::Tabs(vec![AssetTab {
+            name: "传奇宝石".into(),
+            blocks: gem_blocks,
+        }])],
+    };
+
+    // ---------- 符文 ----------
+    // player.json 目前不导出符文持有明细；这里给真实规则 + 明确说明，
+    // 不编造「持有 19 个符文」这种数字。
+    let rune = AssetTab {
+        name: "符文".into(),
+        blocks: vec![
+            Block::Title("符文".into()),
+            Block::Note(
+                "player.json 目前不含符文持有明细（导出器未抓背包符文堆叠）。\n\
+                 规则：只有传奇装备可以镶嵌符文；符文鉴定后随机获得属性，\n\
+                 会覆盖装备原有的突破属性。"
+                    .into(),
+            ),
+            Block::Title("全符文图鉴".into()),
+            Block::Icons {
+                items: (1..=35i64)
+                    .map(|no| rune_cell(no, names))
+                    .collect(),
+                cols: 6,
+                tall: false,
+            },
+        ],
+    };
+
+    // ---------- 使魔 / 时装 / 精华 ----------
+    // player.json 没有这三块明细，统一给「未抓取」说明 + 空态，
+    // 而不是像 mock 那样填「潮汐幻影 / 幼年哥布林」。
+    let pet = AssetTab {
+        name: "使魔".into(),
+        blocks: vec![
+            Block::Title("使魔".into()),
+            Block::Note("player.json 不含使魔数据（导出器未抓）。".into()),
+            Block::Empty,
+        ],
+    };
+    let fashion = AssetTab {
+        name: "时装".into(),
+        blocks: vec![
+            Block::Title("已拥有时装".into()),
+            Block::Note("player.json 不含时装数据（导出器未抓）。".into()),
+            Block::Empty,
+        ],
+    };
+    let essence = AssetTab {
+        name: "精华".into(),
+        blocks: vec![
+            Block::Title("已收集精华".into()),
+            Block::Note("player.json 不含精华数据（导出器未抓）。".into()),
+            Block::Empty,
+        ],
+    };
+
+    // ---------- 物品 ----------
+    let mut items_blocks: Vec<Block> = Vec::new();
+    if d.items.is_empty() {
+        items_blocks.push(Block::Note("player.json 里没有 items。".into()));
+    } else {
+        items_blocks.push(Block::Kv {
+            cols: 2,
+            items: vec![
+                kv("物品总数", &d.item_total.to_string()),
+                kv("属性总数", &d.stat_total.to_string()),
+                kv("宝石总数", &d.gem_total.to_string()),
+                kv("本次导出物品", &d.items.len().to_string()),
+            ],
+        });
+        items_blocks.push(Block::Title("物品清单".into()));
+        items_blocks.push(Block::Kv {
+            cols: 2,
+            items: d
+                .items
+                .iter()
+                .map(|it| {
+                    let lv = num(&it.item_level).unwrap_or_default();
+                    kv(
+                        &it.name.clone().unwrap_or_else(|| "未命名".into()),
+                        &format!("Lv{}", if lv.is_empty() { "?".into() } else { lv }),
+                    )
+                })
+                .collect(),
+        });
+    }
+    let items = AssetTab {
+        name: "物品".into(),
+        blocks: items_blocks,
+    };
+
+    // ---------- 头部亮点（用真实数字拼，不写死）----------
+    let mut highlights: Vec<String> = Vec::new();
+    let five_star = d
+        .gems
+        .iter()
+        .filter(|g| num(&g.stars).and_then(|s| s.parse::<i64>().ok()) == Some(5))
+        .count();
+    if five_star > 0 {
+        highlights.push(format!("满星宝石*{five_star}"));
+    }
+    highlights.push(format!("装备*{}", d.item_total));
+    highlights.push(format!("宝石*{}", d.gem_total));
+
+    RoleAssets {
+        brief: brief.clone(),
+        highlights,
+        tabs: vec![
+            overview, person, equip, gem, rune, pet, fashion, essence, items,
+        ],
+        footnote: format!(
+            "真实数据：{} · 快照 {} · 角色 {}。\n\
+             缺失的字段（金币/白金币/使魔/时装/精华）是 player.json 本身没导出，\n\
+             不是显示问题；补抓后这里会自动出现。",
+            if d.sources.is_empty() {
+                "player.json".to_string()
+            } else {
+                d.sources.join(" + ")
+            },
+            if d.generated_at.is_empty() {
+                "未知".into()
+            } else {
+                d.generated_at.clone()
+            },
+            brief.name
+        ),
+        source: "player.json".into(),
+    }
+}
+
+/// 区服展示：`account.server` 可能是数字也可能是字符串。
+fn server_text(d: &crate::data::player::PlayerData) -> String {
+    // `account.server` 是账号库的 hostnum（如 700101），`hero.server` 才是
+    // 玩家看到的区服号（如 10003）。两处都显示会自相矛盾，统一优先 hero。
+    let pick = |v: &Option<serde_json::Value>| -> String {
+        match v {
+            Some(serde_json::Value::Number(n)) => n.to_string(),
+            Some(serde_json::Value::String(s)) => s.clone(),
+            _ => String::new(),
+        }
+    };
+    let h = pick(&d.hero.server);
+    if !h.is_empty() {
+        return h;
+    }
+    let a = pick(&d.account.server);
+    if a.is_empty() { "—".to_string() } else { a }
+}
+
+/// `Option<Value>` → 展示串（没有就写「未抓取」）。
+fn opt_num_json(v: &Option<serde_json::Value>) -> String {
+    match v {
+        Some(serde_json::Value::Number(n)) => n.to_string(),
+        Some(serde_json::Value::String(s)) if !s.is_empty() => s.clone(),
+        _ => "未抓取".to_string(),
+    }
+}
+
+/// 一件真实装备 → 图标格子。
+fn item_cell(it: &crate::data::player::Item, names: &Names, cls: &str) -> Cell {
+    use crate::data::player::num;
+    let name = it.name.clone().unwrap_or_else(|| "未命名装备".into());
+    // 装备模板 id 在 legendgear 索引里不一定有，按部位兜底。
+    let icon = pick_gear(names, cls, slot_code_of(&name), 7);
+    let lv = num(&it.item_level).unwrap_or_default();
+    let id_text = match &it.item_id {
+        Some(serde_json::Value::String(s)) => s.clone(),
+        Some(serde_json::Value::Number(n)) => n.to_string(),
+        _ => String::new(),
+    };
+    Cell {
+        frame: frame_of("橙").into(),
+        label: name.clone(),
+        icon,
+        subs: Vec::new(),
+        title: name.clone(),
+        subtitle: if lv.is_empty() {
+            "装备".into()
+        } else {
+            format!("装备 · 物品等级 {lv}")
+        },
+        sockets: Vec::new(),
+        detail: vec![
+            Detail::new("名称", &name, 2),
+            Detail::new(
+                "物品等级",
+                &if lv.is_empty() { "—".into() } else { lv },
+                4,
+            ),
+            Detail::new(
+                "模板 ID",
+                &if id_text.is_empty() { "—".into() } else { id_text },
+                0,
+            ),
+            Detail::new(
+                "位置",
+                it.slot.as_deref().unwrap_or("—"),
+                0,
+            ),
+        ],
+    }
+}
+
+/// 从中文装备名猜部位代码（`legendgear` 的文件名需要它）。
+///
+/// 只是为了挑一张「同部位」的本地图标；猜不出就用空串，`pick_gear` 会兜底。
+fn slot_code_of(name: &str) -> &'static str {
+    const MAP: &[(&str, &str)] = &[
+        ("头盔", "head"),
+        ("王冠", "head"),
+        ("兜帽", "head"),
+        ("肩甲", "shoulder"),
+        ("护肩", "shoulder"),
+        ("胸甲", "chest"),
+        ("战甲", "chest"),
+        ("长袍", "chest"),
+        ("护腿", "legs"),
+        ("长裤", "legs"),
+        ("手套", "hands"),
+        ("护手", "hands"),
+        ("腰带", "waist"),
+        ("长靴", "feet"),
+        ("靴", "feet"),
+        ("项链", "neck"),
+        ("戒指", "finger"),
+        ("护腕", "wrist"),
+        ("手镯", "wrist"),
+        ("法杖", "mainhand"),
+        ("魔杖", "mainhand"),
+        ("长剑", "mainhand"),
+        ("短斧", "mainhand"),
+        ("巨斧", "mainhand"),
+        ("镰刀", "mainhand"),
+        ("盾", "offhand"),
+        ("法珠", "offhand"),
+        ("法球", "offhand"),
+    ];
+    for (k, v) in MAP {
+        if name.contains(k) {
+            return v;
+        }
+    }
+    ""
+}
+
+/// 一颗真实传奇宝石 → 图标格子。
+fn gem_cell(g: &crate::data::player::Gem, names: &Names) -> Cell {
+    use crate::data::player::num;
+    let name = g.name.clone().unwrap_or_else(|| "未知宝石".into());
+    let stars = num(&g.stars).unwrap_or_default();
+    let rank = num(&g.rank).unwrap_or_default();
+    // gems2 里的文件名是 `0104_凤凰灰烬.png`，按名字匹配最稳。
+    let icon = names
+        .gems
+        .iter()
+        .find(|f| f.contains(&name))
+        .cloned()
+        .unwrap_or_else(|| pick_gem(names, 0));
+    Cell {
+        frame: frame_of("金").into(),
+        label: name.clone(),
+        icon,
+        subs: Vec::new(),
+        title: if rank.is_empty() {
+            name.clone()
+        } else {
+            format!("{name}·{rank}级")
+        },
+        subtitle: if stars.is_empty() {
+            "传奇宝石".into()
+        } else {
+            format!("传奇宝石 · {stars}星")
+        },
+        sockets: Vec::new(),
+        detail: vec![
+            Detail::new("名称", &name, 2),
+            Detail::new("星级", &if stars.is_empty() { "—".into() } else { stars }, 6),
+            Detail::new("等级", &if rank.is_empty() { "—".into() } else { rank }, 4),
+        ],
+    }
+}
+
+/// 一个符文 → 图标格子（名字用客户端固定的 1–35 命名）。
+fn rune_cell(no: i64, names: &Names) -> Cell {
+    let name = rune_zh_of(no);
+    Cell {
+        frame: frame_of(if no >= 21 {
+            "橙"
+        } else if no >= 16 {
+            "金"
+        } else if no >= 11 {
+            "蓝"
+        } else {
+            "灰"
+        })
+        .into(),
+        label: format!("{name}【{no}】"),
+        icon: pick_rune(names, no),
+        subs: Vec::new(),
+        title: format!("符文：{name}【{no}】"),
+        subtitle: "符文".into(),
+        sockets: Vec::new(),
+        detail: vec![
+            Detail::new("符文", &format!("{name}【{no}】"), 2),
+            Detail::new("镶嵌", "只有传奇装备可以镶嵌符文，可自由更换拆卸。", 1),
+            Detail::new("鉴定", "鉴定后随机获得符文属性，会覆盖装备已有突破属性。", 0),
+        ],
     }
 }

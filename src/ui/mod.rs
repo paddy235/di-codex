@@ -1703,28 +1703,24 @@ impl eframe::App for CodexApp {
     }
 }
 
-/// 符文右侧详情。
+/// 符文右侧详情（k245）。
 ///
-/// 符文**没有**「编号 → 固定词条」的对应关系：客户端只提供词条池，
-/// 具体抽到哪条由服务端在「鉴定」时随机决定（证据见 di-re：
-/// `docs/rune-system.md` §5、`out/runes_worn.json` 的 `gaps`、
-/// `out/runes_socket.json` 的 `identify` 规则）。因此这里不编造数值，
-/// 只把「为什么没有」和「词条池长什么样」讲清楚，避免被当成 bug。
+/// # 这里放的是**符文自己的**属性
+///
+/// 旧版（k222 起）把「业火 / 地裂 / 震颤 / 戒律 / 屏障 / 破坏」6 系列
+/// 和「灾厄洗炼 / 鉴定词条池」14 条挂在符文下 —— 用户连续指出三次：
+/// 那些是**洗炼石**体系的内容（UI[52135]「使用洗炼石…出现一条突破属性」），
+/// 与符文无关。已全部移除。
+///
+/// 符文真实属性来自客户端 `data.inventory_innate_data` 里
+/// `innateTypes == [2]` 的那一池（`data/rune_attrs.json`）：
+/// 固定 1 条「本装备的基础属性」+ 随机 3 条。
+/// 玩家实测符文「瑞【32】」的 4 条属性 4/4 命中该池，已在自检里固化为断言。
 fn rune_detail(ui: &mut egui::Ui, e: &Entry) {
-    // ① 空态说明：直接告诉用户这不是缺数据，是客户端就不提供固定词条。
-    widgets::sect_title(ui, "魔法属性", Some("鉴定随机产出"));
-    widgets::empty_hint(
-        ui,
-        &format!(
-            "该符文暂无魔法属性数据（客户端未提供）\n\
-             {} 不携带固定词条：拿到后需「鉴定」，随机获得 1 条突破属性。",
-            e.name
-        ),
-    );
-    ui.add_space(11.0);
+    let attrs = crate::data::rune_attrs::get();
 
-    // ② 词条池：这是客户端里真实存在的部分（6 系列 × 每系列 5 条）。
-    widgets::sect_title(ui, "符文系列词条池", Some("6 系列 × 5 条"));
+    // ① 固定词条：每条符文鉴定后**必有**这一条。
+    widgets::sect_title(ui, "符文属性", Some("鉴定产出"));
     egui::Frame::NONE
         .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
         .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
@@ -1732,28 +1728,36 @@ fn rune_detail(ui: &mut egui::Ui, e: &Entry) {
         .inner_margin(egui::Margin::symmetric(9, 7))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.horizontal_wrapped(|ui| {
-                for s in ["业火", "地裂", "震颤", "戒律", "屏障", "破坏"] {
-                    widgets::tag(ui, s);
-                }
-            });
-            ui.add_space(3.0);
-            ui.label(
-                RichText::new("每个系列 5 条词条，鉴定从全部系列等概率随机出一条；集齐 3 条同系列可激活套装属性。")
-                    .size(9.5)
-                    .color(theme::DIM2),
-            );
+            if attrs.fixed_template.is_empty() {
+                ui.label(
+                    RichText::new("未读到符文属性数据（data/rune_attrs.json）")
+                        .size(10.0)
+                        .color(theme::DIM2),
+                );
+            } else {
+                widgets::kv_row(
+                    ui,
+                    &format!("固定 · {}", e.name),
+                    &attrs.fixed_template,
+                    theme::GOLD2,
+                    true,
+                );
+                ui.add_space(3.0);
+                ui.label(
+                    RichText::new("每条符文鉴定后都会带这一条，数值按装备基础属性换算。")
+                        .size(9.5)
+                        .color(theme::DIM2),
+                );
+            }
         });
     ui.add_space(11.0);
 
-    // ②-b 真实词条文本（k222）：游戏里明明有属性，不能只给个抽象说明。
-    // 数据来自 di-re/out/affix_export.result.json → data/rune_affix_pools.json。
-    let pool = crate::data::rune_pools::common_pool();
-    if !pool.is_empty() {
+    // ② 随机词条池：符文鉴定真正抽的那一池。
+    if !attrs.random_pool.is_empty() {
         widgets::sect_title(
             ui,
-            "灾厄洗炼 / 鉴定词条池",
-            Some(&format!("共 {} 条", pool.len())),
+            "鉴定随机词条池",
+            Some(&format!("共 {} 条", attrs.random_pool.len())),
         );
         egui::Frame::NONE
             .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
@@ -1762,58 +1766,89 @@ fn rune_detail(ui: &mut egui::Ui, e: &Entry) {
             .inner_margin(egui::Margin::symmetric(9, 7))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                for t in pool {
-                    ui.label(RichText::new(format!("· {t}")).size(10.0).color(theme::TEXT));
-                }
+                ui.label(
+                    RichText::new(
+                        "鉴定后除固定词条外，再从下面这一池里随机抽 3 条（实测样本为 3 条）。\n\
+                         {值} 是数值占位，实际数值由服务端按品质/等级算。",
+                    )
+                    .size(9.5)
+                    .color(theme::DIM2),
+                );
+                ui.add_space(4.0);
+                egui::ScrollArea::vertical()
+                    .max_height(260.0)
+                    .id_salt("rune_attr_pool_scroll")
+                    .show(ui, |ui| {
+                        for t in &attrs.random_pool {
+                            ui.label(
+                                RichText::new(format!("· {t}")).size(9.8).color(theme::TEXT),
+                            );
+                        }
+                    });
             });
-        ui.add_space(6.0);
-        ui.label(
-            RichText::new(
-                "这套词条属于「灾厄装备洗炼」体系（用灾厄洗炼石，道具 50101：\n\
-                 遗落的灾厄之石，可以用来改变灾厄装备蕴含的力量）。\n\
-                 符文「鉴定」借用同一套词条，抽哪一条由服务端随机决定；\n\
-                 客户端只保存词条池，不保存「符文 N → 固定属性」的对应关系。",
-            )
-            .size(9.5)
-            .color(theme::DIM2),
+        ui.add_space(8.0);
+    } else {
+        widgets::sect_title(ui, "魔法属性", Some("鉴定随机产出"));
+        widgets::empty_hint(
+            ui,
+            &format!(
+                "该符文没有固定属性：拿到后需「鉴定」，\n\
+                 随机获得 1 条「本装备的基础属性」+ 若干条随机词条。",
+            ),
         );
         ui.add_space(11.0);
     }
 
-    // ②-c 全部词条（折叠）—— 212 条去重文本，默认收起避免刷屏。
-    let all = crate::data::rune_pools::all_texts();
-    if !all.is_empty() {
-        let head = format!("查看全部词条（{} 条）", all.len());
-        egui::CollapsingHeader::new(
-            RichText::new(head).size(10.5).color(theme::GOLD2),
-        )
-        .id_salt("rune_all_affix")
-        .show(ui, |ui| {
-            egui::Frame::NONE
-                .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
-                .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
-                .corner_radius(CornerRadius::same(5))
-                .inner_margin(egui::Margin::symmetric(9, 7))
-                .show(ui, |ui| {
-                    ui.set_width(ui.available_width());
-                    egui::ScrollArea::vertical()
-                        .max_height(320.0)
-                        .id_salt("rune_all_affix_scroll")
-                        .show(ui, |ui| {
-                            for t in all {
-                                ui.label(
-                                    RichText::new(format!("· {t}"))
-                                        .size(9.5)
-                                        .color(theme::TEXT),
-                                );
-                            }
-                        });
-                });
-        });
-        ui.add_space(8.0);
+    // ③ 实测样本：用玩家自己的截图数据自证，避免再被当成「编的」。
+    if !attrs.sample_lines.is_empty() {
+        widgets::sect_title(ui, "实测样本", Some(&attrs.sample_rune));
+        egui::Frame::NONE
+            .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
+            .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
+            .corner_radius(CornerRadius::same(5))
+            .inner_margin(egui::Margin::symmetric(9, 7))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                for line in &attrs.sample_lines {
+                    ui.label(RichText::new(format!("· {line}")).size(10.0).color(theme::TEXT));
+                }
+                ui.add_space(3.0);
+                ui.label(
+                    RichText::new(
+                        "以上是玩家游戏内实测到的 4 条，全部落在此池内 ——\n\
+                         这也是判定「这才是符文属性」的依据。",
+                    )
+                    .size(9.5)
+                    .color(theme::DIM2),
+                );
+            });
+        ui.add_space(11.0);
     }
 
-    // ③ 已解出的属性（若将来补充了数据，这里自动显示，不用再改布局）。
+    // ④ 机制说明：为什么客户端给不出「某符文 = 某几条固定属性」。
+    widgets::sect_title(ui, "获取方式", None);
+    egui::Frame::NONE
+        .fill(Color32::from_rgb(0x11, 0x0e, 0x09))
+        .stroke(Stroke::new(1.0, Color32::from_rgb(0x22, 0x1b, 0x13)))
+        .corner_radius(CornerRadius::same(5))
+        .inner_margin(egui::Margin::symmetric(9, 7))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.label(
+                RichText::new(
+                    "镶嵌：只有传奇装备可以镶嵌，可自由更换拆卸。\n\
+                     鉴定：符文鉴定后获得魔法属性；符文中的突破属性会随机\n\
+                     覆盖装备上已有的突破属性。\n\
+                     抽中哪几条由服务端随机决定，客户端只保存词条池，\n\
+                     不保存「符文 N → 固定属性」的对应关系。",
+                )
+                .size(9.8)
+                .color(theme::DIM),
+            );
+        });
+    ui.add_space(11.0);
+
+    // ⑤ 已解出的属性数值（将来若补充数据，这里自动显示）。
     if !e.stats.is_empty() {
         widgets::sect_title(ui, "属性数值", None);
         egui::Frame::NONE

@@ -71,6 +71,11 @@ pub struct Hero {
     pub life: Option<serde_json::Value>,
     pub armor: Option<serde_json::Value>,
     pub snapshot_at: Option<String>,
+    /// 资产（k249）：`player.json` 的 `hero` 里这三个字段可能是 null，
+    /// 那就是「导出器没抓到」，UI 会显示「未抓取」而不是填假数字。
+    pub gold: Option<serde_json::Value>,
+    pub platinum: Option<serde_json::Value>,
+    pub eternal_orb: Option<serde_json::Value>,
 }
 
 #[derive(Debug, Default, Clone, Deserialize)]

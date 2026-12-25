@@ -112,14 +112,21 @@ impl Entry {
 /// 不进图鉴分类列表的分类（k205：用户不要「人物角色」这一栏）。
 ///
 /// 这些条目是 NPC / 剧情人物，不是图鉴要查的装备、宝石、符文数据。
-/// 符文/装备鉴定的突破属性词条池（k222）。
+/// 符文鉴定后的真实属性池（k245）。
 ///
-/// 数据来源：`di-re/out/affix_export.result.json`（2026-12-17 客户端）
-/// → 经 `tools/export_rune_affix_pools.py` 清洗成 `data/rune_affix_pools.json`。
+/// 数据来源：`di-re/out/rune_identify_attrs.json`（再上游是客户端
+/// `data.inventory_innate_data`，`innateTypes == [2]`）→ `data/rune_attrs.json`。
 ///
-/// **为什么只能给池子、不能给「某符文 = 某属性」**：
-/// 客户端不保存符文→词条的映射，鉴定抽哪条由服务端随机决定。
-/// di-re 的 `docs/rune-system.md` §5 把这点列为已确认事实。
+/// **为什么不是「业火/地裂/震颤…」**：那 6 个系列是**灾厄装备洗炼**的
+/// 突破属性系列（靠洗炼石产出），属于洗炼石体系，与符文无关。
+/// 证据与实测样本见 `rune_attrs.rs` 的模块文档。
+pub mod rune_attrs;
+
+/// 旧版符文词条池（k222）—— **已废弃**，仅供历史数据回溯。
+///
+/// 它装的是「灾厄洗炼」的 212 条词条，被误挂在符文详情页上（k245 已纠正）。
+/// 保留模块是因为 `data/rune_affix_pools.json` 仍在发布包里，
+/// 但界面不再引用它。
 pub mod rune_pools;
 
 /// 只在读取时过滤，`data/seed.json` 与库里的行都不删，随时可恢复。
