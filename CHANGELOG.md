@@ -16,6 +16,7 @@
 
 | 版本 | 日期 | 里程碑 | 详情 |
 |---|---|---|---|
+| `0.10.9` | 2026-12-25 | 符文属性归位（业火系属洗炼石，符文实为固定词条+57条随机池）；资产页改读 player.json 真实数据 | [符文属性归位](#符文属性归位) |
 | `0.10.8` | 2026-12-24 | 符文详情加「查看全部词条」折叠区（206 条去重文本），默认收起 | [全部词条折叠区](#全部词条折叠区) |
 | `0.10.7` | 2026-12-24 | 词条池措辞更正：这套词条属「灾厄装备洗炼」体系（洗炼石 50101），符文鉴定借用同一套 | [词条池措辞更正](#词条池措辞更正) |
 | `0.10.6` | 2026-12-24 | 符文详情列出真实突破属性词条池（14 条文本），不再只说「未提供」 | [符文词条池](#符文词条池) |
@@ -36,6 +37,51 @@
 > 早于 `0.10.0` 的记录仍沿用当时的 `0.1.0`，索引里的日期是**提交日期**。
 
 ---
+
+<a id="符文属性归位"></a>
+
+### 符文属性归位 + 资产页真实数据
+
+**2026-12-25**（`0.10.9`）
+
+#### 1. 符文属性（k245）—— 连续修错三次，这次找到了真答案
+
+之前 0.10.6 / 0.10.7 把**洗炼石**的词条体系挂在了符文下面，是错的。
+
+**业火 / 地裂 / 震颤 / 戒律 / 屏障 / 破坏** 这 6 个系列属于
+「灾厄装备洗炼」（洗炼石，道具 `50101`），**与符文无关**。
+
+符文真正的属性结构：
+
+| 类别 | 内容 |
+|---|---|
+| **固定词条（1 条）** | `+[值]%本装备的基础属性`（`RuneInnate_1`，id 2080/2081） |
+| **随机池（57 条）** | 普攻伤害、对控制类敌人伤害、技能伤害、暴击伤害、护甲… |
+
+来源：客户端 `data.inventory_innate_data` 里 `innateTypes == [2]` 的 84 行，
+去重后 58 条（另剔除 10 条 `[调试]` GM 行）。
+
+**4/4 实证自洽**：玩家实际符文「瑞【32】」显示的 4 条属性全部命中该池 ——
+这既验证了池子正确，也说明「每个符文 = 固定 1 条 + 鉴定随机 3 条」。
+
+客户端**没有**「符文 N → 固定属性」的映射（抽哪 3 条由服务端决定），
+所以文案如实写「鉴定后随机」，不再写「未提供」。
+
+#### 2. 我的资产（k249）—— 从假 mock 改成真实玩家数据
+
+根因：`adopt_session()` 调 `mock_assets()`（写死假角色/假金币/假装备），
+`player.json` **从未参与**资产页。
+
+改为直接读 `data/player.json`：
+
+- 角色名 / 职业 / 等级 / 巅峰 / 战斗等级 / 区服 / role_id 全来自 `hero`
+- 属性取 `core_stats` 12 条真值
+- 装备 8 件真名、宝石按星级分桶、材料按真实条数
+- **没抓到的字段明确标注「未抓取」**，不再填假数字
+
+顺手修掉两个 bug：
+- 区服原显示账号库 hostnum（`700101`），改为玩家看到的 `10003`
+- `adopt_session` 吞掉 `--assets=tab=N`，导致自检截图永远停第一页
 
 <a id="全部词条折叠区"></a>
 
@@ -538,6 +584,7 @@ Rust + egui 原生 GUI 源码，附 `proto/` 界面原型。
 
 | Version | Date | Milestone | Details |
 |---|---|---|---|
+| `0.10.9` | 2026-12-25 | Rune affixes corrected (the 6-element set belongs to the reforge stone; runes use 1 fixed + 57 random pool); assets page now reads real player.json data | [Rune affix correction](#rune-affix-correction) |
 | `0.10.8` | 2026-12-24 | Rune details gained a collapsible "view all affixes" section (206 deduplicated texts), collapsed by default | [All-affix collapsible](#all-affix-collapsible) |
 | `0.10.7` | 2026-12-24 | Wording fix: these affixes belong to the Calamity equipment reforge system (reforge stone 50101); rune appraisal borrows the same pool | [Affix pool wording fix](#affix-pool-wording-fix) |
 | `0.10.6` | 2026-12-24 | Rune details now list the real breakthrough-affix pool (14 texts) instead of only saying "not provided" | [Rune affix pools](#rune-affix-pools) |
@@ -609,6 +656,50 @@ fallback behave normally. Verified end-to-end: manifest 200, asset blocks previo
 now 200, and no silent fallback to the broken mirror.
 
 ---
+
+<a id="rune-affix-correction"></a>
+
+### Rune affix correction + real asset data
+
+**2026-12-25** (`0.10.9`)
+
+#### 1. Rune affixes (k245) — wrong three times, now verified
+
+0.10.6 / 0.10.7 attached the **reforge-stone** affix family to runes, which was wrong.
+
+**Ember / Earthrift / Tremor / Discipline / Barrier / Destruction** belong to
+Calamity equipment reforging (stone item `50101`), not to runes.
+
+Real rune structure:
+
+| Kind | Content |
+|---|---|
+| **Fixed (1)** | `+[value]% base attributes of this item` (`RuneInnate_1`, id 2080/2081) |
+| **Random pool (57)** | basic-attack damage, damage to controlled enemies, skill damage, crit damage, armor… |
+
+Source: 84 rows with `innateTypes == [2]` in `data.inventory_innate_data`,
+deduplicated to 58 (10 `[debug]` GM rows excluded).
+
+**4/4 cross-check**: the four affixes shown on the player's actual rune all hit this pool,
+which both validates the pool and confirms "1 fixed + 3 identified-random" per rune.
+
+There is **no** static `rune → fixed affix` mapping in the client (the 3 picked are
+server-side), so the copy now says "random after appraisal" instead of "unavailable".
+
+#### 2. My assets (k249) — fake mocks replaced with real data
+
+Root cause: `adopt_session()` called `mock_assets()` (hardcoded fake character/currency/gear);
+`player.json` was never wired into the assets page.
+
+Now reads `data/player.json` directly:
+
+- name / class / level / paragon / combat rating / server / role_id from `hero`
+- 12 real attributes from `core_stats`
+- 8 real equipment names, gems bucketed by star, materials counted from real rows
+- fields that were not captured are **explicitly labelled "not captured"** instead of faked
+
+Also fixed: server shown as account hostnum (`700101` → `10003`), and
+`adopt_session` swallowing `--assets=tab=N`.
 
 <a id="all-affix-collapsible"></a>
 
